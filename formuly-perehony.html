@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Формульні перегони</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Golos+Text:wght@500;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Projector quiz-race: sunny race-day palette (sky, grass, checkered flags), one giant white flash card centre stage, team cars racing on a strip above it. */
+:root{color-scheme:light;--ink:#111827;--muted:#4b5563;--sun:#facc15;--ok:#16a34a;--bad:#dc2626;--road:#374151;
+  --f-display:"Bungee","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:var(--f-body);color:var(--ink);background:linear-gradient(#7dd3fc 0%,#bae6fd 40%,#86efac 40%,#4ade80 100%);overflow:hidden}
+.app{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1vh;padding:1.2vh 1.4vw}
+.top{display:flex;align-items:center;gap:1vw;flex-wrap:wrap}
+.top h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(20px,2.6vw,46px);color:#fff;text-shadow:3px 3px 0 #1e3a8a,-1px -1px 0 #1e3a8a}
+.flag{width:clamp(30px,3vw,54px);height:clamp(20px,2vw,36px);background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/12px 12px;border:2px solid #111;border-radius:3px}
+.tb{margin-left:auto;display:flex;gap:.5vw}
+.tb button{font:800 clamp(12px,.9vw,16px) var(--f-body);border:3px solid var(--ink);border-radius:12px;padding:6px 12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+/* track */
+.track{position:relative;background:var(--road);border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 4px #ef4444;padding:.4vh 0;overflow:hidden}
+.lane{position:relative;height:clamp(34px,6.2vh,64px);border-bottom:3px dashed rgba(255,255,255,.5)}
+.lane:last-child{border-bottom:0}
+.fin{position:absolute;right:0;top:0;bottom:0;width:3.2%;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/18px 18px;z-index:1}
+.car{position:absolute;top:50%;transform:translateY(-50%);height:88%;display:flex;align-items:center;gap:.6vw;transition:left .9s cubic-bezier(.3,1.4,.5,1);z-index:2;white-space:nowrap}
+.car svg{height:100%;width:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.car .nm{font:800 clamp(13px,1.3vw,24px) var(--f-body);color:#fff;background:rgba(0,0,0,.55);border-radius:10px;padding:2px 10px}
+.car .nm b{font-family:var(--f-display);font-weight:400;color:var(--sun);margin-left:8px}
+.car.active .nm{outline:3px solid var(--sun)}
+/* card */
+.stage{display:flex;align-items:center;justify-content:center;min-height:0}
+.card{position:relative;width:min(1200px,100%);height:100%;max-height:62vh;background:#fff;border:6px solid var(--ink);border-radius:32px;box-shadow:0 12px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;padding:2vh 3vw;text-align:center;overflow:hidden}
+.card .type{position:absolute;left:2vw;top:2vh;font:400 clamp(13px,1.3vw,22px) var(--f-display);border:3px solid var(--ink);border-radius:999px;padding:4px 14px}
+.card .num{position:absolute;right:2vw;top:2vh;font:800 clamp(13px,1.2vw,20px) var(--f-mono);color:var(--muted)}
+.card .q{margin:0;font:800 clamp(22px,2.9vw,52px) var(--f-body);line-height:1.15;max-width:95%}
+.card .f{font:800 clamp(64px,11vw,190px) var(--f-mono);line-height:1;letter-spacing:.02em}
+.card .f sub{font-size:.55em}
+.card .f .hl{color:#dc2626;text-decoration:underline 8px;text-underline-offset:12px}
+.card .say{font:800 clamp(38px,6vw,104px) var(--f-body);color:#1d4ed8;line-height:1.05}
+.card .say.bad{color:#b91c1c;text-decoration:line-through 5px}
+.ans{font:800 clamp(22px,2.7vw,48px) var(--f-body);color:#14532d;background:#dcfce7;border:4px solid var(--ok);border-radius:20px;padding:1vh 2vw;max-width:96%;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.ans .f2{font-family:var(--f-mono)}.ans sub{font-size:.6em}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.timer{position:absolute;left:0;bottom:0;height:12px;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);transform-origin:left}
+.tleft{position:absolute;right:2vw;bottom:2.2vh;font:400 clamp(22px,2.6vw,46px) var(--f-display)}
+.tleft.end{color:var(--bad);animation:blink .6s infinite}
+@keyframes blink{50%{opacity:.3}}
+/* controls */
+.ctrl{display:flex;gap:.8vw;align-items:center;justify-content:center;flex-wrap:wrap;background:rgba(255,255,255,.85);border:4px solid var(--ink);border-radius:20px;padding:1vh 1vw}
+.ctrl button{font:800 clamp(14px,1.25vw,22px) var(--f-body);border:3px solid var(--ink);border-radius:14px;padding:1vh 1.2vw;cursor:pointer;box-shadow:0 4px 0 var(--ink);background:#fff;color:var(--ink)}
+.ctrl button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ctrl .show{background:var(--sun)}.ctrl .next{background:#2563eb;color:#fff}
+.ctrl .tp{color:#fff;text-shadow:0 1px 2px #0008}
+.ctrl .sep{width:3px;align-self:stretch;background:var(--ink);opacity:.2}
+.ctrl kbd{font:800 .75em var(--f-mono);background:#0002;border-radius:6px;padding:0 6px;margin-left:6px}
+/* setup */
+.setup{position:fixed;inset:0;z-index:50;background:linear-gradient(#7dd3fc,#86efac);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.panel{background:#fff;border:5px solid var(--ink);border-radius:28px;box-shadow:0 10px 0 var(--ink);padding:24px;max-width:860px;width:100%;display:flex;flex-direction:column;gap:16px}
+.panel h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(26px,3.6vw,44px);color:#1d4ed8}
+.panel p{margin:0;color:var(--muted)}
+.lbl{font:800 13px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.team{border:3px solid var(--ink);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.team svg{width:100%;max-width:140px;height:auto}
+.team input{font:800 17px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:8px;width:100%;text-align:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:800 16px var(--f-body);border:3px solid var(--ink);border-radius:12px;padding:8px 14px;background:#fff;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sun)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.types label{display:flex;gap:8px;align-items:center;border:2px solid #e5e7eb;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer}
+.types input{width:20px;height:20px}
+.go{font:400 clamp(20px,2vw,30px) var(--f-display);border:4px solid var(--ink);border-radius:18px;padding:14px;background:#ef4444;color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--ink)}
+/* win */
+.win{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;color:#fff}
+.win h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(34px,5vw,90px);color:var(--sun);text-shadow:5px 5px 0 #b45309;text-align:center}
+.steps{display:flex;align-items:flex-end;gap:2vw}
+.step{display:flex;flex-direction:column;align-items:center;gap:1vh;width:clamp(140px,18vw,320px)}
+.step .w{font:800 clamp(18px,1.8vw,32px) var(--f-body);text-align:center}
+.step svg{width:80%;height:auto}
+.step .blk{width:100%;border:5px solid #000;border-radius:14px 14px 0 0;display:flex;justify-content:center;font:400 clamp(40px,5vw,90px) var(--f-display);color:#111;padding-top:1vh}
+.s1 .blk{height:26vh;background:#facc15}.s2 .blk{height:18vh;background:#e5e7eb}.s3 .blk{height:12vh;background:#f59e0b}
+.win button{font:800 20px var(--f-body);border:3px solid #000;border-radius:14px;padding:10px 20px;background:#fff;cursor:pointer;color:#111}
+.confetti{position:fixed;top:-20px;width:14px;height:20px;z-index:61;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+button:focus-visible,input:focus-visible{outline:4px solid #2563eb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.car{transition:none}.ans{animation:none}.confetti{display:none}}
+@media (max-width:760px){body{overflow:auto}.app{height:auto;min-height:100vh}.card{max-height:none;min-height:50vh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><span class="flag"></span><h1>Формульні перегони</h1><span class="flag"></span>
+    <div class="tb"><button type="button" id="bFull">⛶ Весь екран</button><button type="button" id="bSet">⚙ Налаштування</button></div></div>
+  <div class="track" id="track"><div class="fin"></div></div>
+  <div class="stage"><div class="card" id="card"></div></div>
+  <div class="ctrl" id="ctrl"></div>
+</div>
+
+<div class="setup" id="setup">
+  <div class="panel">
+    <h2>🏁 Формульні перегони</h2>
+    <p>Гра для демонстрації на екрані: учні відповідають <b>усно</b>, а вчитель натискає «+1» команді, яка відповіла правильно (або клавіші 1–4). Тема: хімічна формула, що показує формула, читання формул. 7 клас.</p>
+    <span class="lbl">Кількість команд</span>
+    <div class="seg" id="nT"><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+    <div class="teams" id="teams"></div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div><span class="lbl">До фінішу</span><div class="seg" id="goal"><button type="button" data-g="8">8 балів</button><button type="button" data-g="10">10</button><button type="button" data-g="15">15</button></div></div>
+      <div><span class="lbl">Таймер на картку</span><div class="seg" id="tm"><button type="button" data-t="15">15 с</button><button type="button" data-t="20">20 с</button><button type="button" data-t="30">30 с</button><button type="button" data-t="0">без таймера</button></div></div>
+    </div>
+    <span class="lbl">Типи карток</span>
+    <div class="types" id="types"></div>
+    <button type="button" class="go" id="goBtn">🚦 СТАРТ!</button>
+  </div>
+</div>
+<div class="win" id="win" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const COLORS=["#ef4444","#2563eb","#f59e0b","#8b5cf6"];
+function carSVG(col,num){return `<svg viewBox="0 0 124 52" aria-hidden="true"><rect x="2" y="12" width="12" height="5" rx="1" fill="#111"/><rect x="7" y="16" width="3" height="12" fill="#111"/>
+ <path d="M4 34 L12 24 L44 21 L58 10 L84 10 L98 21 L114 25 Q121 27 121 35 L121 40 L4 40 Z" fill="${col}" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M62 14 L82 14 L91 21 L58 21Z" fill="#bae6fd" stroke="#000" stroke-width="2"/>
+ <circle cx="40" cy="30" r="8" fill="#fff" stroke="#000" stroke-width="2"/><text x="40" y="34" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="11" fill="#000">${num}</text>
+ <circle cx="28" cy="41" r="10" fill="#111"/><circle cx="28" cy="41" r="4" fill="#9ca3af"/><circle cx="98" cy="41" r="10" fill="#111"/><circle cx="98" cy="41" r="4" fill="#9ca3af"/></svg>`}
+/* ---------- хімія ---------- */
+const READ={H:"аш",O:"о",C:"це",N:"ен",S:"ес",P:"пе",K:"калій",Na:"натрій",Ca:"кальцій",Mg:"магній",Al:"алюміній",Fe:"ферум",Cu:"купрум",Zn:"цинк",Cl:"хлор",Ba:"барій",Ag:"аргентум",Si:"силіцій",Mn:"манган",F:"флуор",Li:"літій",Br:"бром",I:"йод",Pb:"плюмбум",Hg:"меркурій",Au:"аурум"};
+const NAMEEL={H:"Гідроген",O:"Оксиген",C:"Карбон",N:"Нітроген",S:"Сульфур",P:"Фосфор",K:"Калій",Na:"Натрій",Ca:"Кальцій",Mg:"Магній",Al:"Алюміній",Fe:"Ферум",Cu:"Купрум",Zn:"Цинк",Cl:"Хлор",Ba:"Барій",Ag:"Аргентум",Si:"Силіцій",Mn:"Манган",Li:"Літій",Br:"Бром",Ag:"Аргентум"};
+const NUMW={2:"два",3:"три",4:"чотири",5:"п'ять",6:"шість",7:"сім",8:"вісім",9:"дев'ять",10:"десять",12:"дванадцять"};
+const TIMES={2:"двічі",3:"тричі"};
+const GEN={H:"Гідрогену",O:"Оксигену",C:"Карбону",N:"Нітрогену",S:"Сульфуру",P:"Фосфору",K:"Калію",Na:"Натрію",Ca:"Кальцію",Mg:"Магнію",Al:"Алюмінію",Fe:"Феруму",Cu:"Купруму",Zn:"Цинку",Cl:"Хлору",Ba:"Барію",Ag:"Аргентуму",Si:"Силіцію",Mn:"Мангану",Li:"Літію",Br:"Брому"};
+const at=n=>n%10===1&&n%100!==11?"атом":[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?"атоми":"атомів";
+const tok=f=>f.match(/[A-Z][a-z]?|\d+|[()]/g)||[];
+function fHTML(f,hlIdx){let coef="",m=f.match(/^(\d+)(.*)$/);if(m){coef=m[1];f=m[2]}
+  const t=tok(f);let s=coef?(hlIdx==="c"?`<span class="hl">${coef}</span>`:coef):"";
+  t.forEach((x,i)=>{const isSub=/^\d+$/.test(x)&&i>0;const inner=isSub?`<sub>${x}</sub>`:esc(x);s+=hlIdx===i?`<span class="hl">${inner}</span>`:inner});return s}
+function reading(f){let coef="",m=f.match(/^(\d+)(.*)$/);if(m){coef=NUMW[m[1]]+" ";f=m[2]}
+  const t=tok(f),out=[];t.forEach((x,i)=>{if(x==="("||x===")")return;if(/^\d+$/.test(x)){out.push(t[i-1]===")"?TIMES[x]:NUMW[x]);return}out.push(READ[x])});
+  return coef+out.join("-").replace(/-(двічі|тричі)/g," $1")}
+function comp(f){const m={};let mult=1;const t=tok(f);const stack=[];let cur={};
+  for(let i=0;i<t.length;i++){const x=t[i];if(x==="("){stack.push(cur);cur={};continue}
+    if(x===")"){const n=/^\d+$/.test(t[i+1]||"")?+t[++i]:1;const top=stack.pop();for(const e in cur)top[e]=(top[e]||0)+cur[e]*n;cur=top;continue}
+    if(/^\d+$/.test(x))continue;const n=/^\d+$/.test(t[i+1]||"")?+t[i+1]:1;cur[x]=(cur[x]||0)+n}
+  return cur}
+const POOL=["H2O","CO2","O2","O3","N2","H2SO4","HNO3","NaCl","CaCO3","Fe2O3","Al2O3","NH3","CH4","SO2","SO3","P2O5","CuO","ZnO","MgO","K2O","HCl","H3PO4","C6H12O6","Na2SO4","KMnO4","CuSO4","Na2CO3","SiO2","Ca(OH)2","Fe(OH)3","Al2(SO4)3","NaOH","AgNO3","BaCl2","Cl2","H2","C2H6","MnO2","Li2O","HBr"];
+const SIMPLE=["O2","O3","N2","Cl2","H2","Fe","Cu","S","P4","He"];
+const totalAtoms=f=>Object.values(comp(f)).reduce((a,b)=>a+b,0);
+const sayEl=e=>`${NAMEEL[e]||e} (${e})`;
+/* ---------- генератори карток ---------- */
+const TYPES=[
+ {id:"read",n:"📢 Прочитай формулу",c:"#fde68a",gen(){const f=pick(POOL);return {q:"Прочитай уголос:",f:fHTML(f),a:`«${reading(f)}»`}}},
+ {id:"write",n:"✍️ Запиши формулу",c:"#bfdbfe",gen(){const f=pick(POOL);return {q:"Яку формулу продиктували?",say:`«${reading(f)}»`,a:`<span class="f2">${fHTML(f)}</span>`}}},
+ {id:"coef",n:"🔢 Прочитай з коефіцієнтом",c:"#fecaca",gen(){const f=pick(POOL.filter(x=>!x.includes("(")));const c=pick([2,3,4,5]);return {q:"Прочитай запис і скажи, скільки тут молекул (формульних одиниць):",f:fHTML(c+f),a:`«${reading(c+f)}» — ${c} ${c<5?"молекули":"молекул"}`}}},
+ {id:"idx",n:"🔍 Індекс чи коефіцієнт?",c:"#ddd6fe",gen(){const f=pick(["H2SO4","CO2","H2O","Al2O3","Fe2O3","NH3","P2O5","CH4","Na2CO3"]);const c=pick([2,3,4,5]);const t=tok(f);const subs=t.map((x,i)=>/^\d+$/.test(x)&&i>0?i:-1).filter(i=>i>=0);
+   if(Math.random()<.45){return {q:"Що це за червоне число — індекс чи коефіцієнт? Що воно показує?",f:fHTML(c+f,"c"),a:`<b>Коефіцієнт</b>: ${c} ${c<5?"молекули":"молекул"} ${fHTML(f).replace(/<[^>]+>/g,m=>m)}`}}
+   const i=pick(subs);const el=t[i-1];return {q:"Що це за червоне число — індекс чи коефіцієнт? Що воно показує?",f:fHTML(c+f,i),a:`<b>Індекс</b>: в одній молекулі ${t[i]} ${at(+t[i])} ${GEN[el]||el}`}}},
+ {id:"count",n:"🧮 Скільки атомів?",c:"#bbf7d0",gen(){const f=pick(POOL.filter(x=>!x.includes("(")&&totalAtoms(x)<=12));const c=pick([1,2,3,4]);const cp=comp(f);
+   if(Math.random()<.5){const e=pick(Object.keys(cp));return {q:`Скільки атомів ${GEN[e]||e} у записі?`,f:fHTML((c>1?c:"")+f),a:`${c>1?`${c} × ${cp[e]} = `:""}<b>${c*cp[e]}</b> ${at(c*cp[e])} ${e}`}}
+   return {q:"Скільки всього атомів у записі?",f:fHTML((c>1?c:"")+f),a:`${c>1?`${c} × ${totalAtoms(f)} = `:""}<b>${c*totalAtoms(f)}</b>`}}},
+ {id:"shows",n:"🧪 Що показує формула?",c:"#fbcfe8",gen(){const f=pick(POOL.filter(x=>Object.keys(comp(x)).length>=2&&Object.keys(comp(x)).length<=3&&!x.includes("(")));const cp=comp(f);
+   return {q:"Назви якісний і кількісний склад речовини:",f:fHTML(f),a:`Елементи: ${Object.keys(cp).map(sayEl).join(", ")}<br>${Object.entries(cp).map(([e,n])=>`${n} ${e}`).join(" · ")} — разом ${totalAtoms(f)} ${at(totalAtoms(f))}`}}},
+ {id:"type",n:"⚖️ Проста чи складна?",c:"#fed7aa",gen(){const f=Math.random()<.45?pick(SIMPLE):pick(POOL.filter(x=>!SIMPLE.includes(x)));const n=Object.keys(comp(f)).length;
+   return {q:"Проста чи складна речовина? Чому?",f:fHTML(f),a:n===1?`<b>Проста</b>: атоми одного елемента (${Object.keys(comp(f))[0]})`:`<b>Складна</b>: атоми ${({2:"двох",3:"трьох",4:"чотирьох"})[n]||n} елементів`}}},
+ {id:"err",n:"🚨 Знайди помилку",c:"#fca5a5",gen(){const f=pick(["CO2","Na2SO4","H2SO4","CuO","NH3","HNO3","KCl","Fe2O3","SO2","CaCO3"]);const WRONG={CO2:"ко-два",Na2SO4:"на-два-со-чотири",H2SO4:"ха-два-ес-о-чотири",CuO:"ку-о",NH3:"ен-ха-три",HNO3:"гідроген-ен-о-три",KCl:"ка-ел",Fe2O3:"фе-два-о-три",SO2:"сульфур-о-два",CaCO3:"са-ко-три"};
+   return {q:"Учень прочитав формулу так. Де помилка? Як правильно?",f:fHTML(f),say:`«${WRONG[f]}»`,bad:1,a:`Правильно: «${reading(f)}»`}}},
+ {id:"diff",n:"🤔 Поясни різницю",c:"#a5f3fc",gen(){return pick([
+   {q:"Чим відрізняються записи?",f:`2H &nbsp;і&nbsp; H<sub>2</sub>`,a:"2H — два окремі атоми Гідрогену; H₂ — одна молекула водню з двох атомів"},
+   {q:"Чим відрізняються записи?",f:`3O &nbsp;і&nbsp; O<sub>3</sub>`,a:"3O — три атоми Оксигену; O₃ — одна молекула озону з трьох атомів"},
+   {q:"Чим відрізняються записи?",f:`2O<sub>2</sub> &nbsp;і&nbsp; 4O`,a:"2O₂ — дві молекули кисню; 4O — чотири окремі атоми Оксигену (атомів однаково — 4!)"},
+   {q:"Що означає запис?",f:`5H<sub>2</sub>O`,a:"п'ять молекул води; у кожній 2 атоми H і 1 атом O"},
+   {q:"Запиши: три молекули вуглекислого газу",f:`?`,a:`<span class="f2">3CO<sub>2</sub></span> — «три це-о-два»`},
+   {q:"Запиши: дві молекули азоту",f:`?`,a:`<span class="f2">2N<sub>2</sub></span> — «два ен-два»`},
+   {q:"Запиши: чотири атоми Феруму",f:`?`,a:`<span class="f2">4Fe</span> — «чотири ферум»`}])}}];
+/* ---------- стан ---------- */
+let G=LS.get("fp:state",null);
+const DEF={n:3,names:["Ракети","Блискавки","Комети","Метеори"],goal:10,time:20,types:TYPES.map(t=>t.id)};
+let CFG=LS.get("fp:cfg",DEF);
+function save(){LS.set("fp:state",G);LS.set("fp:cfg",CFG)}
+/* setup */
+function drawSetup(){document.querySelectorAll("#nT button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===CFG.n));
+  $("teams").innerHTML=Array.from({length:CFG.n},(_,i)=>`<div class="team">${carSVG(COLORS[i],i+1)}<input type="text" maxlength="18" data-t="${i}" value="${esc(CFG.names[i])}" aria-label="Назва команди ${i+1}"></div>`).join("");
+  $("teams").querySelectorAll("input").forEach(x=>x.oninput=()=>{CFG.names[+x.dataset.t]=x.value});
+  document.querySelectorAll("#goal button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.g===CFG.goal));
+  document.querySelectorAll("#tm button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===CFG.time));
+  $("types").innerHTML=TYPES.map(t=>`<label style="background:${t.c}"><input type="checkbox" data-ty="${t.id}" ${CFG.types.includes(t.id)?"checked":""}>${t.n}</label>`).join("");
+  $("types").querySelectorAll("input").forEach(x=>x.onchange=()=>{CFG.types=[...$("types").querySelectorAll("input:checked")].map(y=>y.dataset.ty)})}
+document.querySelectorAll("#nT button").forEach(b=>b.onclick=()=>{CFG.n=+b.dataset.n;drawSetup()});
+document.querySelectorAll("#goal button").forEach(b=>b.onclick=()=>{CFG.goal=+b.dataset.g;drawSetup()});
+document.querySelectorAll("#tm button").forEach(b=>b.onclick=()=>{CFG.time=+b.dataset.t;drawSetup()});
+$("goBtn").onclick=()=>{if(!CFG.types.length){alertBox("Обери хоча б один тип карток");return}
+  G={teams:Array.from({length:CFG.n},(_,i)=>({name:(CFG.names[i]||`Команда ${i+1}`).trim(),pts:0})),k:0,turn:0,hist:[],card:null,shown:false,won:false};
+  $("setup").hidden=true;save();newCard()};
+function alertBox(t){const p=$("goBtn");p.textContent="⚠️ "+t;setTimeout(()=>p.textContent="🚦 СТАРТ!",1800)}
+$("bSet").onclick=()=>{$("setup").hidden=false;drawSetup()};
+$("bFull").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+/* гра */
+let tmr=null,tEnd=0;
+function newCard(){try{document.activeElement&&document.activeElement.blur()}catch(e){}const ty=TYPES.filter(t=>CFG.types.includes(t.id));let c,tries=0;
+  do{const T=pick(ty);c={...T.gen(),type:T.n,col:T.c};tries++}while(G.card&&c.q+c.f+c.say===G.card.q+G.card.f+G.card.say&&tries<10);
+  G.card=c;G.k++;G.shown=false;save();drawCard();startTimer()}
+function startTimer(){clearInterval(tmr);if(!CFG.time){return}tEnd=Date.now()+CFG.time*1000;
+  const bar=document.querySelector(".timer");if(bar){bar.style.transition="none";bar.style.transform="scaleX(1)";void bar.offsetWidth;bar.style.transition=`transform ${CFG.time}s linear`;bar.style.transform="scaleX(0)"}
+  tmr=setInterval(()=>{const l=Math.max(0,Math.ceil((tEnd-Date.now())/1000));const el=document.querySelector(".tleft");if(el){el.textContent=l?`⏱ ${l}`:"⏰ ЧАС!";el.classList.toggle("end",!l)}if(!l)clearInterval(tmr)},250)}
+function drawCard(){const c=G.card;if(!c){$("card").innerHTML="";return}
+  $("card").innerHTML=`<span class="type" style="background:${c.col}">${c.type}</span><span class="num">картка №${G.k}</span>
+   <p class="q">${c.q}</p>${c.f?`<div class="f">${c.f}</div>`:""}${c.say?`<div class="say ${c.bad?"bad":""}">${esc(c.say)}</div>`:""}
+   ${G.shown?`<div class="ans">✅ ${c.a}</div>`:""}${CFG.time?`<div class="timer"></div><span class="tleft">⏱ ${CFG.time}</span>`:""}`;
+  drawCtrl();drawTrack()}
+function drawCtrl(){$("ctrl").innerHTML=`<button type="button" class="show" id="cShow">${G.shown?"🙈 Сховати відповідь":"👀 Показати відповідь"}<kbd>Пробіл</kbd></button><span class="sep"></span>
+  ${G.teams.map((t,i)=>`<button type="button" class="tp" data-p="${i}" style="background:${COLORS[i]}">+1 ${esc(t.name)}<kbd>${i+1}</kbd></button>`).join("")}
+  <button type="button" id="cUndo" title="Скасувати останній бал">↶<kbd>Z</kbd></button><span class="sep"></span>
+  <button type="button" class="next" id="cNext">Далі ➜<kbd>Enter</kbd></button>`;
+  $("cShow").onclick=toggleShow;$("cNext").onclick=newCard;$("cUndo").onclick=undo;
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>point(+b.dataset.p))}
+function drawTrack(){const tr=$("track");tr.querySelectorAll(".lane").forEach(l=>l.remove());
+  G.teams.forEach((t,i)=>{const l=document.createElement("div");l.className="lane";const x=Math.min(1,t.pts/CFG.goal);
+    l.innerHTML=`<div class="car" style="left:calc(${x*100}% - ${x*12}% + 8px)">${carSVG(COLORS[i],i+1)}<span class="nm">${esc(t.name)}<b>${t.pts}</b></span></div>`;tr.appendChild(l)})}
+function moveCars(){[...$("track").querySelectorAll(".lane")].forEach((l,i)=>{const t=G.teams[i],x=Math.min(1,t.pts/CFG.goal),car=l.querySelector(".car");car.style.left=`calc(${x*100}% - ${x*12}% + 8px)`;car.querySelector("b").textContent=t.pts})}
+function toggleShow(){G.shown=!G.shown;save();const c=$("card");const a=c.querySelector(".ans");if(G.shown&&!a){const ref=c.querySelector(".timer");const h=`<div class="ans">✅ ${G.card.a}</div>`;ref?ref.insertAdjacentHTML("beforebegin",h):c.insertAdjacentHTML("beforeend",h)}else if(!G.shown&&a)a.remove();
+  $("cShow").innerHTML=G.shown?"🙈 Сховати відповідь<kbd>Пробіл</kbd>":"👀 Показати відповідь<kbd>Пробіл</kbd>"}
+function point(i){if(!G.teams[i])return;try{document.activeElement.blur()}catch(e){}G.teams[i].pts++;G.hist.push(i);save();moveCars();
+  if(!G.won&&G.teams[i].pts>=CFG.goal){G.won=true;save();setTimeout(showWin,900)}}
+function undo(){const i=G.hist.pop();if(i==null)return;G.teams[i].pts=Math.max(0,G.teams[i].pts-1);if(G.teams.every(t=>t.pts<CFG.goal))G.won=false;save();moveCars()}
+function showWin(){const R=[...G.teams.map((t,i)=>({...t,i}))].sort((a,b)=>b.pts-a.pts);const W=$("win");
+  const st=(r,k)=>r?`<div class="step s${k+1}"><div class="w">${["🥇","🥈","🥉"][k]} ${esc(r.name)}<br>${r.pts} б.</div>${carSVG(COLORS[r.i],r.i+1)}<div class="blk">${k+1}</div></div>`:"";
+  W.innerHTML=`<h2>🏆 Перемогли «${esc(R[0].name)}»!</h2><div class="steps">${st(R[1],1)}${st(R[0],0)}${st(R[2],2)}</div><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button type="button" id="wCont">Продовжити гру</button><button type="button" id="wNew">🔄 Нова гра</button></div>`;W.hidden=false;
+  $("wCont").onclick=()=>W.hidden=true;$("wNew").onclick=()=>{W.hidden=true;$("setup").hidden=false;drawSetup()};
+  const C=["#ef4444","#2563eb","#facc15","#22c55e","#8b5cf6","#f97316"];for(let i=0;i<140;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=C[i%6];c.style.animationDuration=2+Math.random()*3+"s";c.style.animationDelay=Math.random()*1.4+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),6000)}}
+document.addEventListener("keydown",e=>{if(!$("setup").hidden||e.target.tagName==="INPUT")return;
+  if(e.code==="Space"){e.preventDefault();toggleShow()}else if(e.key==="Enter"||e.key==="ArrowRight"){e.preventDefault();if(!$("win").hidden)$("win").hidden=true;newCard()}
+  else if(/^[1-4]$/.test(e.key))point(+e.key-1);else if(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="я")undo()});
+window.addEventListener("resize",()=>{if(G&&G.card)drawTrack()});
+drawSetup();if(G&&G.card){$("setup").hidden=true;drawCard();startTimer()}
+</script>
+</body>
+</html>
