@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"kr11i",date:"2026-11-29",cls:"11",url:"kr11i.html",type:"Контрольна робота",label:"11 кл. · КР «Хімічні реакції» з лабораторіями (40 хв)",title:"Контрольна робота «Хімічні реакції» з віртуальними лабораторіями — індивідуальні дані, таймер 40 хв (11 клас)",subject:"Хімія · 11 клас · контрольна робота"},
   {id:"nd9ion",date:"2026-11-24",cls:"9",url:"nd9ion.html",type:"Навчальне дослідження",label:"9 кл. · НД №9 Йонний обмін",title:"Навчальне дослідження № 9 «Реакції йонного обміну між електролітами у водних розчинах» (9 клас)",subject:"Хімія · 9 клас · реакції йонного обміну"},
   {id:"vodenj8",date:"2026-11-24",cls:"8",url:"vodenj8.html",type:"Робочий аркуш",label:"8 кл. · Гідроген. Водень",title:"Робочий аркуш «Гідроген. Водень: властивості та одержання» (8 клас, § 15)",subject:"Хімія · 8 клас · водень"},
   {id:"doslid8",date:"2026-11-24",cls:"8",url:"doslid8.html",type:"Навчальне дослідження",label:"8 кл. · НД №4 Індикатори",title:"Навчальне дослідження № 4 «Виявлення кислот і лугів у побутових хімікатах природними індикаторами» (8 клас)",subject:"Хімія · 8 клас · індикатори"},
@@ -414,6 +415,26 @@ function render(){
       <td class="mono">${esc(String(x.minutes??"").replace(".",","))}${x.autoSubmitted?" ⏱":""}</td>
       <td><details><summary>Відкрити</summary><div class="work">${(x.detail||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}<div><b>13. Пояснення (до 1 б.)</b>${esc(x.q13t||"—")}</div><div><b>14. Рекомендація (до 1 б.)</b>${esc(x.q14t||"—")}</div><div class="muted">Заповнено: ${esc(x.filled||"")} · натискань клавіш у текстах: ${x.keys||0} · різких вставок тексту: ${x.jumps||0}${x.fsExit?` · виходів з повного екрана: ${x.fsExit}`:""}</div></div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="9" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="kr11i"){
+    const NM=["1 Тест","2 Тест","3 Тест","4 Тест","5 Класифікація","6 Гідроліз 🧪","7 Гальв. елемент 🧪","8 Рівновага 🧪","9 Швидкість 🧪","10 Вихід 🧪","11 ОВР","12 Аміачний завод 🧪"],MX=[.5,.5,.5,.5,1,1,1,1,1,1,1,1];
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній автобал (з 10)";
+    const sus=best.filter(x=>(x.exits||0)+(x.paste||0)+(x.reloads||0)>0).length;
+    $("kTop").textContent=sus; $("kTopT").textContent="учнів із порушеннями (виходи/вставлення)";
+    const sum=Array(12).fill(0);best.forEach(x=>(x.parts||"").split(" ").forEach((v,i)=>sum[i]+=(+v||0)));
+    $("hardTitle").textContent="Завдання, з якими клас впорався найгірше"; $("hardHint").textContent="Частка набраних балів (найкращі спроби). 🧪 — віртуальні лабораторії, у кожного учня свої дані. Автобал — з 10; пояснення в завд. 12–13 (до 2 б.) оцініть самі.";
+    $("hard").innerHTML=best.length?NM.map((n,i)=>[n,Math.round(sum[i]/(MX[i]*best.length)*100)]).sort((a,b)=>a[1]-b[1]).map(([n,p])=>`<span class="chip">${esc(n)} <small>${p}%</small></span>`).join(""):'<span class="muted">Поки немає даних</span>';
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="variant">Вар.</th><th data-k="score">Автобал</th><th>Завдання 1–12</th><th data-k="exits">Виходи</th><th data-k="paste">Вставлення</th><th data-k="minutes">Час, хв</th><th>Робота учня</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=8.5?"g":x.score>=6?"m":"b";
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td>${esc(x.variant||"")}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 10</span></td>
+      <td class="mono" style="font-size:12.5px">${esc((x.parts||"").replace(/\./g,","))}</td>
+      <td class="mono" style="${x.exits?"color:#e2304a;font-weight:800":""}">${x.exits||0}${x.awaySec?` (${x.awaySec} с)`:""}${x.reloads?` · 🔄${x.reloads}`:""}</td><td class="mono" style="${x.paste?"color:#e2304a;font-weight:800":""}">${x.paste||0}</td>
+      <td class="mono">${esc(String(x.minutes??"").replace(".",","))}${x.autoSubmitted?" ⏱":""}</td>
+      <td><details><summary>Відкрити</summary><div class="work">${(x.detail||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}
+        <div><b>12. Пояснення вибору умов (до 1 б.)</b>${esc(x.q12t||"—")}</div><div><b>13. Пояснення раунду 1 (до 1 б.)</b>${esc(x.q13t||"—")}</div>
+        <div><b>🧪 Дані й дії в лабораторіях</b>${(x.labs||"").split(" | ").map(t=>esc(t)).join("<br>")}</div>
+        <div><b>⏱ Коли працював над завданнями (хв:с від початку)</b>${esc(x.times||"—")}</div>
+        <div class="muted">Заповнено: ${esc(x.filled||"")} · натискань клавіш у текстах: ${x.keys||0} · різких вставок тексту: ${x.jumps||0}${x.fsExit?` · виходів з повного екрана: ${x.fsExit}`:""}</div></div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="10" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="formula10"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>x.score>=10).length; $("kTopT").textContent="учнів з балом 10–12";
@@ -940,6 +961,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.self,x.hyp,x.t1,x.t2,x.t3,x.t4,x.t5,x.concl,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="kr11"){lines=[["Учень","Клас","Варіант","Автобал (з 10)","Виходи","Секунд поза сторінкою","Спроби вставлення","Перезавантаження","Час, хв","Авто-здача","Завдання","13. Пояснення","14. Рекомендація","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.variant,x.score,x.exits,x.awaySec,x.paste,x.reloads,x.minutes,x.autoSubmitted?"так":"ні",x.detail,x.q13t,x.q14t,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="kr11i"){lines=[["Учень","Клас","Варіант","Автобал (з 10)","1","2","3","4","5 Класифікація","6 Гідроліз","7 Гальв. елемент","8 Рівновага","9 Швидкість","10 Вихід","11 ОВР","12 Аміак","Виходи","Секунд поза сторінкою","Спроби вставлення","Перезавантаження","Час, хв","Авто-здача","Завдання","Лабораторії","Час на завдання","12. Пояснення","13. Пояснення","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.variant,x.score,...(x.parts||"").split(" "),x.exits,x.awaySec,x.paste,x.reloads,x.minutes,x.autoSubmitted?"так":"ні",x.detail,x.labs,x.times,x.q12t,x.q13t,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="formula10"){lines=[["Учень","Клас","Бали (з 12)","Задачі 1–8 (по 1,5)","Підказок","Самооцінка","Розв'язання","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.hints,x.self,x.tasks,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="phet9"){lines=[["Учень","Клас","Бали (з 12)","Вимірювання (з 3)","Розбавлення (з 2)","pH і [H⁺] (з 3)","Індикатори (з 3)","Висновки (з 1)","Самооцінка","1. Вимірювання","2. Розбавлення","3. pH і [H⁺]","4. Індикатори","5. Висновки","Висновок учня","Дата"]]

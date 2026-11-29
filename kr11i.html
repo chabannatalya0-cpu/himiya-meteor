@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контрольна робота «Хімічні реакції» з віртуальними лабораторіями — 11 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2a3a;--ink2:#46556a;--muted:#6f7c8f;--line:#e2ddf5;--ok:#0f9a5c;--bad:#e2304a;--warn:#f5b800;
+ --l1:#3d6bff;--l2:#2ec4b6;--l3:#ff8a3d;--l4:#9b5de5;--sh:0 10px 28px rgba(61,40,120,.10),0 2px 6px rgba(61,40,120,.06)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Noto Sans',system-ui,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);line-height:1.5;
+ background:radial-gradient(circle at 8% 0%,#e7ecff 0,transparent 38%),radial-gradient(circle at 95% 8%,#ffe9f3 0,transparent 40%),#f6f5ff}
+body.exam .q,body.exam .qt,body.exam .opt,body.exam h1,body.exam h2,body.exam p,body.exam td,body.exam th,body.exam button,body.exam .box{-webkit-user-select:none;user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}
+textarea,input{-webkit-user-select:text;user-select:text}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4f5cf0;outline-offset:2px}
+[hidden]{display:none!important}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.06;font-weight:900;font-size:26px;color:#000;overflow:hidden;
+ display:flex;flex-wrap:wrap;gap:60px 80px;transform:rotate(-24deg) scale(1.4);align-content:flex-start;padding:40px}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 80px;position:relative;z-index:2}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:3px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.bar .in{max-width:900px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;background:#1d2a3a;color:#fff;border-radius:12px;padding:2px 14px;min-width:110px;text-align:center}
+.timer.low{background:var(--bad);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.7}}
+.who{font-weight:800;font-size:14px}
+.prog{flex:1;min-width:140px;height:10px;border-radius:5px;background:#ece8fb;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--l1),var(--l4));transition:width .3s}
+.flag{font-size:13px;font-weight:800;color:var(--bad)}
+.hero{background:linear-gradient(120deg,#3d6bff,#9b5de5 55%,#ff3d7f);color:#fff;border-radius:22px;padding:18px 22px;margin:14px 0}
+.hero h1{margin:2px 0;font-size:clamp(22px,4vw,32px);font-weight:900}
+.hero small{font-weight:800;letter-spacing:.08em;font-size:12px}
+.lvl{border-radius:18px;padding:12px 16px;margin:22px 0 10px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.lvl b{font-size:18px}.lvl span{font-size:13px;font-weight:700;opacity:.95}
+.lv1{background:var(--l1)}.lv2{background:var(--l2)}.lv3{background:var(--l3)}.lv4{background:var(--l4)}
+.q{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:16px 18px;margin-bottom:12px}
+.qt{font-weight:700;font-size:17px;margin-bottom:10px;display:flex;gap:10px}
+.qt .n{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#ece8fb;font-weight:900}
+.qt .pt{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:600}
+.opt::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b7c2d0;margin-top:2px}
+.opt.sel{border-color:#1d2a3a;background:#f2f4fb}.opt.sel::before{background:#1d2a3a;border-color:#1d2a3a}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:300px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle;font-size:15px}
+th{background:#f4f1ff}
+select,.num{padding:7px 9px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700;max-width:100%}
+.num{width:90px;text-align:center}
+.eq{font-size:19px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.eq .num{width:52px}.eq .num.lab{width:84px}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;font-size:16px}
+textarea:focus{border-color:#1d2a3a;outline:none}
+.cnt{font-size:12px;color:var(--muted);text-align:right}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.box{background:#f4f1ff;border-radius:12px;padding:10px 14px;margin:6px 0 10px;font-size:15px}
+.btn{border:0;border-radius:14px;padding:12px 22px;font-weight:800;font-size:16px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#3d6bff,#9b5de5);box-shadow:0 4px 0 #2c3fa8}
+.btn.go{background:linear-gradient(135deg,#ff3d7f,#ff8a3d);box-shadow:0 4px 0 #b8255a}
+.btn.lt{background:#fff;color:#1d2a3a;box-shadow:0 0 0 2px #1d2a3a inset}
+.btn.sm{padding:8px 14px;font-size:15px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(29,42,58,.7);display:grid;place-items:center;z-index:100;padding:14px}
+.dlg{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:24px;border-top:8px solid #3d6bff;max-height:94vh;overflow:auto}
+.dlg h2{margin:4px 0 8px;font-size:23px}
+.dlg ul{margin:6px 0 14px;padding-left:20px;color:var(--ink2)}.dlg li{margin:3px 0}
+.inp{width:100%;font-size:17px;padding:11px 13px;border-radius:12px;border:2px solid var(--line);margin-bottom:10px;background:#fff}
+.err{color:var(--bad);font-weight:700;font-size:14px;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:150;background:var(--bad);color:#fff;font-weight:800;border-radius:14px;padding:12px 18px;box-shadow:var(--sh);max-width:92vw;text-align:center}
+.msg{margin-top:12px;border-radius:12px;padding:10px 14px;font-weight:700}
+.msg.ok{background:#dcf7e9;color:var(--ok)}.msg.bad{background:#ffe3e8;color:var(--bad)}.msg.info{background:#eef2fb;color:var(--ink2)}
+.endbig{font-size:56px;font-weight:900;color:#3d6bff;line-height:1}
+/* ---------- лабораторії ---------- */
+.labtag{display:inline-block;background:linear-gradient(135deg,#2ec4b6,#3d6bff);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:900;letter-spacing:.05em;margin-right:6px;vertical-align:2px}
+.labbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.chipb{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+.chipb.on{border-color:#1d2a3a;background:#1d2a3a;color:#fff}
+.cv{display:block;width:100%;max-width:560px;margin:6px auto;border-radius:14px;background:#f8f9ff;border:2px solid var(--line);touch-action:manipulation}
+.tubes{display:flex;justify-content:center;gap:clamp(14px,7vw,56px);margin:8px 0}
+.tube{border:0;background:none;padding:4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px}
+.tube:hover{background:#f4f1ff}
+.tube svg{width:62px;height:168px;overflow:visible}
+.tube b{font-size:20px;font-weight:900}.tube small{font-size:12px;color:var(--muted);min-height:18px;text-align:center;max-width:110px;line-height:1.2}
+.tube .liq{transition:fill .9s}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap;background:#fff}
+.seg button{border:0;background:#fff;padding:7px 12px;font-weight:800;cursor:pointer}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button.on{background:#1d2a3a;color:#fff}
+.lrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0;font-weight:700}
+.stat{font-size:13px;color:var(--ink2);font-weight:700}
+.runs{font-size:14px;margin:6px 0;padding-left:22px;font-variant-numeric:tabular-nums}
+.runs li{margin:2px 0}
+input[type=range]{width:min(300px,100%);accent-color:#3d6bff}
+.scene{width:100%;max-width:520px;display:block;margin:4px auto}
+.scene .bk{cursor:pointer}
+.scene .bk:focus{outline:none}.scene .bk:focus-visible .glass{stroke:#4f5cf0;stroke-width:4}
+.metals .chipb small{font-weight:600;opacity:.8}
+.vrow{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:8px 0}
+.vrow>div{font-weight:700;font-size:14px}
+@media(max-width:600px){.bar .in{gap:6px 10px;padding:6px 10px}.timer{font-size:20px;min-width:84px}.who{font-size:12px;flex:1}.prog{order:9;flex-basis:100%;height:6px}.flag{order:10;flex-basis:100%;font-size:12px}#finishBtn{padding:6px 10px!important;font-size:13px!important}
+ .q{padding:14px 12px}.vrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wm" id="wm" aria-hidden="true"></div>
+
+<div class="modal" id="start"><div class="dlg">
+  <small style="font-weight:800;letter-spacing:.08em;color:#3d6bff">ХІМІЯ · 11 КЛАС · КОНТРОЛЬНА РОБОТА</small>
+  <h2>«Хімічні реакції» з віртуальними лабораторіями</h2>
+  <p style="margin:0 0 8px;color:var(--ink2)">За підручником О. В. Григоровича «Хімія. 11 клас» (рівень стандарту). 13 завдань чотирьох рівнів, серед них 6 віртуальних лабораторій. Максимум 12 балів.</p>
+  <ul>
+    <li>⏱ На роботу є <b>40 хвилин</b>. Коли час завершиться, робота здасться автоматично.</li>
+    <li>🧪 У лабораторіях дані з'являються <b>тільки під час досліду</b>, і в кожного учня вони свої. Кожна твоя дія в лабораторії фіксується.</li>
+    <li>⌨️ Відповіді можна лише <b>набирати вручну</b>. Вставлення й копіювання тексту вимкнено.</li>
+    <li>👁 Не виходь зі сторінки й не перемикай вкладки: кожен вихід фіксується й буде видно вчителю.</li>
+    <li>🔄 Якщо сторінка випадково перезавантажиться, відповіді, дослідні дані й таймер збережуться, але перезавантаження теж фіксується.</li>
+    <li>✍️ Розв'язки завдань 9–11 запиши в зошиті. У завданнях 12–13 пиши пояснення своїми словами: їх оцінює вчитель.</li>
+  </ul>
+  <input class="inp" id="pname" maxlength="60" placeholder="Прізвище та ім’я" autocomplete="off">
+  <select class="inp" id="pcls"><option value="">Обери клас</option><option>11-А</option><option>11-Б</option><option>Інший</option></select>
+  <p class="err" id="startErr" hidden>Впиши прізвище, ім’я та обери клас.</p>
+  <button class="btn go" id="startBtn" type="button" style="width:100%;font-size:18px">Почати контрольну (40 хв) ▶</button>
+</div></div>
+
+<div class="modal" id="confirm" hidden><div class="dlg" style="border-top-color:#ff3d7f">
+  <h2>Здати роботу?</h2>
+  <p id="confTxt" style="color:var(--ink2)"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lt" id="confNo" type="button">Повернутися до роботи</button><button class="btn go" id="confYes" type="button">Так, здати</button></div>
+</div></div>
+
+<header class="bar" id="bar" hidden><div class="in">
+  <span class="timer" id="timer">40:00</span>
+  <span class="who" id="who"></span>
+  <div class="prog" title="Заповнено завдань"><i id="prog" style="width:0"></i></div>
+  <span class="flag" id="flag"></span>
+  <button class="btn go" id="finishBtn" type="button" style="padding:8px 14px;font-size:14px">Здати роботу</button>
+</div></header>
+
+<main class="wrap" id="exam" hidden>
+  <div class="hero"><small>КОНТРОЛЬНА РОБОТА · 11 КЛАС</small><h1>Хімічні реакції</h1><div id="varTxt" style="font-weight:700"></div></div>
+  <div id="paper"></div>
+  <div style="text-align:center;margin-top:20px"><button class="btn go" id="finishBtn2" type="button" style="font-size:18px">Здати роботу вчителю</button></div>
+</main>
+
+<main class="wrap" id="done" hidden>
+  <div class="q" style="text-align:center;margin-top:30px">
+    <div class="endbig" id="endScore"></div>
+    <h2 id="endTitle" style="margin:8px 0">Роботу завершено</h2>
+    <p id="endSub" style="color:var(--ink2);margin:0"></p>
+    <div class="msg info" id="sendBox">⏳ Надсилаю роботу вчителю…</div>
+    <p class="note">Розбір відповідей учитель проведе на уроці.</p>
+  </div>
+</main>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="kr11i";
+const DURATION=40*60*1000;
+const STORE="kr11i-labs-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>parseFloat(String(v??"").replace(",","."));
+const fx=(x,d=1)=>String(Math.round(x*10**d)/10**d).replace(".",",");
+const q4=x=>Math.floor(x*4+1e-9)/4;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R=Math.random; const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sec=()=>S?Math.max(0,Math.round((Date.now()-S.start)/1000)):0;
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+
+/* ===================== ДОВІДКОВІ ДАНІ ДЛЯ ЛАБОРАТОРІЙ ===================== */
+const ACID=["AlCl₃","ZnCl₂","NH₄Cl","Al₂(SO₄)₃","ZnSO₄","(NH₄)₂SO₄"];
+const BASE=["Na₂CO₃","K₂CO₃","K₂SiO₃","Na₂SiO₃","CH₃COONa","Na₂SO₃"];
+const NEUT=["NaCl","KNO₃","Na₂SO₄","KCl","NaNO₃","K₂SO₄"];
+const MEDIA=["кислотне","нейтральне","лужне"];
+const IND=[
+ {n:"Лакмус",drop:"#8a4fd0",c:{"кислотне":"#e0344b","нейтральне":"#8a4fd0","лужне":"#2d5fe0"}},
+ {n:"Фенолфталеїн",drop:"#eef3fa",c:{"кислотне":"#eaf4ff","нейтральне":"#eaf4ff","лужне":"#e0218a"}},
+ {n:"Метиловий оранжевий",drop:"#f39a1e",c:{"кислотне":"#ea3d5a","нейтральне":"#f39a1e","лужне":"#f5d000"}}];
+const CLEAR="#e7f2ff";
+// метали впорядковані за стандартним електродним потенціалом (рядом активності)
+const METALS=[
+ {s:"Mg",n:"магній",E:-2.37,salt:"MgSO₄",col:"#cfd3da",sol:"#eef4fa"},
+ {s:"Zn",n:"цинк",E:-0.76,salt:"ZnSO₄",col:"#9fb1c2",sol:"#eef4fa"},
+ {s:"Fe",n:"залізо",E:-0.44,salt:"FeSO₄",col:"#6b7280",sol:"#e3f3df"},
+ {s:"Ni",n:"нікель",E:-0.25,salt:"NiSO₄",col:"#b3ad9c",sol:"#c9efd8"},
+ {s:"Sn",n:"олово",E:-0.14,salt:"SnCl₂",col:"#dcdcd3",sol:"#f1f2ee"},
+ {s:"Pb",n:"свинець",E:-0.13,salt:"Pb(NO₃)₂",col:"#5f6b7a",sol:"#f1f2ee"},
+ {s:"Cu",n:"мідь",E:0.34,salt:"CuSO₄",col:"#c8743a",sol:"#bfe0ff"},
+ {s:"Ag",n:"срібло",E:0.80,salt:"AgNO₃",col:"#e7e9ee",sol:"#f1f2ee"}];
+const SYS=[
+ {eq:"N₂ (г) + 3H₂ (г) ⇄ 2NH₃ (г); ΔH < 0",dH:-1,sp:[{f:"N₂",nu:1,s:-1,c:1.0,col:"#3d6bff"},{f:"H₂",nu:3,s:-1,c:1.5,col:"#9aa5b8"},{f:"NH₃",nu:2,s:1,c:1.0,col:"#13b3a3"}]},
+ {eq:"2SO₂ (г) + O₂ (г) ⇄ 2SO₃ (г); ΔH < 0",dH:-1,sp:[{f:"SO₂",nu:2,s:-1,c:1.0,col:"#e3a600"},{f:"O₂",nu:1,s:-1,c:0.9,col:"#e2304a"},{f:"SO₃",nu:2,s:1,c:1.2,col:"#9b5de5"}]},
+ {eq:"N₂ (г) + O₂ (г) ⇄ 2NO (г); ΔH > 0",dH:1,sp:[{f:"N₂",nu:1,s:-1,c:1.2,col:"#3d6bff"},{f:"O₂",nu:1,s:-1,c:1.0,col:"#e2304a"},{f:"NO",nu:2,s:1,c:0.8,col:"#ff8a3d"}]}];
+const EQOPT=sys=>[["heat","Підвищили температуру"],["cool","Знизили температуру"],["pUp","Підвищили тиск (стиснули суміш)"],["pDown","Знизили тиск"],["add1",`Додали ${sys.sp[0].f}`],["add2",`Додали ${sys.sp[1].f}`],["rem",`Вивели частину ${sys.sp[2].f}`],["cat","Додали каталізатор"]];
+// модель синтезу амоніаку: рівноважний вихід (T, p) × частка рівноваги, якої встигли досягти (T, каталізатор)
+const nhX=(T,p)=>100/(1+Math.exp((T-(310+0.45*(p-100)))/85));
+const nhF=(T,cat)=>1-Math.exp(-Math.exp((T-(cat?420:720))/30));
+const nhY=(T,p,cat)=>nhX(T,p)*nhF(T,cat);
+function nhTarget(pMax){let m=0;for(let T=300;T<=700;T+=25)m=Math.max(m,nhY(T,pMax,true));return Math.floor(m*.88)}
+
+/* індивідуальні параметри лабораторій (у кожного учня свої) */
+function genParams(seed){const r=rng((seed^0x9e3779b9)>>>0);const pick=a=>a[Math.floor(r()*a.length)];
+  const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const hyd=sh([{f:pick(ACID),m:"кислотне"},{f:pick(BASE),m:"лужне"},{f:pick(NEUT),m:"нейтральне"}]);
+  const gal=sh(METALS.map((_,i)=>i)).slice(0,4).sort((a,b)=>a-b);
+  const eq={sys:Math.floor(r()*SYS.length),d:[pick(["heat","cool"]),pick(["pUp","pDown","add1","add2","rem","cat"])]};
+  const rate={g:pick([2,2.5,3]),t20:Math.round((27+r()*12)*10)/10};
+  const n=pick([0.015,0.02,0.025,0.03,0.035,0.04]),eta0=pick([75,80,85,90,95]),Vth=Math.round(n*22400),Vpr=Math.round(Vth*eta0/1000)*10;
+  const pMax=pick([200,250,300]);
+  return {hyd,hydList:sh(hyd.map(x=>x.f)),gal,eq,rate,y:{n,m:Math.round(n*65*1000)/1000,Vth,Vpr,eta:Vpr/Vth*100},nh:{pMax,target:nhTarget(pMax)}};
+}
+
+/* ===================== ЗАВДАННЯ ===================== */
+function buildPaper(v){
+ const L=[];
+ L.push({lvl:1,title:"Рівень 1 · Пам'ятаю",sub:"Обери одну правильну відповідь · по 0,5 бала"});
+ L.push({id:"q1",type:"mc",pts:.5,t:"Яке термохімічне рівняння описує екзотермічну реакцію?",
+   ok:"2H₂ + O₂ = 2H₂O; ΔH = −572 кДж",o:["2H₂ + O₂ = 2H₂O; ΔH = −572 кДж","CaCO₃ = CaO + CO₂; ΔH = +178 кДж","N₂ + O₂ = 2NO; ΔH = +180 кДж","2HBr = H₂ + Br₂; ΔH = +70 кДж"]});
+ L.push({id:"q2",type:"mc",pts:.5,t:"Каталізатор — це речовина, яка…",
+   ok:"змінює швидкість реакції, а після реакції залишається незмінною за складом і кількістю",o:["змінює швидкість реакції, а після реакції залишається незмінною за складом і кількістю","зміщує хімічну рівновагу в бік продуктів реакції","повністю витрачається під час реакції","збільшує тепловий ефект реакції"]});
+ L.push({id:"q3",type:"mc",pts:.5,t:v?"Відновник в окисно-відновній реакції…":"Окисник в окисно-відновній реакції…",
+   ok:v?"віддає електрони, і його ступінь окиснення підвищується":"приймає електрони, і його ступінь окиснення знижується",
+   o:v?["віддає електрони, і його ступінь окиснення підвищується","приймає електрони, і його ступінь окиснення знижується","віддає електрони, і його ступінь окиснення знижується","не змінює ступеня окиснення"]
+      :["приймає електрони, і його ступінь окиснення знижується","віддає електрони, і його ступінь окиснення підвищується","приймає електрони, і його ступінь окиснення підвищується","не змінює ступеня окиснення"]});
+ L.push({id:"q4",type:"mc",pts:.5,t:"Що НЕ впливає на положення хімічної рівноваги?",
+   ok:"наявність каталізатора",o:["наявність каталізатора","зміна температури","зміна концентрації реагентів","зміна тиску (для реакцій зі зміною кількості газів)"]});
+
+ L.push({lvl:2,title:"Рівень 2 · Розумію",sub:"Класифікуй реакцію, досліди розчини солей, збери гальванічний елемент"});
+ L.push({id:"q5",type:"table",pts:1,t:"Класифікуй реакцію синтезу аміаку за всіма ознаками: N₂ + 3H₂ ⇄ 2NH₃ (кат. Fe); ΔH < 0",
+   head:["Ознака класифікації","Тип реакції"],rows:[
+    ["За кількістю й складом реагентів і продуктів",["сполучення","розкладу","заміщення","обміну"],"сполучення"],
+    ["За тепловим ефектом",["екзотермічна","ендотермічна"],"екзотермічна"],
+    ["За напрямком",["оборотна","необоротна"],"оборотна"],
+    ["За зміною ступенів окиснення",["окисно-відновна","без зміни ступенів окиснення"],"окисно-відновна"],
+    ["За участю каталізатора",["каталітична","некаталітична"],"каталітична"]]});
+ L.push({id:"q6",type:"hyd",pts:1,lab:"Гідроліз",t:"Лабораторія «Визнач пробірки». Етикетки з пробірок злетіли. Досліди розчини індикаторами й визнач, у якій пробірці яка сіль і яке середовище її розчину."});
+ L.push({id:"q7",type:"gal",pts:1,lab:"Гальванічний елемент",t:"Лабораторія «Збери й запусти». Збери з наявних металів гальванічний елемент з НАЙБІЛЬШОЮ напругою. Познач анод і катод та напрямок руху електронів у зовнішньому колі."});
+
+ L.push({lvl:3,title:"Рівень 3 · Застосовую",sub:"Спостерігай, вимірюй, обчислюй за власними дослідними даними"});
+ L.push({id:"q8",type:"eqm",pts:1,lab:"Хімічна рівновага",t:"Лабораторія «Що змінили?». Спостерігай, як змінюються концентрації речовин, і визнач, яку умову змінили в кожному раунді (по 0,5 бала)."});
+ L.push({id:"q9",type:"rate",pts:1,lab:"Швидкість реакції",t:"Лабораторія «Засічи час». Визнач за власними вимірами температурний коефіцієнт реакції γ і спрогнозуй, у скільки разів зросте швидкість реакції."});
+ L.push({id:"q10",type:"yld",pts:1,lab:"Вихід продукту",t:"Лабораторія «Зваж сам». Проведи реакцію цинку з хлоридною кислотою, зміряй об'єм водню й обчисли відносний вихід водню."});
+ L.push({id:"q11",type:"ovr",pts:1,t:"Розстав коефіцієнти методом електронного балансу й визнач окисник і відновник.",
+   parts:v?["Cu","HNO₃ (конц.)","Cu(NO₃)₂","NO₂","H₂O"]:["MnO₂","HCl","MnCl₂","Cl₂","H₂O"],k:v?[1,4,1,2,2]:[1,4,1,1,2],
+   ox:v?"HNO₃ (N⁺⁵)":"MnO₂ (Mn⁺⁴)",red:v?"Cu (Cu⁰)":"HCl (Cl⁻¹)",cand:v?["Cu (Cu⁰)","HNO₃ (N⁺⁵)","HNO₃ (O⁻²)","H₂O"]:["MnO₂ (Mn⁺⁴)","HCl (Cl⁻¹)","HCl (H⁺¹)","MnO₂ (O⁻²)"]});
+
+ L.push({lvl:4,title:"Рівень 4 · Аналізую, оцінюю, створюю",sub:"Досягни мети на установці й поясни свої рішення · пояснення оцінює вчитель"});
+ L.push({id:"q12",type:"nh",pts:1,lab:"Аміачний завод",t:"Лабораторія «Технолог аміачного заводу». Добери температуру, тиск і каталізатор так, щоб досягти потрібного виходу амоніаку і не зруйнувати обладнання.",
+   text:{id:"q12t",pts:1,ph:"Поясни свій вибір умов, наводячи СВОЇ числа з установки: як температура впливає на швидкість реакції і на вихід амоніаку? Чому потрібен компроміс? Навіщо високий тиск і каталізатор?"}});
+ L.push({id:"q13",type:"text",pts:0,t:"Поясни, що відбулося в раунді 1 лабораторії «Що змінили?» (завдання 8).",
+   text:{id:"q13t",pts:1,ph:"Що саме змінили в раунді 1? Як змінилися концентрації речовин? Чому рівновага змістилася саме в цей бік? Використай принцип Ле Шательє і знак ΔH своєї реакції."}});
+ return L;
+}
+
+/* ===================== СТАН ===================== */
+let S=null, PAPER=[], tick=null; const LAB={};
+const load=()=>{try{return JSON.parse(localStorage.getItem(STORE))}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
+function flags(){const f=S.f;const parts=[];if(f.exits)parts.push(`виходів: ${f.exits}`);if(f.paste)parts.push(`спроб вставлення: ${f.paste}`);if(f.reloads)parts.push(`перезавантажень: ${f.reloads}`);$("flag").textContent=parts.length?"⚠ "+parts.join(" · "):""}
+function touch(id){if(!S||S.sent)return;const s=sec();S.T[id]=[S.T[id]?S.T[id][0]:s,s]}
+function logA(id,txt){S.log[id]=S.log[id]||[];if(S.log[id].length<60)S.log[id].push(`${mmss(sec())} ${txt}`);touch(id);save()}
+const st=id=>S.L[id]||(S.L[id]={});
+const ans=(id,def)=>S.a[id]||(S.a[id]=def);
+
+/* ---------- полотно: малюємо в логічних координатах 360 × LH ---------- */
+function fit(cv,LH){const W=cv.clientWidth||340,s=W/360,H=Math.round(LH*s),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}cv.style.height=H+"px";
+  const c=cv.getContext("2d");c.setTransform(d*s,0,0,d*s,0,0);c.clearRect(0,0,360,LH);return c}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const FONT=(w,s)=>`${w} ${s}px 'Noto Sans',system-ui,sans-serif`;
+
+/* ===================== ЛАБ 1: ГІДРОЛІЗ ===================== */
+function mountHyd(it,el){
+  const P=S.P.hyd,A=ans(it.id,{m:{},s:{}}),T=st(it.id);let ind=-1;const K=["A","B","C"];
+  const tubeSvg=i=>`<svg viewBox="0 0 60 170" aria-hidden="true"><circle class="dr" cx="30" cy="4" r="5" fill="#fff" opacity="0"/>
+    <path d="M14 14 h32 v116 a16 16 0 0 1 -32 0 z" fill="#fff" stroke="#9aa7b8" stroke-width="3"/>
+    <path class="liq" d="M17 62 h26 v68 a13 13 0 0 1 -26 0 z" style="fill:${T[K[i]]!=null?IND[T[K[i]]].c[P[i].m]:CLEAR}"/>
+    <rect x="10" y="10" width="40" height="6" rx="3" fill="#c3ccd8"/></svg>`;
+  el.innerHTML=`<div class="box">У пробірках A, B і C — розчини трьох солей: <b>${S.P.hydList.join(", ")}</b>. Яка сіль у якій пробірці, невідомо.</div>
+   <div class="labbar" role="group" aria-label="Індикатор"><span class="stat">Індикатор:</span>${IND.map((x,i)=>`<button type="button" class="chipb" data-ind="${i}">${x.n}</button>`).join("")}</div>
+   <div class="tubes">${K.map((k,i)=>`<button type="button" class="tube" data-t="${i}" aria-label="Пробірка ${k}">${tubeSvg(i)}<b>${k}</b><small>${T[k]!=null?"проба + "+IND[T[k]].n.toLowerCase():"ще не досліджено"}</small></button>`).join("")}</div>
+   <p class="note">Обери індикатор і торкнися пробірки: у неї наллють свіжу пробу розчину й додадуть 2 краплі індикатора. Можна досліджувати кількома індикаторами.</p>
+   <div class="tw"><table><thead><tr><th>Пробірка</th><th>Середовище розчину</th><th>Сіль</th></tr></thead><tbody>
+   ${K.map(k=>`<tr><td><b>${k}</b></td><td><select data-hm="${k}"><option value="">—</option>${MEDIA.map(m=>`<option ${A.m[k]===m?"selected":""}>${m}</option>`).join("")}</select></td>
+     <td><select data-hs="${k}"><option value="">—</option>${S.P.hydList.map(f=>`<option ${A.s[k]===f?"selected":""}>${f}</option>`).join("")}</select></td></tr>`).join("")}
+   </tbody></table></div>`;
+  el.querySelectorAll("[data-ind]").forEach(b=>b.onclick=()=>{ind=+b.dataset.ind;el.querySelectorAll("[data-ind]").forEach(x=>x.classList.toggle("on",x===b))});
+  el.querySelectorAll(".tube").forEach(b=>b.onclick=()=>{const i=+b.dataset.t,k=K[i];if(ind<0){toast("Спершу обери індикатор");return}
+    const liq=b.querySelector(".liq"),dr=b.querySelector(".dr");liq.style.fill=CLEAR;dr.setAttribute("fill",IND[ind].drop);dr.setAttribute("stroke","#9aa7b8");
+    const anim=dr.animate?dr.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(62px)",opacity:.2}],{duration:480,easing:"ease-in"}):null;
+    const ii=ind;setTimeout(()=>{liq.style.fill=IND[ii].c[P[i].m]},anim?470:0);
+    T[k]=ii;b.querySelector("small").textContent="проба + "+IND[ii].n.toLowerCase();logA(it.id,`${k}+${IND[ii].n.toLowerCase()}`)});
+  el.querySelectorAll("[data-hm],[data-hs]").forEach(s=>s.onchange=()=>{if(s.dataset.hm)A.m[s.dataset.hm]=s.value;else A.s[s.dataset.hs]=s.value;
+    const k=s.dataset.hm||s.dataset.hs;if(T[k]==null&&s.value)logA(it.id,`відповідь для ${k} без досліду`);save();prog()});
+}
+
+/* ===================== ЛАБ 2: ГАЛЬВАНІЧНИЙ ЕЛЕМЕНТ ===================== */
+function mountGal(it,el){
+  const G=S.P.gal,A=ans(it.id,{l:null,r:null,lab:{l:"",r:""},dir:"",closed:false}),T=st(it.id);let sel=-1;T.closes=T.closes||[];
+  el.innerHTML=`<div class="box">Є пластинки з чотирьох металів і розчини їхніх солей. Торкнися металу, а потім склянки, щоб поставити в неї пластинку (розчин потрібної солі наллють автоматично). Потім замкни коло й подивися на вольтметр.</div>
+   <div class="labbar metals">${G.map(i=>`<button type="button" class="chipb" data-m="${i}">${METALS[i].s} <small>${METALS[i].n}</small></button>`).join("")}</div>
+   <svg class="scene" viewBox="0 0 360 250" role="img" aria-label="Гальванічний елемент"></svg>
+   <div class="lrow" style="justify-content:center"><button type="button" class="btn sm" data-close>🔌 Замкнути коло</button><span class="stat" data-cl></span></div>
+   <div class="vrow"><div>Ліва пластинка — це <span class="seg" data-lab="l"><button type="button" data-v="анод">анод</button><button type="button" data-v="катод">катод</button></span></div>
+   <div>Права пластинка — це <span class="seg" data-lab="r"><button type="button" data-v="анод">анод</button><button type="button" data-v="катод">катод</button></span></div></div>
+   <div class="lrow">Електрони в зовнішньому колі рухаються: <span class="seg" data-dir><button type="button" data-v="R">зліва направо →</button><button type="button" data-v="L">← справа наліво</button></span></div>
+   <p class="note">Кожне замикання кола фіксується.</p>`;
+  const svg=el.querySelector("svg");
+  const draw=()=>{const L=A.l!=null?METALS[A.l]:null,Rm=A.r!=null?METALS[A.r]:null,U=L&&Rm&&A.closed?Math.abs(Rm.E-L.E):null;
+    const beaker=(x,m,side)=>`<g class="bk" tabindex="0" role="button" data-side="${side}" aria-label="${side==="l"?"Ліва":"Права"} склянка">
+      <rect class="glass" x="${x}" y="108" width="110" height="118" rx="10" fill="#fff" stroke="#9aa7b8" stroke-width="3"/>
+      <rect x="${x+3}" y="134" width="104" height="89" rx="8" fill="${m?m.sol:"#f3f6fb"}"/>
+      ${m?`<rect x="${x+45}" y="86" width="20" height="124" rx="3" fill="${m.col}" stroke="#5b6472" stroke-width="1.5"/><text x="${x+55}" y="122" text-anchor="middle" font-size="13" font-weight="900" fill="#1d2a3a" transform="rotate(-90 ${x+55} 122)">${m.s}</text>
+        <text x="${x+55}" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#46556a">${m.salt}</text>`
+        :`<rect x="${x+45}" y="86" width="20" height="124" rx="3" fill="none" stroke="#9aa7b8" stroke-width="2" stroke-dasharray="5 4"/><text x="${x+55}" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#6f7c8f">торкнись</text>`}</g>`;
+    svg.innerHTML=`<path d="M126 150 V100 H234 V150" fill="none" stroke="#e3d3ad" stroke-width="13" stroke-linejoin="round"/><text x="180" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#8a7a55">сольовий місток</text>
+      <path d="M218 30 H265 V86" fill="none" stroke="#3b4350" stroke-width="3"/>
+      ${A.closed?`<path d="M95 86 V30 H142" fill="none" stroke="#3b4350" stroke-width="3"/>`:`<path d="M95 86 V60 M95 42 V30 H142" fill="none" stroke="#3b4350" stroke-width="3"/><path d="M95 60 L111 46" stroke="#3b4350" stroke-width="3" stroke-linecap="round"/><circle cx="95" cy="60" r="3" fill="#3b4350"/><circle cx="95" cy="42" r="3" fill="#3b4350"/><text x="103" y="68" font-size="10" font-weight="700" fill="#6f7c8f">ключ</text>`}
+      <rect x="142" y="8" width="76" height="46" rx="9" fill="#1d2a3a"/><text x="180" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#9fb1c2">ВОЛЬТМЕТР</text>
+      <text x="180" y="46" text-anchor="middle" font-size="17" font-weight="900" fill="${U!=null?"#3ee6a4":"#6f7c8f"}" font-family="monospace">${U!=null?fx(U,2)+" В":"— В"}</text>
+      ${beaker(40,L,"l")}${beaker(210,Rm,"r")}`;
+    svg.querySelectorAll(".bk").forEach(g=>{const act=()=>place(g.dataset.side);g.onclick=act;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}}});
+    el.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",+b.dataset.m===sel));
+    el.querySelectorAll("[data-lab]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.classList.toggle("on",A.lab[s.dataset.lab]===b.dataset.v)));
+    el.querySelectorAll("[data-dir] button").forEach(b=>b.classList.toggle("on",A.dir===b.dataset.v));
+    el.querySelector("[data-cl]").textContent=A.closed?"Коло замкнене":T.closes.length?`Замикань: ${T.closes.length}`:"";};
+  const place=side=>{if(sel<0){toast("Спершу торкнися металу");return}const other=side==="l"?A.r:A.l;if(other===sel){toast("Пластинки мають бути з різних металів");return}
+    A[side]=sel;A.closed=false;logA(it.id,`${side==="l"?"ліва":"права"}: ${METALS[sel].s}`);touch(it.id);draw();prog()};
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{sel=+b.dataset.m;draw()});
+  el.querySelector("[data-close]").onclick=()=>{if(A.l==null||A.r==null){toast("Постав пластинки в обидві склянки");return}
+    A.closed=true;const U=Math.abs(METALS[A.r].E-METALS[A.l].E);T.closes.push(`${METALS[A.l].s}|${METALS[A.r].s} ${fx(U,2)} В`);logA(it.id,`замкнув ${METALS[A.l].s}|${METALS[A.r].s}`);draw();prog()};
+  el.querySelectorAll("[data-lab]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{const side=s.dataset.lab;A.lab[side]=b.dataset.v;
+    const o=side==="l"?"r":"l";A.lab[o]=b.dataset.v==="анод"?"катод":"анод";save();draw();prog()}));
+  el.querySelectorAll("[data-dir] button").forEach(b=>b.onclick=()=>{A.dir=b.dataset.v;save();draw();prog()});
+  draw();
+}
+
+/* ===================== ЛАБ 3: РІВНОВАГА «ЩО ЗМІНИЛИ?» ===================== */
+const lnQ=(sp,c)=>sp.reduce((s,x,i)=>s+x.s*x.nu*Math.log(Math.max(c[i],1e-9)),0);
+function eqSolve(sp,c,lnK){let lo=-1e9,hi=1e9;sp.forEach((x,i)=>{const lim=c[i]/x.nu;if(x.s<0)hi=Math.min(hi,lim);else lo=Math.max(lo,-lim)});
+  lo+=1e-7;hi-=1e-7;for(let k=0;k<90;k++){const m=(lo+hi)/2;const cc=c.map((v,i)=>v+sp[i].s*sp[i].nu*m);if(lnQ(sp,cc)<lnK)lo=m;else hi=m}
+  const xi=(lo+hi)/2;return c.map((v,i)=>v+sp[i].s*sp[i].nu*xi)}
+function disturb(sys,c0,type){const sp=sys.sp,K0=lnQ(sp,c0),L4=Math.log(4);let c=[...c0],K=K0;
+  if(type==="heat")K=K0+(sys.dH<0?-L4:L4);if(type==="cool")K=K0+(sys.dH<0?L4:-L4);
+  if(type==="pUp")c=c.map(v=>v*1.6);if(type==="pDown")c=c.map(v=>v*.6);
+  if(type==="add1")c[0]+=.9;if(type==="add2")c[1]+=.9;if(type==="rem")c[2]*=.35;
+  return {jump:c,end:eqSolve(sp,c,K)}}
+function mountEq(it,el){
+  const E=S.P.eq,sys=SYS[E.sys],sp=sys.sp,c0=sp.map(x=>x.c),A=ans(it.id,{}),T=st(it.id),opts=EQOPT(sys);T.w1=T.w1||0;T.w2=T.w2||0;
+  el.innerHTML=`<div class="box"><b>${sys.eq}</b><br>Суміш газів перебуває в стані рівноваги. У кожному раунді на 2-й секунді таємно змінюють ОДНУ умову. Слідкуй за частинками й стовпчиками концентрацій від самого початку.</div>
+   <canvas class="cv" aria-label="Анімація хімічної рівноваги"></canvas>
+   <div class="lrow" style="justify-content:center">${sp.map(x=>`<span><i style="display:inline-block;width:13px;height:13px;border-radius:50%;background:${x.col};vertical-align:-1px"></i> ${x.f}</span>`).join("")}</div>
+   ${[1,2].map(r=>`<div class="q" style="box-shadow:none;border:2px solid var(--line);padding:10px 12px;margin:8px 0">
+     <div class="lrow" style="margin:0 0 6px"><button type="button" class="btn sm" data-run="${r}">▶ Раунд ${r}: спостерігати</button><span class="stat" data-ws="${r}"></span></div>
+     <div class="lrow" style="margin:0">Що змінили в раунді ${r}? <select data-eq="${r}"><option value="">—</option>${opts.map(([k,t])=>`<option value="${k}" ${A["r"+r]===k?"selected":""}>${t}</option>`).join("")}</select></div></div>`).join("")}
+   <p class="note">Раунд можна переглянути кілька разів, кожен перегляд фіксується.</p>`;
+  const cv=el.querySelector("canvas"),L={cv,sp,c:[...c0],parts:[],run:0,t:0,msg:"Натисни «Раунд 1: спостерігати»"};LAB[it.id]=L;
+  const target=i=>Math.round(L.c[i]*8);
+  const syncParts=()=>{sp.forEach((_,i)=>{let have=L.parts.filter(p=>p.s===i);const need=target(i);
+    while(have.length<need){const a=Math.random()*6.283;const p={s:i,x:16+Math.random()*180,y:16+Math.random()*196,vx:Math.cos(a)*42,vy:Math.sin(a)*42};L.parts.push(p);have.push(p)}
+    while(have.length>need){const p=have.splice(Math.floor(Math.random()*have.length),1)[0];L.parts.splice(L.parts.indexOf(p),1)}})};
+  const draw=()=>{const c=fit(cv,250);
+    rr(c,6,6,200,214,14);c.fillStyle="#fff";c.fill();c.strokeStyle="#c8cfe0";c.lineWidth=2;c.stroke();
+    L.parts.forEach(p=>{c.fillStyle=sp[p.s].col;c.beginPath();c.arc(p.x,p.y,5.2,0,6.283);c.fill()});
+    const bx=216,bw=136,w=(bw-16)/3,bot=200,top=14,sc=(bot-top)/3.4;
+    c.strokeStyle="#eceefa";c.lineWidth=1;for(let v=.5;v<3.4;v+=.5){const y=bot-v*sc;c.beginPath();c.moveTo(bx,y);c.lineTo(bx+bw,y);c.stroke()}
+    c.strokeStyle="#9aa7b8";c.lineWidth=1.5;c.beginPath();c.moveTo(bx,bot);c.lineTo(bx+bw,bot);c.stroke();
+    sp.forEach((x,i)=>{const h=clamp(L.c[i],0,3.4)*sc,xx=bx+i*(w+8);c.fillStyle=x.col;rr(c,xx,bot-h,w,Math.max(h,1),5);c.fill();
+      c.fillStyle="#1d2a3a";c.font=FONT(800,12);c.textAlign="center";c.fillText(x.f,xx+w/2,bot+16)});
+    c.fillStyle="#e7e9f6";rr(c,6,230,346,8,4);c.fill();
+    if(L.run){c.fillStyle="#3d6bff";rr(c,6,230,346*clamp(L.t/6.5),8,4);c.fill()}
+    c.fillStyle="#ff3d7f";c.fillRect(6+346*2/6.5-1,226,2,16);
+    c.textAlign="center";
+    if(L.run&&L.t>=2&&L.t<3.4){c.globalAlpha=clamp(1-(L.t-2)/1.4)+.25;c.fillStyle="#ff3d7f";rr(c,36,12,140,26,10);c.fill();c.fillStyle="#fff";c.font=FONT(900,13);c.fillText("⚡ Умову змінено!",106,30);c.globalAlpha=1}
+    if(!L.run&&L.msg){c.fillStyle="rgba(255,255,255,.82)";rr(c,16,90,180,52,10);c.fill();c.fillStyle="#1d2a3a";c.font=FONT(800,12);
+      const words=L.msg.split(" ");let line="",y=112;words.forEach(wd=>{if(c.measureText(line+wd).width>165){c.fillText(line.trim(),106,y);line="";y+=16}line+=wd+" "});c.fillText(line.trim(),106,y)}};
+  L.draw=draw;
+  const upd=()=>{[1,2].forEach(r=>{el.querySelector(`[data-ws="${r}"]`).textContent=T["w"+r]?`переглянуто: ${T["w"+r]}`:""})};
+  const runRound=r=>{if(L.run)return;const d=disturb(sys,c0,E.d[r-1]);T["w"+r]++;logA(it.id,`перегляд р${r}`);upd();
+    L.run=r;L.c=[...c0];L.parts=[];syncParts();const t0=performance.now();let last=t0;el.querySelectorAll("[data-run]").forEach(b=>b.disabled=true);
+    const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;L.t=(now-t0)/1000;
+      if(L.t<2)L.c=[...c0];else{const k=1-Math.exp(-(L.t-2)/.75);L.c=d.jump.map((v,i)=>v+(d.end[i]-v)*k)}
+      syncParts();L.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<13||p.x>199){p.vx*=-1;p.x=clamp(p.x,13,199)}if(p.y<13||p.y>213){p.vy*=-1;p.y=clamp(p.y,13,213)}});
+      draw();if(L.t<6.5)L.raf=requestAnimationFrame(step);else{L.run=0;L.msg=`Раунд ${r} завершено. Обери відповідь нижче.`;draw();el.querySelectorAll("[data-run]").forEach(b=>b.disabled=false)}};
+    L.raf=requestAnimationFrame(step)};
+  el.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>runRound(+b.dataset.run));
+  el.querySelectorAll("[data-eq]").forEach(s=>s.onchange=()=>{const r=s.dataset.eq;A["r"+r]=s.value;if(!T["w"+r]&&s.value)logA(it.id,`відповідь р${r} без перегляду`);save();prog()});
+  syncParts();upd();draw();
+}
+
+/* ===================== ЛАБ 4: ШВИДКІСТЬ «ЗАСІЧИ ЧАС» ===================== */
+function mountRate(it,el){
+  const P=S.P.rate,A=ans(it.id,{}),T=st(it.id);T.runs=T.runs||[];let temp=null,run=null,shown=0,shownK=0;
+  const specks=[...Array(150)].map(()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*80;return [Math.cos(a)*r,Math.sin(a)*r,Math.random()]});
+  el.innerHTML=`<div class="box">Na₂S₂O₃ + H₂SO₄ → Na₂SO₄ + S↓ + SO₂↑ + H₂O<br>Сірка, що утворюється, каламутить розчин, і чорний хрестик під колбою поступово зникає. Обери температуру водяної бані, злий розчини й натисни «Стоп», щойно хрестик перестане бути видно. Проведи досліди за різних температур.</div>
+   <div class="lrow">Водяна баня: <span class="seg" data-temps>${[20,30,40].map(t=>`<button type="button" data-t="${t}">${t} °C</button>`).join("")}</span></div>
+   <canvas class="cv" aria-label="Колба над хрестиком і секундомір"></canvas>
+   <div class="lrow" style="justify-content:center"><button class="btn sm" type="button" data-go>▶ Злити розчини</button><button class="btn go sm" type="button" data-stop disabled>⏹ Стоп: хрестик зник!</button></div>
+   <ol class="runs" data-runs></ol>
+   <div class="eq" style="font-size:16px">Температурний коефіцієнт реакції γ ≈ <input class="num lab" data-f="g" inputmode="decimal" maxlength="6" autocomplete="off" value="${esc(A.g||"")}"></div>
+   <div class="eq" style="font-size:16px">Якщо нагріти суміш від 20 °C до 50 °C, швидкість реакції зросте приблизно в <input class="num lab" data-f="n" inputmode="decimal" maxlength="7" autocomplete="off" value="${esc(A.n||"")}"> разів.</div>
+   <p class="note">Обчислюй за своїми вимірами (бані на 50 °C у лабораторії немає). Розрахунок запиши в зошиті.</p>`;
+  const cv=el.querySelector("canvas"),L={cv};LAB[it.id]=L;
+  const draw=()=>{const c=fit(cv,210),cx=110,cy=105,r=88;let t=0,k=0;
+    if(run){t=(performance.now()-run.t0)/1000;k=clamp(t/run.tt)}else{t=shown;k=shownK}
+    c.fillStyle="#fff";rr(c,cx-r-12,cy-r-12,2*r+24,2*r+24,10);c.fill();
+    c.save();c.beginPath();c.arc(cx,cy,r,0,6.283);c.clip();
+    c.strokeStyle=`rgba(15,15,20,${clamp(1-Math.pow(k,1.35))})`;c.lineWidth=17;c.lineCap="round";c.beginPath();c.moveTo(cx-48,cy-48);c.lineTo(cx+48,cy+48);c.moveTo(cx+48,cy-48);c.lineTo(cx-48,cy+48);c.stroke();
+    c.fillStyle=`rgba(236,226,168,${.05+.9*Math.pow(k,1.1)})`;c.fillRect(cx-r,cy-r,2*r,2*r);
+    c.fillStyle="rgba(214,196,110,.85)";specks.forEach(([x,y,q])=>{if(q<k*1.1){c.beginPath();c.arc(cx+x,cy+y,1.4,0,6.283);c.fill()}});c.restore();
+    c.strokeStyle="#9aa7b8";c.lineWidth=4;c.beginPath();c.arc(cx,cy,r,0,6.283);c.stroke();c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=3;c.beginPath();c.arc(cx,cy,r-8,3.6,4.4);c.stroke();
+    c.textAlign="center";c.fillStyle="#1d2a3a";rr(c,222,52,126,64,12);c.fill();c.fillStyle="#3ee6a4";c.font="900 30px monospace";c.fillText(t.toFixed(1).replace(".",",").padStart(4,"0"),285,96);
+    c.fillStyle="#46556a";c.font=FONT(800,12);c.fillText("секундомір, с",285,134);c.fillText(temp?`баня: ${temp} °C`:"обери баню",285,156)};
+  L.draw=draw;
+  const list=()=>{el.querySelector("[data-runs]").innerHTML=T.runs.map((x,i)=>`<li>Дослід ${i+1}: баня ${x.T} °C — хрестик зник за <b>${fx(x.t,1)} с</b></li>`).join("")};
+  const btn=s=>el.querySelector(s);
+  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(run)return;temp=+b.dataset.t;el.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b));shown=0;shownK=0;draw()});
+  btn("[data-go]").onclick=()=>{if(run)return;if(!temp){toast("Спершу обери температуру водяної бані");return}
+    run={T:temp,t0:performance.now(),tt:P.t20/Math.pow(P.g,(temp-20)/10)*(1+(Math.random()-.5)*.03)};btn("[data-go]").disabled=true;btn("[data-stop]").disabled=false;
+    el.querySelectorAll("[data-t]").forEach(x=>x.disabled=true);logA(it.id,`старт ${temp}°`);
+    const loop=()=>{if(!run)return;const t=(performance.now()-run.t0)/1000;draw();if(t>run.tt*2.5+3){end(false);return}L.raf=requestAnimationFrame(loop)};L.raf=requestAnimationFrame(loop)};
+  const end=ok=>{const t=(performance.now()-run.t0)/1000;shown=t;shownK=clamp(t/run.tt);
+    if(ok){T.runs.push({T:run.T,t:Math.round(t*10)/10});logA(it.id,`${run.T}° → ${fx(t,1)} с`)}else{toast("Секундомір не зупинили вчасно. Повтори дослід.");logA(it.id,`${run.T}° не зупинив`)}
+    run=null;btn("[data-go]").disabled=false;btn("[data-stop]").disabled=true;el.querySelectorAll("[data-t]").forEach(x=>x.disabled=false);list();save();draw()};
+  btn("[data-stop]").onclick=()=>{if(run)end(true)};
+  el.querySelectorAll("input[data-f]").forEach(inp=>inp.oninput=()=>{A[inp.dataset.f]=inp.value;save();prog()});
+  list();draw();
+}
+
+/* ===================== ЛАБ 5: ВИХІД ПРОДУКТУ «ЗВАЖ САМ» ===================== */
+function mountY(it,el){
+  const P=S.P.y,A=ans(it.id,{}),T=st(it.id);let anim=null;
+  el.innerHTML=`<div class="box">Zn + 2HCl → ZnCl₂ + H₂↑<br>Хлоридна кислота — у надлишку. Водень збирають у перевернутий мірний циліндр над водою, його об'єм уже зведено до нормальних умов. M(Zn) = 65 г/моль, V<sub>m</sub> = 22,4 л/моль.</div>
+   <canvas class="cv" aria-label="Терези, колба і мірний циліндр"></canvas>
+   <div class="lrow" style="justify-content:center"><button class="btn sm" type="button" data-w>⚖ Зважити гранулу цинку</button><button class="btn sm" type="button" data-drop disabled>⬇ Опустити цинк у кислоту</button></div>
+   <div data-zoom hidden><p class="note" style="text-align:center;margin-top:0">Збільшена шкала циліндра біля рівня води (поділка — 10 мл)</p><canvas class="cv" style="max-width:320px" aria-label="Збільшена шкала циліндра"></canvas></div>
+   <div class="eq" style="font-size:16px">Практичний об'єм водню: V = <input class="num lab" data-f="V" inputmode="decimal" maxlength="6" autocomplete="off" value="${esc(A.V||"")}"> мл</div>
+   <div class="eq" style="font-size:16px">Відносний вихід водню: η = <input class="num lab" data-f="eta" inputmode="decimal" maxlength="6" autocomplete="off" value="${esc(A.eta||"")}"> %</div>
+   <p class="note">Повний розв'язок («Дано», рівняння, обчислення, відповідь) запиши в зошиті: учитель може попросити його показати.</p>`;
+  const cv=el.querySelector("canvas"),zc=el.querySelector("[data-zoom] canvas"),L={cv};LAB[it.id]=L;
+  const vy=V=>26+V*.188; // 0 мл угорі циліндра, 1000 мл унизу
+  const bub=[...Array(14)].map(()=>[Math.random(),Math.random()]);
+  const draw=()=>{const c=fit(cv,250);const now=performance.now();let V=T.done?P.Vpr:0,gx=60,gy=142,inFlask=!!T.done,react=false;
+    if(anim){const t=(now-anim.t0)/1000;if(t<.9){const k=t/.9;gx=60+(176-60)*k;gy=142-60*Math.sin(Math.PI*k)+(205-142)*k}else{inFlask=true;const tr=Math.min(6,t-.9);V=P.Vpr*(1-Math.exp(-tr/2))/(1-Math.exp(-3));react=tr<6}}
+    // терези
+    c.fillStyle="#d7dbe7";rr(c,14,150,96,8,3);c.fill();c.fillStyle="#1d2a3a";rr(c,8,158,108,48,8);c.fill();c.fillStyle="#0e1a13";rr(c,24,168,76,24,5);c.fill();
+    c.fillStyle="#3ee6a4";c.font="900 15px monospace";c.textAlign="center";c.fillText(T.w?P.m.toFixed(3).replace(".",",")+" г":"0,000 г",62,186);
+    c.fillStyle="#46556a";c.font=FONT(800,10);c.fillText("терези",62,222);
+    // колба
+    c.fillStyle="#fff";c.strokeStyle="#9aa7b8";c.lineWidth=3;c.beginPath();c.moveTo(166,112);c.lineTo(166,150);c.lineTo(130,220);c.lineTo(222,220);c.lineTo(186,150);c.lineTo(186,112);c.closePath();c.fill();c.stroke();
+    c.fillStyle="#e9f3ff";c.beginPath();c.moveTo(156,170);c.lineTo(196,170);c.lineTo(220,218);c.lineTo(132,218);c.closePath();c.fill();
+    c.fillStyle="#8a5a3c";rr(c,162,104,28,12,3);c.fill();c.fillStyle="#46556a";c.font=FONT(800,10);c.fillText("HCl",176,238);
+    // трубка
+    c.strokeStyle="#7b8494";c.lineWidth=4;c.lineJoin="round";c.beginPath();c.moveTo(176,104);c.lineTo(176,88);c.lineTo(262,88);c.lineTo(262,226);c.lineTo(296,226);c.lineTo(296,214);c.stroke();
+    // ванна з водою
+    c.fillStyle="#d6ebff";c.fillRect(250,192,104,46);c.strokeStyle="#9aa7b8";c.lineWidth=3;c.beginPath();c.moveTo(250,180);c.lineTo(250,238);c.lineTo(354,238);c.lineTo(354,180);c.stroke();
+    // циліндр
+    c.fillStyle="#fff";c.fillRect(286,22,46,200);c.fillStyle="#bfe0ff";c.fillRect(286,vy(V),46,222-vy(V));
+    c.strokeStyle="#9aa7b8";c.lineWidth=3;c.beginPath();c.moveTo(286,222);c.lineTo(286,22);c.lineTo(332,22);c.lineTo(332,222);c.stroke();
+    c.strokeStyle="#5b6472";c.lineWidth=1;c.fillStyle="#46556a";c.font=FONT(700,8);c.textAlign="right";
+    for(let v=0;v<=1000;v+=50){const y=vy(v);c.beginPath();c.moveTo(332,y);c.lineTo(v%100?326:322,y);c.stroke();if(v%200===0&&v)c.fillText(String(v),321,y+3)}
+    c.textAlign="center";c.font=FONT(800,10);c.fillStyle="#46556a";c.fillText("мл",309,16);
+    // гранула
+    if(T.w&&!inFlask){c.fillStyle="#9fb1c2";c.beginPath();c.ellipse(gx,gy,9,6,.4,0,6.283);c.fill();c.strokeStyle="#5b6472";c.lineWidth=1.5;c.stroke()}
+    if(inFlask){c.fillStyle="#9fb1c2";c.beginPath();c.ellipse(176,212,8,5,.4,0,6.283);c.fill()}
+    if(react){c.fillStyle="rgba(255,255,255,.95)";c.strokeStyle="#8fb7e0";c.lineWidth=1;bub.forEach(([a,b])=>{const ph=((now/900)+b)%1;const x=166+a*20+Math.sin(ph*9)*2,y=210-ph*40;c.beginPath();c.arc(x,y,2.4,0,6.283);c.fill();c.stroke();
+      const y2=222-ph*(222-vy(V));if(y2>vy(V)+3){c.beginPath();c.arc(300+a*20,y2,2.2,0,6.283);c.fill();c.stroke()}})}};
+  const zoom=()=>{const box=el.querySelector("[data-zoom]");if(!T.done){box.hidden=true;return}box.hidden=false;
+    const c=fit(zc,170),v0=P.Vpr-60,yy=v=>14+(v-v0)*(142/120);c.fillStyle="#fff";c.fillRect(150,8,70,154);c.fillStyle="#bfe0ff";c.fillRect(150,yy(P.Vpr),70,162-yy(P.Vpr));
+    c.strokeStyle="#4b7fb3";c.lineWidth=2;c.beginPath();c.moveTo(150,yy(P.Vpr)-3);c.quadraticCurveTo(185,yy(P.Vpr)+5,220,yy(P.Vpr)-3);c.stroke();
+    c.strokeStyle="#9aa7b8";c.lineWidth=3;c.beginPath();c.moveTo(150,8);c.lineTo(150,162);c.moveTo(220,8);c.lineTo(220,162);c.stroke();
+    c.strokeStyle="#1d2a3a";c.fillStyle="#1d2a3a";c.textAlign="right";c.font=FONT(800,12);
+    for(let v=Math.ceil(v0/10)*10;v<=v0+120;v+=10){const y=yy(v);c.lineWidth=v%50?1.2:2;c.beginPath();c.moveTo(150,y);c.lineTo(v%50?164:176,y);c.stroke();if(v%50===0)c.fillText(String(v),144,y+4)}
+    c.textAlign="left";c.font=FONT(700,11);c.fillStyle="#46556a";c.fillText("газ",228,30);c.fillText("вода",228,156)};
+  L.draw=()=>{draw();zoom()};
+  const bw=el.querySelector("[data-w]"),bd=el.querySelector("[data-drop]");
+  const state=()=>{bw.disabled=!!T.w;bd.disabled=!T.w||!!T.done||!!anim};
+  bw.onclick=()=>{T.w=1;logA(it.id,"зважив цинк");state();draw()};
+  bd.onclick=()=>{if(anim||T.done)return;logA(it.id,"опустив цинк");anim={t0:performance.now()};state();
+    const loop=()=>{draw();if((performance.now()-anim.t0)/1000<6.9)L.raf=requestAnimationFrame(loop);else{anim=null;T.done=1;save();state();draw();zoom();logA(it.id,"реакція завершилась")}};L.raf=requestAnimationFrame(loop)};
+  el.querySelectorAll("input[data-f]").forEach(inp=>inp.oninput=()=>{A[inp.dataset.f]=inp.value;if(!T.done&&inp.value&&!T.warned){T.warned=1;logA(it.id,"вводить відповідь до досліду")}save();prog()});
+  state();draw();zoom();
+}
+
+/* ===================== ЛАБ 6: АМІАЧНИЙ ЗАВОД ===================== */
+function mountNh(it,el){
+  const P=S.P.nh,T=st(it.id);T.runs=T.runs||[];const MAXR=8;let cfg=T.cfg||{T:400,p:150,cat:false},anim=null;
+  el.innerHTML=`<div class="box">N₂ + 3H₂ ⇄ 2NH₃; ΔH < 0<br><b>Обладнання витримує тиск не більше ${P.pMax} атм.</b> Мета: вихід амоніаку <b>не менше ${P.target} %</b> за один прохід газу через реактор. Ресурс установки — ${MAXR} запусків.</div>
+   <div class="lrow">Температура: <input type="range" min="300" max="700" step="25" data-k="T" value="${cfg.T}" aria-label="Температура"> <b data-v="T"></b></div>
+   <div class="lrow">Тиск: <input type="range" min="50" max="400" step="25" data-k="p" value="${cfg.p}" aria-label="Тиск"> <b data-v="p"></b></div>
+   <div class="lrow"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-k="cat" ${cfg.cat?"checked":""} style="width:20px;height:20px"> Залізний каталізатор (Fe)</label></div>
+   <canvas class="cv" aria-label="Реактор синтезу амоніаку"></canvas>
+   <div class="lrow" style="justify-content:center"><button class="btn sm" type="button" data-run></button></div>
+   <ol class="runs" data-runs></ol>`;
+  const cv=el.querySelector("canvas"),L={cv};LAB[it.id]=L;const dots=[...Array(26)].map(()=>[Math.random(),Math.random(),Math.random()]);
+  const draw=()=>{const c=fit(cv,150),now=performance.now();const k=clamp((cfg.T-300)/400);
+    const last=T.runs[T.runs.length-1],res=anim?null:last;
+    c.fillStyle="#3b4350";c.font=FONT(800,11);c.textAlign="center";c.fillText("N₂ + H₂",34,72);c.strokeStyle="#7b8494";c.lineWidth=4;c.beginPath();c.moveTo(14,82);c.lineTo(84,82);c.stroke();
+    c.fillStyle=`rgb(${245+k*10},${240-k*70},${240-k*90})`;rr(c,84,40,170,84,16);c.fill();c.strokeStyle="#5b6472";c.lineWidth=3;c.stroke();
+    if(cfg.cat){c.strokeStyle="#6b7280";c.lineWidth=1.5;for(let x=146;x<=196;x+=8){c.beginPath();c.moveTo(x,46);c.lineTo(x,118);c.stroke()}for(let y=50;y<=116;y+=8){c.beginPath();c.moveTo(146,y);c.lineTo(196,y);c.stroke()}
+      c.fillStyle="#3b4350";c.font=FONT(900,11);c.fillText("Fe",171,36)}
+    c.fillStyle="#3b4350";c.font=FONT(800,11);c.fillText(`${cfg.T} °C · ${cfg.p} атм`,169,140);
+    // манометр
+    c.fillStyle="#fff";c.beginPath();c.arc(48,30,20,0,6.283);c.fill();c.strokeStyle="#5b6472";c.lineWidth=2;c.stroke();
+    const ang=p=>Math.PI*.8+p/400*Math.PI*1.4;c.strokeStyle="#e2304a";c.lineWidth=4;c.beginPath();c.arc(48,30,16,ang(P.pMax),ang(400));c.stroke();
+    c.strokeStyle="#1d2a3a";c.lineWidth=2;c.beginPath();c.moveTo(48,30);c.lineTo(48+15*Math.cos(ang(cfg.p)),30+15*Math.sin(ang(cfg.p)));c.stroke();
+    // вихід
+    c.strokeStyle="#7b8494";c.lineWidth=4;c.beginPath();c.moveTo(254,82);c.lineTo(290,82);c.stroke();
+    c.fillStyle="#eef0f8";rr(c,296,18,48,106,8);c.fill();c.strokeStyle="#c8cfe0";c.lineWidth=2;c.stroke();
+    const yy=v=>122-clamp(v/50)*102;c.strokeStyle="#ff3d7f";c.setLineDash([4,3]);c.beginPath();c.moveTo(296,yy(P.target));c.lineTo(344,yy(P.target));c.stroke();c.setLineDash([]);
+    let shownY=res&&!res.boom?res.Y:0;
+    if(anim){const t=(now-anim.t0)/1000;shownY=anim.boom?0:anim.Y*clamp(t/2);
+      dots.forEach(([a,b,q])=>{const x=84+((t*.6+a)%1)*170,y=50+b*66;const conv=x>146&&q<(anim.boom?0:anim.Y/100*2.2);c.fillStyle=conv?"#13b3a3":"#9aa5b8";c.beginPath();c.arc(x,y,3.4,0,6.283);c.fill()});
+      if(anim.boom&&t>.9){c.fillStyle="rgba(226,48,74,.88)";rr(c,96,56,146,40,10);c.fill();c.fillStyle="#fff";c.font=FONT(900,12);c.fillText("💥 Аварійне відключення!",169,81)}}
+    c.fillStyle="#13b3a3";if(shownY>0){rr(c,302,yy(shownY),36,122-yy(shownY),5);c.fill()}
+    c.fillStyle="#1d2a3a";c.font=FONT(900,12);c.fillText(res&&!anim?(res.boom?"аварія":fx(res.Y,1)+" %"):anim&&!anim.boom?fx(shownY,1)+" %":"—",320,140);
+    c.font=FONT(700,9);c.fillStyle="#ff3d7f";c.fillText(`мета ${P.target} %`,320,12)};
+  L.draw=draw;
+  const btn=el.querySelector("[data-run]");
+  const ui=()=>{el.querySelector('[data-v="T"]').textContent=cfg.T+" °C";el.querySelector('[data-v="p"]').textContent=cfg.p+" атм";
+    const left=MAXR-T.runs.length;btn.textContent=left>0?`▶ Запустити реактор (залишилось ${left})`:"Ресурс установки вичерпано";btn.disabled=left<=0||!!anim;
+    el.querySelectorAll("[data-k]").forEach(x=>x.disabled=!!anim);
+    el.querySelector("[data-runs]").innerHTML=T.runs.map((r,i)=>`<li>Запуск ${i+1}: ${r.T} °C, ${r.p} атм, ${r.cat?"з каталізатором":"без каталізатора"} → ${r.boom?"<b style='color:var(--bad)'>аварійне відключення (тиск понад "+P.pMax+" атм)</b>":`вихід <b>${fx(r.Y,1)} %</b>${r.Y>=P.target?" ✅ мету досягнуто":""}`}</li>`).join("")};
+  el.querySelectorAll("[data-k]").forEach(x=>x.oninput=x.onchange=()=>{const k=x.dataset.k;cfg[k]=k==="cat"?x.checked:+x.value;T.cfg=cfg;save();ui();draw()});
+  btn.onclick=()=>{if(anim||T.runs.length>=MAXR)return;const boom=cfg.p>P.pMax,Y=boom?null:Math.round(nhY(cfg.T,cfg.p,cfg.cat)*10)/10;
+    anim={t0:performance.now(),boom,Y};ui();logA(it.id,`запуск ${cfg.T}°/${cfg.p} атм/${cfg.cat?"кат":"без кат"}`);
+    const loop=()=>{draw();if((performance.now()-anim.t0)/1000<2.2)L.raf=requestAnimationFrame(loop);else{T.runs.push({T:cfg.T,p:cfg.p,cat:cfg.cat,Y,boom});anim=null;save();ui();draw();prog()}};L.raf=requestAnimationFrame(loop)};
+  ui();draw();
+}
+
+/* ===================== РЕНДЕР ===================== */
+const MOUNT={hyd:mountHyd,gal:mountGal,eqm:mountEq,rate:mountRate,yld:mountY,nh:mountNh};
+function render(){
+  R=rng(S.seed); PAPER=buildPaper(S.v); const paper=$("paper"); let html="", n=0;
+  $("varTxt").textContent=`Варіант ${S.v+1} · ${S.name}, ${S.cls}`;
+  PAPER.forEach(it=>{
+    if(it.lvl){html+=`<div class="lvl lv${it.lvl}"><b>${it.title}</b><span>${it.sub}</span></div>`;return}
+    n++; it.n=n; const A=S.a[it.id];
+    html+=`<section class="q" data-q="${it.id}"><div class="qt"><span class="n">${n}</span><span>${it.lab?`<span class="labtag">ЛАБ</span>`:""}${esc(it.t)}</span><span class="pt">${String(it.pts+(it.text?it.text.pts:0)).replace(".",",")} б.</span></div>`;
+    if(it.type==="mc"){ const ord=shuf(it.o); html+=`<div class="opts">${ord.map(o=>`<button type="button" class="opt ${A===o?"sel":""}" data-q="${it.id}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`; }
+    if(it.type==="table"){ html+=`<div class="tw"><table><thead><tr><th>${it.head[0]}</th><th>${it.head[1]}</th></tr></thead><tbody>${it.rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td><select data-q="${it.id}" data-i="${i}"><option value="">—</option>${shuf(r[1]).map(o=>`<option ${(A||{})[i]===o?"selected":""}>${esc(o)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>`; }
+    if(it.type==="ovr"){ const a=A||{}; html+=`<div class="eq">${it.parts.map((p,i)=>`<input class="num" data-q="${it.id}" data-k="${i}" inputmode="numeric" maxlength="2" autocomplete="off" value="${esc((a.k||[])[i]||"")}" aria-label="коефіцієнт перед ${p}"> ${p}${i===1?" →":i<it.parts.length-1?" +":""}`).join(" ")}</div>
+      <div class="eq" style="font-size:16px">Окисник: <select data-q="${it.id}" data-r="ox"><option value="">—</option>${shuf(it.cand).map(o=>`<option ${a.ox===o?"selected":""}>${o}</option>`).join("")}</select> &nbsp; Відновник: <select data-q="${it.id}" data-r="red"><option value="">—</option>${shuf(it.cand).map(o=>`<option ${a.red===o?"selected":""}>${o}</option>`).join("")}</select></div>
+      <p class="note">Коефіцієнт 1 також записуй. Електронний баланс склади в зошиті.</p>`; }
+    if(MOUNT[it.type]) html+=`<div class="lab" data-lab="${it.id}"></div>`;
+    if(it.text){ html+=`<p class="note" style="margin-top:12px;font-weight:700;color:var(--ink)">${it.text.ph}</p><textarea data-t="${it.text.id}" maxlength="1500" spellcheck="false" autocomplete="off" placeholder="Набери відповідь вручну…">${esc(S.a[it.text.id]||"")}</textarea><div class="cnt" data-c="${it.text.id}"></div>`; }
+    html+=`</section>`;
+  });
+  paper.innerHTML=html;
+  PAPER.forEach(it=>{if(MOUNT[it.type])MOUNT[it.type](it,paper.querySelector(`[data-lab="${it.id}"]`))});
+  paper.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const it=PAPER.find(x=>x.id===b.dataset.q),v=b.dataset.v;
+    S.a[it.id]=v;paper.querySelectorAll(`.opt[data-q="${it.id}"]`).forEach(x=>x.classList.toggle("sel",x===b));save();prog()});
+  paper.querySelectorAll("select[data-q]").forEach(s=>s.onchange=()=>{const q=s.dataset.q;S.a[q]=S.a[q]||{};if(s.dataset.r)S.a[q][s.dataset.r]=s.value;else S.a[q][s.dataset.i]=s.value;save();prog()});
+  paper.querySelectorAll("input.num[data-q]").forEach(inp=>inp.oninput=()=>{const q=inp.dataset.q;S.a[q]=S.a[q]||{};S.a[q].k=S.a[q].k||[];S.a[q].k[+inp.dataset.k]=inp.value;save();prog()});
+  paper.querySelectorAll("textarea").forEach(t=>{const upd=()=>{paper.querySelector(`[data-c="${t.dataset.t}"]`).textContent=`${t.value.trim().split(/\s+/).filter(Boolean).length} слів`};upd();
+    t.addEventListener("keydown",()=>{S.f.keys=(S.f.keys||0)+1});
+    t.addEventListener("input",e=>{const prev=S.a[t.dataset.t]||"";if(t.value.length-prev.length>12){S.f.jumps=(S.f.jumps||0)+1}S.a[t.dataset.t]=t.value;save();upd();prog()})});
+  ["click","input","change"].forEach(ev=>paper.addEventListener(ev,e=>{const s=e.target.closest&&e.target.closest("section[data-q]");if(s){touch(s.dataset.q);save()}},true));
+  prog();
+}
+let rzT=null;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>Object.values(LAB).forEach(L=>L.draw&&L.draw()),120)});
+
+function answered(it){const a=S.a[it.id]||{},L=S.L[it.id]||{};switch(it.type){
+  case "mc":return!!S.a[it.id];
+  case "table":return it.rows.every((_,i)=>a[i]);
+  case "ovr":return a.ox&&a.red&&(a.k||[]).filter(Boolean).length===it.parts.length;
+  case "hyd":return["A","B","C"].every(k=>(a.m||{})[k]&&(a.s||{})[k]);
+  case "gal":return a.l!=null&&a.r!=null&&(a.lab||{}).l&&(a.lab||{}).r&&a.dir;
+  case "eqm":return!!(a.r1&&a.r2);
+  case "rate":return!!(String(a.g||"").trim()&&String(a.n||"").trim());
+  case "yld":return!!(String(a.V||"").trim()&&String(a.eta||"").trim());
+  case "nh":return(L.runs||[]).length>0;}
+  return false}
+function prog(){if(!S)return;const items=PAPER.filter(x=>!x.lvl);let n=0,t=0;items.forEach(it=>{if(it.type!=="text"){t++;if(answered(it))n++}if(it.text){t++;if((S.a[it.text.id]||"").trim().length>=20)n++}});$("prog").style.width=(n/t*100)+"%";S.filled=`${n}/${t}`}
+
+/* ===================== ТАЙМЕР ===================== */
+function fmtT(ms){const s=Math.max(0,Math.ceil(ms/1000));return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+function startTick(){clearInterval(tick);const run=()=>{const left=S.start+DURATION-Date.now();$("timer").textContent=fmtT(left);$("timer").classList.toggle("low",left<5*60*1000);
+  if(left<=5*60*1000&&!S.warn5){S.warn5=1;save();toast("Залишилося 5 хвилин! Перевір відповіді.")}
+  if(left<=0){clearInterval(tick);submit(true)}};run();tick=setInterval(run,500)}
+
+/* ===================== АНТИСПИСУВАННЯ ===================== */
+let away=0;
+function onLeave(){if(!S||S.sent)return;if(away)return;away=Date.now();S.f.exits=(S.f.exits||0)+1;save();flags()}
+function onBack(){if(!S||S.sent||!away)return;S.f.awaySec=(S.f.awaySec||0)+Math.round((Date.now()-away)/1000);away=0;save();toast(`Ти виходив(-ла) зі сторінки. Це зафіксовано (${S.f.exits}).`)}
+document.addEventListener("visibilitychange",()=>document.hidden?onLeave():onBack());
+window.addEventListener("blur",onLeave);window.addEventListener("focus",onBack);
+const block=(e,kind)=>{if(!S||S.sent)return;e.preventDefault();if(kind){S.f[kind]=(S.f[kind]||0)+1;save();flags()}toast(kind==="paste"?"Вставлення тексту заборонено. Набирай відповідь вручну.":"Копіювання вимкнено під час контрольної.")};
+document.addEventListener("paste",e=>block(e,"paste"),true);
+document.addEventListener("drop",e=>block(e,"paste"),true);
+document.addEventListener("copy",e=>block(e,"copy"),true);
+document.addEventListener("cut",e=>block(e,"copy"),true);
+document.addEventListener("contextmenu",e=>{if(S&&!S.sent)e.preventDefault()});
+document.addEventListener("beforeinput",e=>{if(!S||S.sent)return;if(["insertFromPaste","insertFromDrop","insertFromYank","insertReplacementText"].includes(e.inputType)){block(e,"paste")}},true);
+document.addEventListener("keydown",e=>{if(!S||S.sent)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&["v","c","x","p","s","u"].includes(k)){block(e,k==="v"?"paste":"copy")}if(e.key==="F12"){e.preventDefault()}},true);
+document.addEventListener("fullscreenchange",()=>{if(S&&!S.sent&&!document.fullscreenElement){S.f.fsExit=(S.f.fsExit||0)+1;save()}});
+window.addEventListener("beforeunload",e=>{if(S&&!S.sent){e.preventDefault();e.returnValue=""}});
+
+/* ===================== ОЦІНЮВАННЯ ===================== */
+function gradeItem(it){const a=S.a[it.id]||{};let p=0,txt="";
+ switch(it.type){
+  case "mc":p=S.a[it.id]===it.ok?it.pts:0;txt=`«${S.a[it.id]||"—"}»${p?" ✓":" ✗"}`;break;
+  case "table":{const c=it.rows.filter((r,i)=>a[i]===r[2]).length;p=q4(c/it.rows.length*it.pts);txt=`${c}/${it.rows.length}: `+it.rows.map((r,i)=>`${r[0]} → ${a[i]||"—"}${a[i]===r[2]?"":" ✗"}`).join("; ");break}
+  case "ovr":{const k=(a.k||[]).map(x=>parseInt(x));const kOk=it.k.every((v,i)=>k[i]===v);const rOk=a.ox===it.ox&&a.red===it.red;p=(kOk?.5:0)+(rOk?.5:0);
+    txt=`коеф. ${k.join(",")||"—"} ${kOk?"✓":"✗ (треба "+it.k.join(",")+")"}; окисник ${a.ox||"—"}, відновник ${a.red||"—"} ${rOk?"✓":"✗"}`;break}
+  case "hyd":{const P=S.P.hyd;let c=0;const parts=["A","B","C"].map((k,i)=>{const m=(a.m||{})[k],s=(a.s||{})[k];if(m===P[i].m)c++;if(s===P[i].f)c++;
+      return `${k}: ${s||"—"}, ${m||"—"}${s===P[i].f&&m===P[i].m?" ✓":` ✗ (було ${P[i].f}, ${P[i].m})`}`});p=q4(c/6*it.pts);txt=`${c}/6 · `+parts.join("; ");break}
+  case "gal":{const G=S.P.gal,best=[G[0],G[3]];const Lm=a.l!=null?METALS[a.l]:null,Rm=a.r!=null?METALS[a.r]:null;
+    if(Lm&&Rm){const pairOk=(a.l===best[0]&&a.r===best[1])||(a.l===best[1]&&a.r===best[0]);const an=Lm.E<Rm.E?"l":"r";
+      const labOk=(a.lab||{})[an]==="анод"&&(a.lab||{})[an==="l"?"r":"l"]==="катод";const dirOk=a.dir===(an==="l"?"R":"L");
+      p=(pairOk?.5:0)+(labOk?.25:0)+(dirOk?.25:0);
+      txt=`зібрано ${Lm.s}|${Rm.s} ${pairOk?"✓ найбільша напруга":"✗ (найбільша: "+METALS[best[0]].s+"|"+METALS[best[1]].s+")"}; анод/катод ${labOk?"✓":"✗"}; рух e⁻ ${dirOk?"✓":"✗"}`}
+    else txt="елемент не зібрано";break}
+  case "eqm":{const E=S.P.eq,o=Object.fromEntries(EQOPT(SYS[E.sys]));let c=0;
+    txt=[0,1].map(i=>{const v=a["r"+(i+1)],ok=v===E.d[i];if(ok)c++;return `раунд ${i+1}: ${o[v]||"—"}${ok?" ✓":" ✗ (насправді: "+o[E.d[i]]+")"}`}).join("; ");p=c*.5;break}
+  case "rate":{const P=S.P.rate,g=num(a.g),n=num(a.n),G3=P.g**3;const gOk=Math.abs(g-P.g)<=.35;const nOk=Math.abs(n-G3)<=.2*G3||(gOk&&Math.abs(n-g**3)<=.06*g**3);
+    p=(gOk?.5:0)+(nOk?.5:0);txt=`γ = ${a.g||"—"} ${gOk?"✓":"✗"} (справжнє ${fx(P.g,1)}); зросте в ${a.n||"—"} р. ${nOk?"✓":"✗"} (≈ ${fx(G3,1)})`;break}
+  case "yld":{const Y=S.P.y,V=num(a.V),e=num(a.eta);const vOk=Math.abs(V-Y.Vpr)<=5;const eOk=Math.abs(e-Y.eta)<=1.5;const eOwn=!eOk&&V>0&&Math.abs(e-V/Y.Vth*100)<=1;
+    p=(vOk?.25:0)+(eOk?.75:eOwn?.5:0);txt=`V = ${a.V||"—"} мл ${vOk?"✓":"✗"} (${Y.Vpr} мл); η = ${a.eta||"—"} % ${eOk?"✓":eOwn?"≈ (правильно обчислено з його V)":"✗"} (${fx(Y.eta,1)} %)`;break}
+  case "nh":{const N=S.P.nh,runs=(S.L[it.id]||{}).runs||[];const ok=runs.some(r=>!r.boom&&r.Y>=N.target);p=ok?it.pts:0;
+    txt=`${runs.length} запуск(ів); мета ≥ ${N.target} % при p ≤ ${N.pMax} атм ${ok?"✓ досягнуто":"✗ не досягнуто"}`;break}
+  case "text":txt="оцінює вчитель";break}
+ return {p,txt}}
+function grade(){let auto=0;const det=[],parts=[];PAPER.filter(x=>!x.lvl).forEach(it=>{const g=gradeItem(it);if(it.type!=="text"){auto+=g.p;parts.push(g.p)}
+  det.push(`${it.n}) ${it.type==="text"?"текст":String(g.p).replace(".",",")+"/"+String(it.pts).replace(".",",")} — ${g.txt}`)});
+  return {auto:Math.round(auto*100)/100,det,parts}}
+function labsInfo(){const P=S.P,o=Object.fromEntries(EQOPT(SYS[P.eq.sys])),L=S.L,lg=id=>(S.log[id]||[]).join(", ")||"дій немає";
+  return [
+   `6 Гідроліз — A: ${P.hyd[0].f}, B: ${P.hyd[1].f}, C: ${P.hyd[2].f}. Дії: ${lg("q6")}`,
+   `7 Гальв. — метали ${P.gal.map(i=>METALS[i].s).join(", ")}; замикання: ${((L.q7||{}).closes||[]).join("; ")||"немає"}. Дії: ${lg("q7")}`,
+   `8 Рівновага — ${SYS[P.eq.sys].eq}; р1: ${o[P.eq.d[0]]}, р2: ${o[P.eq.d[1]]}; переглядів ${(L.q8||{}).w1||0}/${(L.q8||{}).w2||0}. Дії: ${lg("q8")}`,
+   `9 Швидкість — γ = ${fx(P.rate.g,1)}, t(20 °C) = ${fx(P.rate.t20,1)} с; виміри: ${((L.q9||{}).runs||[]).map(r=>`${r.T}° ${fx(r.t,1)} с`).join("; ")||"немає"}`,
+   `10 Вихід — m(Zn) = ${fx(P.y.m,3)} г, Vтеор = ${P.y.Vth} мл, Vпр = ${P.y.Vpr} мл, η = ${fx(P.y.eta,1)} %. Дії: ${lg("q10")}`,
+   `12 Аміак — p ≤ ${P.nh.pMax} атм, мета ≥ ${P.nh.target} %; запуски: ${((L.q12||{}).runs||[]).map(r=>`${r.T}°/${r.p} атм/${r.cat?"кат":"без кат"} → ${r.boom?"аварія":fx(r.Y,1)+" %"}`).join("; ")||"немає"}`].join(" | ")}
+function timesInfo(){return PAPER.filter(x=>!x.lvl).map(it=>{const t=S.T[it.id]||S.T[(it.text||{}).id];return `${it.n}) ${t?mmss(t[0])+"–"+mmss(t[1]):"—"}`}).join(" · ")}
+
+function finishAsk(){const items=PAPER.filter(x=>!x.lvl&&x.type!=="text"),miss=items.filter(it=>!answered(it)).length,left=S.start+DURATION-Date.now();
+  $("confTxt").innerHTML=`Залишилося часу: <b>${fmtT(left)}</b>. ${miss?`Не завершено: <b>${miss}</b> завд.`:"Усі завдання з вибором і лабораторії заповнено."} Після здачі змінити відповіді вже не можна.`;$("confirm").hidden=false}
+$("finishBtn").onclick=finishAsk;$("finishBtn2").onclick=finishAsk;$("confNo").onclick=()=>$("confirm").hidden=true;$("confYes").onclick=()=>{$("confirm").hidden=true;submit(false)};
+
+async function submit(auto){ if(S.sent&&S.posted)return showDone();
+  clearInterval(tick); if(!S.sent){S.sent=true;S.end=Date.now();S.autoEnd=auto;save()}
+  Object.values(LAB).forEach(L=>L.raf&&cancelAnimationFrame(L.raf));
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  showDone(); const g=grade(); const f=S.f;
+  const rec={name:S.name,cls:S.cls,variant:S.v+1,score:g.auto,max:12,autoMax:10,openMax:2,ts:{".sv":"timestamp"},
+    minutes:Math.round((S.end-S.start)/600)/100,autoSubmitted:!!S.autoEnd,filled:S.filled||"",
+    exits:f.exits||0,awaySec:f.awaySec||0,paste:f.paste||0,copy:f.copy||0,reloads:f.reloads||0,jumps:f.jumps||0,keys:f.keys||0,fsExit:f.fsExit||0,
+    parts:g.parts.join(" "),q12t:(S.a.q12t||"").slice(0,1500),q13t:(S.a.q13t||"").slice(0,1500),detail:g.det.join(" | ").slice(0,5000),labs:labsInfo().slice(0,5000),times:timesInfo()};
+  $("endScore").textContent=`${String(g.auto).replace(".",",")} / 10`;
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    S.posted=true;save();$("sendBox").className="msg ok";$("sendBox").textContent="✓ Роботу отримано вчителем";
+  }catch(e){$("sendBox").className="msg bad";$("sendBox").innerHTML='⚠ Не вдалося надіслати. Перевір інтернет. <button class="btn" type="button" id="resend" style="padding:6px 12px;font-size:14px">Надіслати ще раз</button>';$("resend").onclick=()=>{S.posted=false;submit(S.autoEnd)}}}
+function showDone(){$("exam").hidden=true;$("bar").hidden=true;$("done").hidden=false;document.body.classList.remove("exam");const g=grade();
+  $("endScore").textContent=`${String(g.auto).replace(".",",")} / 10`;$("endTitle").textContent=S.autoEnd?"Час вийшов — роботу здано автоматично":"Роботу здано";
+  $("endSub").textContent="Це бали за завдання, які перевіряються автоматично. Ще до 2 балів за пояснення в завданнях 12–13 поставить учитель.";
+  if(S.posted){$("sendBox").className="msg ok";$("sendBox").textContent="✓ Роботу отримано вчителем"}}
+
+/* ===================== СТАРТ ===================== */
+function begin(){$("start").hidden=true;$("bar").hidden=false;$("exam").hidden=false;document.body.classList.add("exam");
+  $("who").textContent=`${S.name} · ${S.cls}`;$("wm").innerHTML=Array(60).fill(`<span>${esc(S.name)} · ${esc(S.cls)}</span>`).join("");
+  render();flags();startTick()}
+const fixState=()=>{S.L=S.L||{};S.log=S.log||{};S.T=S.T||{};S.P=S.P||genParams(S.seed)};
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim().replace(/\s+/g," "),c=$("pcls").value;
+  if(nm.length<3||nm.split(" ").length<2||!c){$("startErr").hidden=false;return}
+  S={name:nm.slice(0,60),cls:c,start:Date.now(),seed:Math.floor(Math.random()*1e9),v:Math.random()<.5?0:1,a:{},f:{exits:0,paste:0,copy:0,reloads:0,awaySec:0,jumps:0,keys:0},sent:false};fixState();save();
+  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  begin()};
+$("pname").addEventListener("keydown",e=>{if(e.key==="Enter")$("startBtn").click()});
+(function resume(){const old=load();if(!old)return;S=old;fixState();
+  if(S.sent){ $("start").hidden=true; R=rng(S.seed); PAPER=buildPaper(S.v); PAPER.filter(x=>!x.lvl).forEach((it,i)=>it.n=i+1); showDone(); if(!S.posted)submit(S.autoEnd); return; }
+  S.f.reloads=(S.f.reloads||0)+1;save();
+  if(Date.now()>S.start+DURATION){ $("start").hidden=true; R=rng(S.seed); PAPER=buildPaper(S.v); PAPER.filter(x=>!x.lvl).forEach((it,i)=>it.n=i+1); submit(true); return; }
+  begin(); toast("Сторінку перезавантажено. Відповіді, дані дослідів і таймер збережено, перезавантаження зафіксовано.")})();
+</script>
+</body>
+</html>
