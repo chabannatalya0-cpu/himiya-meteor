@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Код pH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Textbook-decoding worksheet: cream page, navy ink, the universal-indicator rainbow (red→green→violet) as the signature stripe on every station card. */
+:root{color-scheme:light;
+  --bg:#fffbf2;--card:#fff;--ink:#16213e;--muted:#5b6478;--line:#efe6d2;
+  --sun:#facc15;--ok:#16a34a;--bad:#dc2626;--vio:#7c3aed;--vio-bg:#ede9fe;
+  --rain:linear-gradient(90deg,#dc2626,#f97316,#facc15,#84cc16,#16a34a,#0ea5e9,#2563eb,#7c3aed);
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.45;-webkit-user-select:none;user-select:none;
+  background-image:radial-gradient(circle at 0 0,#fde68a 0,transparent 32%),radial-gradient(circle at 100% 30%,#ddd6fe 0,transparent 32%),radial-gradient(circle at 30% 100%,#bbf7d0 0,transparent 38%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+input,textarea{-webkit-user-select:text;user-select:text}
+.wrap{max-width:980px;margin:0 auto;padding-block:16px 48px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.hero{background:#16213e;color:#fff;border-radius:26px;padding:20px 20px 16px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:800 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(24px,4.6vw,38px);line-height:1.1}
+.hero p{margin:0;opacity:.92;max-width:760px}
+.scale{display:grid;grid-template-columns:repeat(15,1fr);border-radius:12px;overflow:hidden;border:3px solid #fff}
+.scale span{font:800 clamp(10px,1.8vw,14px) var(--f-mono);text-align:center;padding:6px 0;color:#fff;text-shadow:0 1px 2px #0008}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 4px 0 var(--ink);flex-wrap:wrap}
+.bar b{font-family:var(--f-display);font-size:20px}
+.prog{flex:1;height:10px;background:#f1ece0;border-radius:99px;overflow:hidden;max-width:280px;min-width:80px}.prog i{display:block;height:100%;background:var(--rain);width:0;transition:width .4s}
+.honest{font-size:13.5px;color:var(--muted);background:#fff;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 5px 0 var(--ink);min-width:0;overflow:hidden}
+.card::before{content:"";display:block;height:8px;margin:0 -16px 4px;background:var(--rain)}
+.card.done{border-color:var(--ok);box-shadow:0 5px 0 var(--ok)}
+.card h2{margin:0;font-size:19px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.card h2 .no{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:800 15px var(--f-mono);border:2px solid var(--ink);background:var(--sun)}
+.card.done h2 .no{background:var(--ok);color:#fff;border-color:var(--ok)}
+.card h2 .tm{font:800 12px var(--f-mono);background:#fef3c7;color:#92400e;border-radius:99px;padding:4px 10px;align-self:center}
+.card h2 .pts{margin-left:auto;flex:none;font:800 12px var(--f-mono);background:var(--vio-bg);color:var(--vio);border-radius:99px;padding:4px 10px;align-self:center}
+.task{margin:0;font-size:15px;color:var(--muted);background:#fffbeb;border-left:5px solid var(--sun);border-radius:8px;padding:8px 12px}
+.task b{color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--f-display);font-size:13.5px;border:3px solid var(--ink);border-radius:14px;padding:9px 15px;cursor:pointer;color:var(--ink);background:var(--sun);box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.navy{background:var(--ink);color:#fff}.btn.green{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fb{font-size:15px;border-radius:12px;padding:9px 12px;font-weight:600}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.bad{background:#fee2e2;color:#7f1d1d}.fb.info{background:var(--vio-bg);color:#4c1d95}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.it{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fffdf8}
+.it p{margin:0;font-weight:700}
+.it .ln{line-height:2.1;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.op{font:inherit;font-size:15px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;color:var(--ink)}
+.op[aria-pressed="true"]{border-color:var(--vio);background:var(--vio-bg)}
+.op.ok{border-color:var(--ok);background:#dcfce7}.op.no{border-color:var(--bad);background:#fee2e2}.op.miss{border-color:var(--ok);border-style:dashed}
+.op[disabled]{cursor:default}
+.op.mono{font-family:var(--f-mono);font-weight:800}
+.tf{display:flex;gap:6px}
+.tf .op{flex:1;text-align:center;font-weight:800}
+select.s{font:700 15px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:4px 6px;background:#fef9c3;color:var(--ink);max-width:100%}
+input.v{font:800 17px var(--f-mono);width:90px;padding:5px 8px;border-radius:10px;border:2px solid var(--ink);text-align:center;background:#fff;color:var(--ink)}
+.ok-f{border-color:var(--ok)!important;background:#dcfce7!important}.no-f{border-color:var(--bad)!important;background:#fee2e2!important}
+textarea{font:inherit;font-size:15.5px;padding:9px 11px;border-radius:12px;border:2px solid var(--ink);width:100%;min-height:62px;resize:vertical;color:var(--ink);background:#fff}
+.fix{font:800 13px var(--f-body);color:var(--ok)}
+.why{font-size:14px;color:var(--muted)}
+/* labels */
+.labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.labels{grid-template-columns:1fr}}
+.lab{border:3px solid var(--ink);border-radius:16px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.lab .ic{font-size:40px;line-height:1}.lab b{font-size:15px}
+.lab .ph{font:800 26px var(--f-mono);border:3px solid var(--ink);border-radius:12px;padding:2px 12px;background:#fef9c3}
+/* matrix */
+.mx{width:100%;border-collapse:separate;border-spacing:6px}
+.mx th{font:800 13px var(--f-body);padding:8px;border-radius:10px;color:#fff;text-align:center}
+.mx th.k{background:#dc2626}.mx th.n{background:#16a34a}.mx th.l{background:#2563eb}.mx th.h{background:transparent;color:var(--muted);text-align:left}
+.mx td{background:#fffdf8;border:2px solid var(--line);border-radius:10px;padding:6px;vertical-align:middle}
+.mx td.h{font-weight:800;font-size:14px;background:#fff}
+.mx select{width:100%}.mx textarea{min-height:50px;font-size:14px}
+@media (max-width:700px){.mx thead{display:none}.mx,.mx tbody,.mx tr,.mx td{display:block}.mx tr{margin-bottom:10px}.mx td{margin-bottom:6px}.mx td[data-c]::before{content:attr(data-c);display:block;font:800 11px var(--f-mono);text-transform:uppercase;color:var(--muted);margin-bottom:3px}}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(22,33,62,.72);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.overlay .card{max-width:540px;width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text],select.full{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);width:100%}
+.msg{font-weight:700;padding:9px 12px;border-radius:12px}
+.msg.ok{background:#e8f8ee;color:#166534}.msg.bad{background:#fdecec;color:#991b1b}.msg.info{background:var(--vio-bg);color:#4c1d95}
+.final{font-family:var(--f-display);font-size:38px;color:var(--ok)}
+.self{display:flex;gap:8px;flex-wrap:wrap}
+.self button{font:inherit;font-size:15px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.self button[aria-pressed="true"]{background:var(--sun)}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <span class="eyebrow">Хімія · 9 клас · § 12 · робота з підручником</span>
+    <h1>Код pH: розшифровуємо параграф</h1>
+    <p>Сьогодні підручник — це не текст для переказу, а <b>інструкція до приладу</b>. Відкрий § 12 і розшифруй її за 4 кроки. Шукай відповіді в тексті, схемах і таблицях параграфа. Разом 12 балів.</p>
+    <div class="scale" aria-hidden="true">${""}</div>
+  </section>
+  <div class="bar"><span id="who"></span><div class="prog"><i id="progI"></i></div><span>Бали: <b id="score">0</b> / 12</span></div>
+  <p class="honest">🔒 Самостійна робота з підручником: відповіді шукай у § 12. Копіювання й вставлення вимкнено, вихід зі сторінки фіксується в журналі вчителя.</p>
+
+  <section class="card" id="p0"></section>
+  <section class="card" id="p1"></section>
+  <section class="card" id="p2"></section>
+  <section class="card" id="p3"></section>
+  <section class="card" id="p4"></section>
+  <section class="card" id="p5"></section>
+  <section class="card" id="p6"></section>
+
+  <section class="card" id="fin">
+    <h2><span class="no" style="background:var(--vio);color:#fff">★</span>Самооцінка й здача</h2>
+    <p class="task">🏠 <b>Домашнє завдання:</b> виконай завдання після § 12. На вибір: розрахункові задачі на зміну концентрації йонів <b>або</b> міні-таблиця «pH рідин на моїй кухні».</p>
+    <div class="self" id="self"><button type="button" data-v="🟢 Розумію, що таке pH, і можу пояснити">🟢 Розумію й можу пояснити</button><button type="button" data-v="🟡 Розумію, але плутаю обернену залежність">🟡 Ще плутаю обернену залежність</button><button type="button" data-v="🔴 Потрібна допомога">🔴 Потрібна допомога</button></div>
+    <p class="hint" id="finHint" style="margin:0;color:var(--muted)">Пройди всі станції, тоді кнопка стане активною.</p>
+    <div class="row"><span>Результат: <span class="final" id="finScore">0</span> / 12</span></div>
+    <div class="row"><button class="btn green" type="button" id="submit" disabled>Надіслати вчителю</button></div>
+    <div id="sendMsg"></div>
+  </section>
+</div>
+
+<div class="overlay" id="start">
+  <div class="card">
+    <h2 style="font-family:var(--f-display);margin-top:8px">🔍 Код pH</h2>
+    <p style="margin:0">Тримай поруч підручник, відкритий на § 12. Без нього не обійтися!</p>
+    <div class="grid2">
+      <div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+      <div><label class="lbl" for="pcls">Клас</label><select class="full" id="pcls"><option value="">— обери —</option><option>9-А</option><option>9-Б</option><option>Інший</option></select></div>
+    </div>
+    <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та обери клас.</p>
+    <div class="row"><button class="btn navy" id="startBtn" type="button">Відкриваю § 12 і починаю</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="ph9tekst";
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=s=>{s=String(s||"").trim().replace(",",".");return /^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const PHC=["#b91c1c","#dc2626","#ea580c","#f97316","#f59e0b","#facc15","#a3e635","#16a34a","#14b8a6","#0ea5e9","#2563eb","#4f46e5","#6d28d9","#7c3aed","#581c87"];
+document.querySelector(".scale").innerHTML=PHC.map((c,i)=>`<span style="background:${c}">${i}</span>`).join("");
+/* антисписування */
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено: шукай відповідь у підручнику 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено. Спроба зафіксована.")});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+
+/* ---------- універсальний рушій станцій ---------- */
+const S=k=>k; // мітка
+const PARTS=[
+ {id:"p0",no:"🔎",title:"Вхід у дослідження: «Сліпа пляма»",time:"4 хв",pts:0,intro:`Перед тобою три етикетки з магазину. <b>Які цифри тут зашифровані?</b> Чому в кефіру число менше, хоча на смак він кисліший за воду, а в засобу для духовок — найбільше?`,
+  labels:true,items:[{t:"txt",id:"hyp",q:"Твоя гіпотеза (до роботи з підручником):",ph:"Я думаю, що ці числа означають…"}],btn:"Зберегти гіпотезу й перейти до станцій"},
+ {id:"p1",no:"1",title:"Станція 1. Чому вода не зовсім нейтральна?",time:"6 хв",task:"Перший підрозділ § 12: електролітична дисоціація води. <b>Знайди → Перетвори → Доведи.</b>",items:[
+  {t:"ch",id:"eq",q:"Знайди в тексті рівняння дисоціації води:",o:["H₂O ⇄ H⁺ + OH⁻","H₂O → H₂ + O","H₂O → 2H⁺ + O²⁻"],k:0,mono:1,pts:.5},
+  {t:"ch",id:"rev",q:"Чому в рівнянні стоїть знак оборотності ⇄?",o:["Процес оборотний: йони H⁺ і OH⁻ знову сполучаються в молекули води","Вода розкладається на водень і кисень","Реакція відбувається лише під час нагрівання"],k:0,pts:.5},
+  {t:"gap",id:"mln",pre:"Числове підтвердження: на йони розпадається лише одна молекула води з",o:["555 мільйонів","1000","100"],k:0,post:"молекул.",pts:.5},
+  {t:"gap",id:"eqn",pre:"«У чистій воді середовище нейтральне, тому що кількість йонів H⁺",o:["дорівнює","більша за","менша за"],k:0,post:"кількості йонів OH⁻».",pts:.5}]},
+ {id:"p2",no:"2",title:"Станція 2. Як з'явився код pH?",time:"7 хв",task:"Пояснення походження й суті водневого показника. Шукай ім'я вченого та правило «оберненої залежності».",items:[
+  {t:"gap",id:"lat",pre:"pH — це скорочення від латинського",o:["pondus Hydrogenii — «сила (вага) водню»","potentia Oxygenii — «сила кисню»","per Hydrogen — «на водень»"],k:0,post:".",pts:.5},
+  {t:"gap",id:"who",pre:"Водневий показник запровадив",o:["данський хімік Сьорен Серенсен у 1909 р.","Д. І. Менделєєв у 1869 р.","С. Арреніус у 1887 р."],k:0,post:".",pts:.5},
+  {t:"ch",id:"dec",q:"Чому вчені відмовилися записувати концентрацію йонів десятковими дробами (0,0000001 моль/л)?",o:["Такі числа незручно записувати й порівнювати, тому замінили їх простим показником","Десяткові дроби заборонені в хімії","Концентрацію йонів неможливо виміряти"],k:0,pts:.5},
+  {t:"gap",id:"inv",pre:"Правило «оберненої залежності»: коли концентрація йонів H⁺ зростає, значення pH",o:["зменшується","збільшується","не змінюється"],k:0,post:".",pts:.5},
+  {t:"num",id:"x10",pre:"Якщо pH змінюється на одиницю (з 4 до 3), концентрація йонів H⁺ зростає в",k:10,post:"разів.",pts:.5}]},
+ {id:"p3",no:"3",title:"Станція 3. Картографування шкали pH",time:"6 хв",task:"Працюй зі схемою «Шкала pH та забарвлення універсального індикатора». Заповни порівняльну матрицю за підручником.",matrix:true,pts:3},
+ {id:"p4",no:"4",title:"Станція 4. pH у живому та неживому",time:"6 хв",task:"Прикладна частина параграфа: біологічне значення pH, кислотність ґрунтів і побутових засобів. <b>Знайди аргумент у тексті.</b>",items:[
+  {t:"gap",id:"blood",pre:"Нормальне значення pH крові людини:",o:["7,35–7,45","5,0–6,0","8,5–9,0"],k:0,post:".",pts:.5},
+  {t:"ch",id:"bl2",q:"Чому зміна pH крові всього на 0,3–0,4 одиниці смертельно небезпечна, а pH слини чи сечі може коливатися ширше?",o:["Кров омиває всі органи; від сталого pH залежить робота ферментів і перенесення кисню, тож організм тримає його у вузьких межах","Кров не містить води","Слина й сеча не містять йонів Гідрогену"],k:0,pts:.5},
+  {t:"ch",id:"meter",q:"У чому перевага pH-метра над індикаторним папірцем?",o:["Він показує точне числове значення pH, а папірець — лише приблизне за кольором","pH-метр змінює колір розчину","Папірець не можна використовувати в лабораторії"],k:0,pts:.5},
+  {t:"txt",id:"how",q:"Випиши з тексту, як визначають pH у лабораторії та в побуті:",ph:"У лабораторії… У побуті…"}]},
+ {id:"p5",no:"5",title:"Перевірка розуміння: «Фактчекінг тверджень»",time:"10 хв",task:"Визнач, правда це чи фейк. <b>Кожен фейк спростуй</b> правилом або цитатою з § 12.",items:[]},
+ {id:"p6",no:"6",title:"Підсумок: повертаємося до «Сліпої плями»",time:"6 хв",task:"Тепер поясни етикетки мовою теорії підручника.",labels:true,items:[]}];
+/* фактчекінг: 5 тверджень */
+PARTS[5].items=shuf([
+ ["Якщо до чистої води додати трохи оцту, йонів OH⁻ стане більше, ніж H⁺, а pH зросте до 9.",0,"Фейк: зросте концентрація H⁺, а pH зменшиться (стане менше 7)."],
+ ["У розчині з pH = 2 йонів Гідрогену в 2 рази більше, ніж у розчині з pH = 4.",0,"Фейк: різниця у 2 одиниці pH означає зміну концентрації в 10 × 10 = 100 разів."],
+ ["Звичайний лакмус показує точне значення pH розчину.",0,"Фейк: лакмус показує лише тип середовища; для вимірювання pH потрібен універсальний індикатор або pH-метр."],
+ ["Чим ближче значення pH до 14, тим сильніші лужні властивості розчину.",1,"Правда: що більше pH, то більше йонів OH⁻ порівняно з H⁺."],
+ ["Дощова вода завжди має pH рівно 7,0.",0,"Фейк: навіть у чистому повітрі дощ розчиняє вуглекислий газ і має слабкокисле середовище, pH ≈ 5,6."]
+].map(([q,k,why],i)=>({t:"tf",id:"f"+i,q,k,why,pts:.5})));
+PARTS[6].items=[
+ {t:"gap",id:"l1",pre:"🥛 Кефір, pH 4,5 —",o:["кисле","нейтральне","лужне"],k:0,post:"середовище.",pts:1/6},
+ {t:"gap",id:"l2",pre:"💧 Мінеральна вода, pH 7,4 —",o:["слабколужне","кисле","сильнокисле"],k:0,post:"середовище.",pts:1/6},
+ {t:"gap",id:"l3",pre:"🧴 Засіб для духовок, pH 13 —",o:["сильнолужне","нейтральне","кисле"],k:0,post:"середовище.",pts:1/6},
+ {t:"txt",id:"phrase",q:"✍️ «Одна фраза замість параграфа»: запиши головний висновок § 12 одним реченням.",ph:"pH — це…"}];
+/* матриця */
+const MX={cols:[["k","Кисле"],["n","Нейтральне"],["l","Лужне"]],rows:[
+ {id:"v",h:"Значення pH",o:["менше 7","дорівнює 7","більше 7"]},
+ {id:"r",h:"Співвідношення йонів",o:["H⁺ > OH⁻","H⁺ = OH⁻","H⁺ < OH⁻"]},
+ {id:"c",h:"Колір універсального індикатора",o:["червоний / помаранчевий / жовтий","зелений","синій / фіолетовий"]}]};
+MX.rows.forEach(r=>r.so=shuf(r.o));
+/* стан */
+const U={},DONE={},SCORE={},WRONG={};
+PARTS.forEach(p=>{if(p.items)p.items.forEach(it=>{if(it.o&&it.t!=="gap"){it.ord=shuf(it.o.map((x,i)=>i))}if(it.t==="gap"){it.ord=shuf(it.o.map((x,i)=>i))}})});
+const LABELS=[["🥛","Кефір","4,5"],["💧","Мінеральна вода","7,4"],["🧴","Засіб для чищення духовок","13"]];
+function itemHTML(p,it,done){const v=U[it.id],ok=WRONG[it.id]===false;const st=done&&it.pts?(ok?"ok-f":"no-f"):"";
+  if(it.t==="ch")return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>{const c=done?(v===i?(i===it.k?"ok":"no"):(i===it.k?"miss":"")):"";return `<button type="button" class="op ${it.mono?"mono":""} ${c}" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done?"disabled":""}>${it.o[i]}</button>`}).join("")}</div></div>`;
+  if(it.t==="gap")return `<div class="it"><span class="ln">${it.pre} <select class="s ${st}" data-id="${it.id}" ${done?"disabled":""} aria-label="пропуск"><option value="">— обери —</option>${it.ord.map(i=>`<option value="${i}" ${v===i?"selected":""}>${it.o[i]}</option>`).join("")}</select> ${it.post}${done&&!ok?` <span class="fix">✓ ${it.o[it.k]}</span>`:""}</span></div>`;
+  if(it.t==="num")return `<div class="it"><span class="ln">${it.pre} <input class="v ${st}" inputmode="decimal" maxlength="6" data-id="${it.id}" value="${esc(v??"")}" ${done?"disabled":""} aria-label="число"> ${it.post}${done&&!ok?` <span class="fix">✓ ${it.k}</span>`:""}</span></div>`;
+  if(it.t==="txt")return `<div class="it"><p>${it.q}</p><textarea data-id="${it.id}" maxlength="400" placeholder="${esc(it.ph||"")}" ${done?"disabled":""}>${esc(v||"")}</textarea></div>`;
+  if(it.t==="tf"){const ref=U[it.id+"_r"]||"";const b=(val,lab)=>{const c=done?(v===val?(val===it.k?"ok":"no"):(val===it.k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${val}" aria-pressed="${v===val}" ${done?"disabled":""}>${lab}</button>`};
+    return `<div class="it"><p>«${it.q}»</p><div class="tf">${b(1,"✅ Правда")}${b(0,"❌ Фейк")}</div>${v===0||(done&&it.k===0)?`<textarea data-id="${it.id}_r" maxlength="300" placeholder="Спростування: що насправді, за § 12?" ${done?"disabled":""}>${esc(ref)}</textarea>`:""}${done?`<span class="why">${it.why}</span>`:""}</div>`}
+  return ""}
+function matrixHTML(done){return `<table class="mx"><thead><tr><th class="h"></th>${MX.cols.map(([k,l])=>`<th class="${k}">${l}</th>`).join("")}</tr></thead><tbody>
+  ${MX.rows.map(r=>`<tr><td class="h">${r.h}</td>${MX.cols.map(([k,l],ci)=>{const id=`m_${r.id}_${k}`,v=U[id],ok=WRONG[id]===false;return `<td data-c="${l}"><select class="s ${done?(ok?"ok-f":"no-f"):""}" data-id="${id}" ${done?"disabled":""} aria-label="${r.h}: ${l}"><option value="">—</option>${r.so.map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("")}</select>${done&&!ok?`<span class="fix" style="display:block">✓ ${r.o[ci]}</span>`:""}</td>`}).join("")}</tr>`).join("")}
+  <tr><td class="h">Приклади речовин із тексту</td>${MX.cols.map(([k,l])=>`<td data-c="${l}"><textarea data-id="ex_${k}" maxlength="150" placeholder="${k==="n"?"напр., дистильована вода":"2–3 приклади"}" ${done?"disabled":""}>${esc(U["ex_"+k]||"")}</textarea></td>`).join("")}</tr></tbody></table>`}
+function partPts(p){return p.matrix?3:(p.items||[]).reduce((a,it)=>a+(it.pts||0),0)}
+function R(pi){const p=PARTS[pi],done=!!DONE[p.id],n=$(p.id);n.classList.toggle("done",done);
+  const pts=partPts(p);
+  n.innerHTML=`<h2><span class="no">${p.no}</span>${p.title}<span class="tm">⏱ ${p.time}</span>${pts?`<span class="pts">${fmt(pts)} б.</span>`:""}</h2>
+   ${p.task?`<p class="task">📖 ${p.task}</p>`:""}${p.intro?`<p style="margin:0">${p.intro}</p>`:""}
+   ${p.labels?`<div class="labels">${LABELS.map(([i,t,ph])=>`<div class="lab"><span class="ic">${i}</span><b>${t}</b><span class="ph">pH ${ph}</span></div>`).join("")}</div>`:""}
+   ${p.matrix?matrixHTML(done):""}${(p.items||[]).map(it=>itemHTML(p,it,done)).join("")}`+
+   (done?(pts?`<div class="fb ${SCORE[p.id]===pts?"ok":"info"}">+${fmt(SCORE[p.id])} б. з ${fmt(pts)}</div>`:`<div class="fb ok">✓ Збережено. Наприкінці уроку повернемося до цих етикеток!</div>`)
+    :`<div class="row"><button class="btn" type="button" data-chk="${pi}">${p.btn||"Перевірити станцію"}</button></div><div id="w_${p.id}"></div>`);
+  if(done)return;
+  n.querySelectorAll("button.op[data-id]").forEach(b=>b.onclick=()=>{saveTexts(n);U[b.dataset.id]=+b.dataset.v;R(pi)});
+  n.querySelectorAll("select[data-id]").forEach(s=>s.onchange=()=>{const id=s.dataset.id;U[id]=id.startsWith("m_")?s.value:(s.value===""?undefined:+s.value)});
+  n.querySelectorAll("input[data-id],textarea[data-id]").forEach(e=>e.oninput=()=>{U[e.dataset.id]=e.value});
+  n.querySelector("[data-chk]").onclick=()=>check(pi)}
+function saveTexts(n){n.querySelectorAll("input[data-id],textarea[data-id]").forEach(e=>U[e.dataset.id]=e.value)}
+function check(pi){const p=PARTS[pi],n=$(p.id);saveTexts(n);const w=$("w_"+p.id);
+  const need=[];(p.items||[]).forEach(it=>{if(it.t==="txt"&&String(U[it.id]||"").trim().length<5)need.push(1);else if(it.t!=="txt"&&U[it.id]==null)need.push(1);
+    if(it.t==="tf"&&U[it.id]===0&&String(U[it.id+"_r"]||"").trim().length<8)need.push(1)});
+  if(p.matrix){MX.rows.forEach(r=>MX.cols.forEach(([k])=>{if(!U[`m_${r.id}_${k}`])need.push(1)}));MX.cols.forEach(([k])=>{if(String(U["ex_"+k]||"").trim().length<2)need.push(1)})}
+  if(need.length){w.innerHTML=`<div class="fb bad">Заповни всі поля${p.id==="p5"?" і спростуй кожен «фейк»":""} (порожніх: ${need.length}).</div>`;return}
+  let sc=0;
+  (p.items||[]).forEach(it=>{if(!it.pts)return;let ok;if(it.t==="num")ok=Math.abs(num(U[it.id])-it.k)<1e-6;else ok=U[it.id]===it.k;WRONG[it.id]=!ok;if(ok)sc+=it.pts});
+  if(p.matrix){let c=0;MX.rows.forEach(r=>MX.cols.forEach(([k],ci)=>{const id=`m_${r.id}_${k}`,ok=U[id]===r.o[ci];WRONG[id]=!ok;if(ok)c++}));sc=c/3}
+  if(p.id==="p6"){const c=["l1","l2","l3"].filter(id=>!WRONG[id]).length;sc=c===3?.5:c===2?.25:0}
+  SCORE[p.id]=Math.round(sc*4)/4;DONE[p.id]=true;R(pi);upd()}
+
+/* ---------- здача ---------- */
+let ME={},sent=false,SELF="";
+document.querySelectorAll("#self button").forEach(b=>b.onclick=()=>{SELF=b.dataset.v;document.querySelectorAll("#self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+const total=()=>Object.values(SCORE).reduce((a,b)=>a+b,0);
+function upd(){const sc=total(),n=PARTS.filter(p=>DONE[p.id]).length;
+  $("score").textContent=fmt(sc);$("finScore").textContent=fmt(sc);$("progI").style.width=n/PARTS.length*100+"%";
+  if(n===PARTS.length){$("submit").disabled=sent;$("finHint").textContent="Усі станції пройдено! Обери самооцінку й надішли роботу вчителю."}}
+const ans=id=>{const it=PARTS.flatMap(p=>p.items||[]).find(x=>x.id===id);const v=U[id];if(!it)return v;if(it.t==="ch"||it.t==="gap")return v==null?"":it.o[v]+(WRONG[id]?" ✗":" ✓");if(it.t==="tf")return (v?"Правда":"Фейк")+(WRONG[id]?" ✗":" ✓");return String(v??"")};
+$("submit").onclick=async()=>{const box=$("sendMsg");if(sent)return;if(!SELF){box.className="msg bad";box.textContent="Обери самооцінку вище.";return}
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";const sc=total();
+  const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
+  const fact=PARTS[5].items.map(it=>`«${it.q.slice(0,40)}…» → ${ans(it.id)}${U[it.id]===0?` | спростування: ${U[it.id+"_r"]||""}`:""}`).join(" || ");
+  const rec={name:ME.name,cls:ME.cls,score:sc,max:12,ts:{".sv":"timestamp"},parts:["p1","p2","p3","p4","p5","p6"].map(k=>SCORE[k]).join(" "),
+    hyp:U.hyp||"",st1:["eq","rev","mln","eqn"].map(ans).join("; "),st2:["lat","who","dec","inv"].map(ans).join("; ")+`; ×${U.x10||""}${WRONG.x10?" ✗":" ✓"}`,
+    st3:MX.rows.map(r=>r.h+": "+MX.cols.map(([k])=>U[`m_${r.id}_${k}`]+(WRONG[`m_${r.id}_${k}`]?"✗":"✓")).join(" | ")).join("; ")+` · приклади: кисле — ${U.ex_k||""}; нейтр. — ${U.ex_n||""}; лужне — ${U.ex_l||""}`,
+    st4:["blood","bl2","meter"].map(ans).join("; ")+` · як визначають: ${U.how||""}`,fact,labels:["l1","l2","l3"].map(ans).join("; "),phrase:U.phrase||"",self:SELF,
+    away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    sent=true;box.className="msg ok";box.textContent=`✓ Роботу отримано вчителем: ${fmt(sc)} / 12. Молодець!`;
+  }catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}};
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value;if(nm.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:nm.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now()};
+PARTS.forEach((p,i)=>R(i));
+</script>
+</body>
+</html>
