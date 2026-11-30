@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"khto8vod",date:"2026-12-01",cls:"8",url:"khto8vod.html",type:"Тест",label:"8 кл. · Хто правий? Водень",title:"Інтерактивний тест «Хто правий?» — Гідроген. Водень: властивості та одержання (8 клас)",subject:"Хімія · 8 клас · водень"},
   {id:"khto7",date:"2026-12-01",cls:"7",url:"khto7.html",type:"Тест",label:"7 кл. · Хто правий?",title:"Інтерактивний тест «Хто правий?» — прості речовини (7 клас)",subject:"Хімія · 7 клас · прості речовини"},
   {id:"skrynka7",date:"2026-12-01",cls:"7",url:"skrynka7.html",type:"Гра",label:"7 кл. · Чорна скринька",title:"Гра «Чорна скринька» — прості речовини: метали й неметали (7 клас, підсумок уроку)",subject:"Хімія · 7 клас · метали й неметали"},
   {id:"ph9tekst",date:"2026-11-30",cls:"9",url:"ph9tekst.html",type:"Робота з підручником",label:"9 кл. · Код pH (§ 12)",title:"Робота з підручником «Код pH: розшифровуємо параграф» — § 12, водневий показник (9 клас)",subject:"Хімія · 9 клас · водневий показник pH"},
@@ -306,7 +307,7 @@ function render(){
         <div><b>Самооцінка</b>${esc(x.reflection||"—")}</div></div></details></td>
       <td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав роботу. Коли учні натиснуть «Здати роботу», вони з\'являться тут.</td></tr>';
-  } else if(work.id==="khto7"){
+  } else if(work.id==="khto7"||work.id==="khto8vod"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
     const miss={};best.forEach(x=>(x.qs||"").split(" | ").forEach(t=>{const nm=t.split(":")[0];if(!nm)return;miss[nm]=miss[nm]||[0,0];miss[nm][1]++;if(!t.includes("з 1-ї спроби")||t.includes("пояснення ✗"))miss[nm][0]++}));
@@ -984,7 +985,7 @@ function csv(){
   const {out}=rows(); let lines;
   if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
-  else if(work.id==="khto7"){lines=[["Учень","Клас","Бали (з 12)","Бали за ситуації","Спроби","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Ситуації","Дата"]]
+  else if(work.id==="khto7"||work.id==="khto8vod"){lines=[["Учень","Клас","Бали (з 12)","Бали за ситуації","Спроби","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Ситуації","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.att,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="skrynka7"){lines=[["Учень","Клас","Бали (з 12)","Бали за скриньки","Підказок до відгадки","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Скриньки","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.clues,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.boxes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
