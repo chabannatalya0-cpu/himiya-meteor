@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Хто правий?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+/* Concept-cartoon test on exercise-book paper: four doodled classmates argue, particle sketches, red-pen ✗ and green ✓ marks. */
+:root{color-scheme:light;
+  --bg:#ffffff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--grid:#e8eefc;--pen:#dc2626;--ok:#16a34a;--blue:#2563eb;
+  --cA:#c2410c;--cB:#7e22ce;--cC:#1d4ed8;--cD:#15803d;
+  --f-hand:"Caveat","Comic Sans MS",cursive;--f-body:"Nunito",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background-color:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.45;min-height:100vh;-webkit-user-select:none;user-select:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+input{-webkit-user-select:text;user-select:text}
+.wrap{max-width:1080px;margin:0 auto;padding-block:14px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.eyebrow{font:800 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+h1{margin:0;font:700 clamp(46px,9vw,76px)/1 var(--f-hand);color:var(--ink)}
+h1 span{color:var(--pen)}
+header p{margin:4px 0 0;color:var(--muted);max-width:660px}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 14px rgba(31,41,55,.07)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid #cbd5e1;display:grid;place-items:center;font:800 13px var(--f-body);color:var(--muted);background:#fff}
+.dot.cur{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 3px #dbeafe}
+.dot.g{background:var(--ok);border-color:var(--ok);color:#fff}.dot.m{background:#f59e0b;border-color:#f59e0b;color:#fff}.dot.b{background:var(--pen);border-color:var(--pen);color:#fff}
+.score{font-weight:800}.score b{font:700 30px/1 var(--f-hand);color:var(--pen)}
+.honest{font-size:13.5px;color:var(--muted);margin:0;text-align:center}
+.sheet{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px rgba(31,41,55,.07)}
+.qnum{font:800 12px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.qtext{margin:2px 0 0;font-size:clamp(18px,2.4vw,22px);font-weight:800;line-height:1.3}
+.scene{display:flex;justify-content:center}
+.scene svg{width:100%;max-width:640px;height:auto}.scene svg.w1{max-width:300px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:780px){.panels{grid-template-columns:1fr}}
+@media (max-width:520px){.pdiag{padding-left:40px}.mark{width:40px;height:40px}.who{flex-basis:76px}.who svg{width:76px}}
+.panel{position:relative;background:#fff;border:1.5px solid #9ca3af;border-radius:6px;padding:12px 12px 12px 8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+.panel:hover:not(.lock){transform:translateY(-2px);box-shadow:0 8px 18px rgba(31,41,55,.12)}
+.panel:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel.lock{cursor:default}
+.panel.pick{box-shadow:0 0 0 3px #bbf7d0}
+.pdiag{display:flex;justify-content:flex-end;padding-left:56px}
+.pdiag svg{width:100%;max-width:230px;height:auto}.pdiag svg.w2{max-width:400px}
+.talk{display:flex;align-items:flex-end;gap:4px}
+.who{flex:0 0 92px}
+.who svg{width:92px;height:auto;display:block}
+.bubble{position:relative;flex:1;border:1.5px solid #374151;border-radius:12px;padding:9px 11px;font-size:15.5px;font-weight:600;background:#fff;margin-bottom:22px}
+.bubble::before{content:"";position:absolute;left:-11px;bottom:16px;border:10px solid transparent;border-right-color:#374151;border-left:0}
+.bubble::after{content:"";position:absolute;left:-8.5px;bottom:17px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.c0 .bubble{color:var(--cA)}.c1 .bubble{color:var(--cB)}.c2 .bubble{color:var(--cC)}.c3 .bubble{color:var(--cD)}
+.mark{position:absolute;left:8px;top:6px;width:52px;height:52px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.expl{font-size:14.5px;background:#fef2f2;border-left:4px solid var(--pen);border-radius:8px;padding:7px 10px;color:#7f1d1d;font-weight:600}
+.expl.good{background:#f0fdf4;border-left-color:var(--ok);color:#14532d}
+.step2{border:2px dashed #93c5fd;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fbff;animation:pop .3s ease-out}
+.step2 h3{margin:0;font:700 28px/1.1 var(--f-hand);color:var(--blue)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:600 15.5px/1.35 var(--f-body);text-align:left;border:2px solid #cbd5e1;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--blue);background:#eff6ff}
+.opt.ok{border-color:var(--ok);background:#dcfce7;color:#14532d}.opt.no{border-color:var(--pen);background:#fee2e2;color:#7f1d1d}
+.opt[disabled]{cursor:default}
+.fb{font-weight:800;border-radius:12px;padding:9px 12px;text-align:center}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.bad{background:#fee2e2;color:#7f1d1d}.fb.info{background:#e0e7ff;color:#312e81}
+.btn{font:800 16px var(--f-body);border:0;border-radius:14px;padding:11px 20px;cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 4px 0 #1e3a8a}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1e3a8a}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.lbl{font:800 12px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.final{font:700 clamp(60px,12vw,96px)/1 var(--f-hand);color:var(--pen);text-align:center}
+.sum{display:flex;flex-direction:column;gap:6px}
+.sum div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700}
+.self{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.self button{font:inherit;font-size:15px;border:2px solid #cbd5e1;border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.self button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(31,41,55,.45);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.overlay .sheet{max-width:560px;width:100%}
+.overlay h2{margin:0;font:700 44px/1 var(--f-hand)}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+input[type=text],select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:var(--ink);width:100%}
+.msg{font-weight:700;padding:9px 12px;border-radius:12px;margin:0}
+.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}.msg.info{background:#e0e7ff;color:#312e81}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:#1f2937;color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.mark,.step2{animation:none}.panel{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="eyebrow">Хімія · 7 клас · прості речовини</span><h1>Хто <span>правий?</span></h1>
+    <p>Четверо однокласників сперечаються. Знайди, хто з них правий, а потім поясни, у чому помилка іншого.</p></header>
+  <div class="bar"><div class="dots" id="dots"></div><span id="who"></span><span class="score">Бали: <b id="score">0</b> / 12</span></div>
+  <p class="honest">🔒 У кожного учня свій порядок ситуацій і персонажів. Копіювання вимкнено, вихід зі сторінки фіксується в журналі вчителя.</p>
+  <section class="sheet" id="game"></section>
+</div>
+
+<div class="overlay" id="start">
+  <div class="sheet">
+    <h2>Хто <span style="color:var(--pen)">правий?</span></h2>
+    <ul class="rules">
+      <li>8 ситуацій, у кожній — четверо учнів і лише <b>один</b> з них правий.</li>
+      <li>Знайшов з 1-ї спроби — <b>1 бал</b>, з 2-ї — <b>0,5</b>.</li>
+      <li>Потім поясни, чому помиляється один з інших: ще <b>0,5 бала</b>.</li>
+    </ul>
+    <div class="grid2">
+      <div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+      <div><label class="lbl" for="pcls">Клас</label><select id="pcls"><option value="">— обери —</option><option>7-А</option><option>7-Б</option><option>Інший</option></select></div>
+    </div>
+    <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та обери клас.</p>
+    <div class="row"><button class="btn" id="startBtn" type="button">Почати ➜</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="khto7";
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LET=["А","Б","В","Г"];
+/* антисписування */
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2400)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();AC.paste++});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+
+/* ---------- малюнки частинок ---------- */
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const EL={O:["#ef4444","#fff"],H:["#ffffff","#334155"],N:["#3b82f6","#fff"],C:["#374151","#fff"],Fe:["#9ca3af","#1f2937"],Cu:["#f59e42","#7c2d12"],S:["#facc15","#713f12"],Hg:["#cbd5e1","#334155"],Br:["#9f1239","#fff"],He:["#a5f3fc","#155e75"]};
+const RS={H:.7,He:.8};
+function atom(x,y,r,el,o={}){const [f,t]=EL[el];let s="";
+  if(o.vib)s+=`<path d="M${x-r-2.5} ${y-r*.65}Q${x-r-7} ${y} ${x-r-2.5} ${y+r*.65}M${x+r+2.5} ${y-r*.65}Q${x+r+7} ${y} ${x+r+2.5} ${y+r*.65}" fill="none" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>`;
+  s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}" stroke="#1f2937" stroke-width="1.3"/>`;
+  if(r>=5&&o.lab!==false)s+=`<text x="${x.toFixed(1)}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" font-size="${(r*(el.length>1?.82:1)).toFixed(1)}" font-weight="900" fill="${t}" font-family="Nunito,sans-serif">${el}</text>`;
+  return s}
+function molLayout(els,r){const R=e=>r*(RS[e]||1);
+  if(els.length===1)return[[0,0,els[0],R(els[0])]];
+  if(els.length===2){const a=R(els[0]),b=R(els[1]),d=(a+b)*.8;return[[-d/2,0,els[0],a],[d/2,0,els[1],b]]}
+  if(els.length===3){const c=R(els[0]),out=[];[-1,1].forEach((sg,i)=>{const e=els[i+1],rr=R(e),d=(c+rr)*.82,an=Math.PI/2+sg*1.0;out.push([Math.cos(an)*d,Math.sin(an)*d-c*.3,e,rr])});out.push([0,-c*.3,els[0],c]);return out}
+  const n=els.length,rr=R(els[0]),rad=rr*.8/Math.sin(Math.PI/n);return els.map((e,i)=>[Math.cos(i*2*Math.PI/n)*rad,Math.sin(i*2*Math.PI/n)*rad,e,rr])}
+function molSVG(x,y,els,r,ang,o){return molLayout(els,r).map(([dx,dy,e,rr])=>{const c=Math.cos(ang),s=Math.sin(ang);return atom(x+dx*c-dy*s,y+dx*s+dy*c,rr,e,o)}).join("")}
+function scatter(list,rnd,x0,y0,x1,y1,r,o){const placed=[];let s="";
+  list.forEach(els=>{const L=molLayout(els,r),ext=Math.max(...L.map(a=>Math.hypot(a[0],a[1])+a[3]));
+    for(let t=0;t<500;t++){const x=x0+ext+rnd()*(x1-x0-2*ext),y=y0+ext+rnd()*(y1-y0-2*ext);
+      if(placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>p[2]+ext+(o.gap??4))){placed.push([x,y,ext]);const an=rnd()*Math.PI*2;
+        if(o.move){const a=rnd()*Math.PI*2,c=Math.cos(a),sn=Math.sin(a);[0,.4,-.4].forEach((k,j)=>{const ca=Math.cos(a+k),sa=Math.sin(a+k),len=j?6:10;s+=`<line x1="${(x-ca*(ext+2)).toFixed(1)}" y1="${(y-sa*(ext+2)).toFixed(1)}" x2="${(x-ca*(ext+2)-c*len).toFixed(1)}" y2="${(y-sa*(ext+2)-sn*len).toFixed(1)}" stroke="#64748b" stroke-width="1.1" stroke-linecap="round"/>`})}
+        s+=molSVG(x,y,els,r,an,o);break}}});return s}
+const rep=(els,n)=>Array.from({length:n},()=>els);
+function frameSVG(sp,W,H,seed){const rnd=rng(seed);let s="";
+  if(sp.box!==false)s+=`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 3"/>`;
+  if(sp.k==="lat"){const {el,c,rw,r,g=.12,vib,hex,bond}=sp,d=r*2*(1+g),wid=(c-1)*d+(hex?d/2:0),hei=(rw-1)*d*(hex?.87:1),x0=(W-wid)/2,y0=(H-hei)/2,P=[];
+    for(let j=0;j<rw;j++)for(let i=0;i<c;i++)P.push([x0+i*d+(hex&&j%2?d/2:0),y0+j*d*(hex?.87:1),i,j]);
+    if(bond)P.forEach(p=>P.forEach(q=>{if((q[2]===p[2]+1&&q[3]===p[3])||(q[3]===p[3]+1&&q[2]===p[2]))s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#94a3b8" stroke-width="2.4"/>`}));
+    P.forEach(p=>s+=atom(p[0],p[1],r,el,{vib,lab:sp.nolab?false:true}))}
+  if(sp.k==="gas")s+=scatter(sp.list,rnd,6,6,W-6,H-6,sp.r,{move:sp.move,gap:sp.gap,lab:sp.nolab?false:true});
+  if(sp.k==="liq"){const top=H*.3;s+=`<path d="M4 ${top}q${(W-8)/8} -5 ${(W-8)/4} 0t${(W-8)/4} 0t${(W-8)/4} 0t${(W-8)/4} 0V${H-4}H4Z" fill="#e0f2fe" opacity=".7"/>`;
+    s+=scatter(sp.list,rnd,6,top+2,W-6,H-5,sp.r,{gap:sp.gap??1})}
+  return s}
+/* frames:[{...sp,lab}], arrows:[text] між рамками */
+function diagram(frames,arrows=[],o={}){const W=o.W||130,H=o.H||100,AW=58,LH=frames.some(f=>f.lab)?20:4;let x=0,s="";
+  frames.forEach((f,i)=>{s+=`<g transform="translate(${x},0)">${frameSVG(f,W,H,(o.seed||7)*31+i*101)}${f.lab?`<text x="${W/2}" y="${H+15}" text-anchor="middle" font-size="13" font-weight="800" fill="#374151" font-family="Nunito,sans-serif">${f.lab}</text>`:""}</g>`;x+=W;
+    if(i<frames.length-1){if(arrows[i]!=null){s+=`<g transform="translate(${x},${H/2})"><line x1="8" y1="0" x2="${AW-10}" y2="0" stroke="#dc2626" stroke-width="2"/><path d="M${AW-16} -6L${AW-8} 0L${AW-16} 6" fill="none" stroke="#dc2626" stroke-width="2"/>${arrows[i]?`<text x="${AW/2}" y="-9" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626" font-family="Nunito,sans-serif">${arrows[i]}</text>`:""}</g>`;x+=AW}else x+=16}});
+  return `<svg class="w${frames.length}" viewBox="0 0 ${x} ${H+LH}" role="img" aria-label="Будова речовин">${s}</svg>`}
+
+/* ---------- персонажі ---------- */
+const CH=[{f:"#fcd34d",d:"#b45309"},{f:"#d8b4fe",d:"#7e22ce"},{f:"#93c5fd",d:"#1d4ed8"},{f:"#bbf7d0",d:"#15803d"}];
+function person(i,mood){const c=CH[i];let head;
+  if(i===0)head=`<rect x="27" y="10" width="28" height="32" rx="4" transform="rotate(-6 41 26)" fill="${c.f}" stroke="#1f2937" stroke-width="2"/>`;
+  if(i===1)head=`<circle cx="41" cy="26" r="16" fill="${c.f}" stroke="#1f2937" stroke-width="2"/>`;
+  if(i===2)head=`<path d="M41 6L60 42H22Z" fill="${c.f}" stroke="#1f2937" stroke-width="2" stroke-linejoin="round"/>`;
+  if(i===3)head=`<rect x="26" y="10" width="30" height="32" rx="3" fill="${c.f}" stroke="#1f2937" stroke-width="2"/>`;
+  const ey=i===2?30:24,mouth=mood==="ok"?`<path d="M34 ${ey+7}q7 8 14 0" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>`:mood==="no"?`<path d="M34 ${ey+10}q3.5 -4 7 0t7 0" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>`:`<path d="M35 ${ey+9}h11" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>`;
+  const arms=mood==="ok"?`<path d="M28 60L12 44M54 60L70 44" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/><path d="M12 44l-4 -5M12 44l-6 -1M70 44l4 -5M70 44l6 -1" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/>`
+    :mood==="no"?`<path d="M28 60L14 74L22 80M54 60L66 50L58 40" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+    :`<path d="M28 60L16 80M54 60L62 48L54 40" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 82 140" aria-hidden="true">${arms}
+   <rect x="28" y="50" width="26" height="40" rx="3" fill="${c.f}" stroke="#1f2937" stroke-width="1.6" opacity=".9"/>
+   <text x="41" y="77" text-anchor="middle" font-size="16" font-weight="900" fill="${c.d}" font-family="Nunito,sans-serif">${LET[i]}</text>
+   <path d="M41 42v8M34 90L28 124M48 90L54 124" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+   <ellipse cx="25" cy="126" rx="8" ry="3.5" fill="${c.f}" stroke="#1f2937" stroke-width="1.3"/><ellipse cx="57" cy="126" rx="8" ry="3.5" fill="${c.f}" stroke="#1f2937" stroke-width="1.3"/>
+   ${head}<circle cx="36" cy="${ey}" r="2.2" fill="#1f2937"/><circle cx="47" cy="${ey}" r="2.2" fill="#1f2937"/>${mouth}</svg>`}
+const MARK_X=`<svg class="mark" viewBox="0 0 52 52" aria-label="неправильно"><path d="M9 8C20 20 32 33 44 45M43 7C33 18 20 31 8 44" fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/></svg>`;
+const MARK_V=`<svg class="mark" viewBox="0 0 52 52" aria-label="правильно"><path d="M6 28C12 33 17 39 21 45C28 30 36 17 47 6" fill="none" stroke="#16a34a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- ситуації ---------- */
+const Fe0={k:"lat",el:"Fe",c:4,rw:3,r:8,g:.05,box:false,nolab:1};
+const Q=[
+ {id:"prosta",n:"Що таке проста речовина",q:"Кожен учень намалював речовину й пояснив, чи вона проста. Хто правий?",
+  s:[{ok:1,t:"У мене — кисень. Кожна молекула складається з атомів лише одного елемента, Оксигену. Отже, це проста речовина.",d:()=>diagram([{k:"gas",list:rep(["O","O"],7),r:8,lab:"кисень"}],[],{seed:1})},
+     {t:"У мене — вода. Усі молекули однакові, отже, це проста речовина!",w:"Однакові молекули означають лише те, що речовина чиста. Але в кожній молекулі води є атоми двох елементів, Гідрогену й Оксигену, тож вода — складна речовина.",d:()=>diagram([{k:"gas",list:rep(["O","H","H"],6),r:8,lab:"вода"}],[],{seed:2})},
+     {t:"У мене — повітря. Кожна молекула утворена атомами одного елемента, тож повітря — проста речовина.",w:"Тут молекули двох різних речовин, азоту й кисню. Це суміш простих речовин, а не одна проста речовина.",d:()=>diagram([{k:"gas",list:shuf([...rep(["N","N"],4),...rep(["O","O"],3)]),r:8,lab:"повітря"}],[],{seed:3})},
+     {t:"У мене — залізо. Тут немає молекул, лише атоми, тому це не проста речовина.",w:"Речовини складаються не лише з молекул, а й з атомів. Залізо утворене атомами одного елемента, Феруму, — це проста речовина атомної будови.",d:()=>diagram([{k:"lat",el:"Fe",c:5,rw:4,r:8,hex:1,lab:"залізо"}],[],{seed:4})}]},
+ {id:"ozon",n:"Кисень і озон",q:"Під час грози частина кисню перетворюється на озон. Хто правильно пояснює, що відбулося?",
+  sc:()=>diagram([{k:"gas",list:rep(["O","O"],6),r:8,lab:"кисень O₂"},{k:"gas",list:rep(["O","O","O"],4),r:8,lab:"озон O₃"}],["⚡ гроза"],{seed:5}),
+  s:[{ok:1,t:"Кисень O₂ і озон O₃ — дві різні прості речовини, які утворює один хімічний елемент, Оксиген."},
+     {t:"Це та сама речовина, просто молекули стали трохи більшими.",w:"Кисень і озон мають різний склад молекул і різні властивості: озон має різкий запах, а кисень запаху не має. Це різні речовини."},
+     {t:"Озон — складна речовина, бо в його молекулі вже три атоми.",w:"Проста чи складна речовина, залежить не від кількості атомів, а від кількості елементів. Усі три атоми в O₃ — атоми Оксигену, тож озон — проста речовина."},
+     {t:"Під час грози з'явилися нові атоми Оксигену, тому в молекулах їх стало три.",w:"Атоми не виникають і не зникають. Ті самі атоми Оксигену лише по-іншому сполучилися в молекули."}]},
+ {id:"zalizo",n:"Нагрівання заліза",q:"Залізний брусок нагріли, і він трохи збільшився. Хто правильно пояснює, що сталося з атомами Феруму?",
+  s:[{ok:1,t:"Атоми сильніше коливаються й трохи відштовхують один одного. Кількість і розмір атомів не змінюються, а брусок лишається твердим.",d:()=>diagram([Fe0,{k:"lat",el:"Fe",c:4,rw:3,r:8,g:.75,vib:1,box:false,nolab:1}],["нагріли"])},
+     {t:"Щоб брусок став більшим, у ньому мало з'явитися більше атомів.",w:"Атоми не беруться нізвідки: кількість атомів у бруску не змінилася.",d:()=>diagram([Fe0,{k:"lat",el:"Fe",c:6,rw:4,r:8,g:.05,box:false,nolab:1}],["нагріли"])},
+     {t:"Атоми почали вільно літати й штовхатися, як у газі, і тому зайняли більше місця.",w:"Залізо залишилося твердим. Атоми лише сильніше коливаються на своїх місцях, а не літають, як у газі.",d:()=>diagram([Fe0,{k:"gas",list:rep(["Fe"],11),r:8,move:1,gap:8,box:false,nolab:1}],["нагріли"],{seed:6})},
+     {t:"Від нагрівання кожен атом просто став більшим.",w:"Розмір атомів не змінюється. Збільшується лише відстань між ними.",d:()=>diagram([Fe0,{k:"lat",el:"Fe",c:4,rw:3,r:11.5,g:.04,box:false,nolab:1}],["нагріли"])}]},
+ {id:"metal",n:"Метал чи неметал",q:"На столі мідний дріт і жовтий порошок сірки. Хто правильно визначає, метал це чи неметал?",
+  sc:()=>diagram([{k:"lat",el:"Cu",c:6,rw:4,r:7.5,hex:1,g:.04,lab:"мідь Cu"},{k:"gas",list:rep(["S","S","S","S","S","S","S","S"],4),r:5.5,gap:1,lab:"сірка S"}],[null],{seed:8}),
+  s:[{ok:1,t:"Мідь має металевий блиск і добре проводить струм — це метал. Сірка крихка й не проводить струму — це неметал."},
+     {t:"Обидві речовини тверді, отже, обидві — метали.",w:"Твердість — не ознака металу. Сірка тверда, але вона неметал: крихка, без металевого блиску, не проводить струму."},
+     {t:"Сірка не може бути неметалом, бо неметали — це тільки гази.",w:"Неметали бувають газами (кисень), рідиною (бром) і твердими речовинами (сірка, йод, алмаз)."},
+     {t:"Мідь проводить струм, тому це складна речовина.",w:"Електропровідність — ознака металу, а не складної речовини. Мідь утворена атомами одного елемента, Купруму, тож вона проста."}]},
+ {id:"element",n:"Елемент і проста речовина",q:"Учитель сказав: «До складу води входить Оксиген». Хто правильно розуміє ці слова?",
+  sc:()=>diagram([{k:"liq",list:rep(["O","H","H"],8),r:8,lab:"вода H₂O"}],[],{W:190,H:105,seed:9}),
+  s:[{ok:1,t:"У воді є хімічний елемент Оксиген, тобто атоми O. А простої речовини кисню O₂ у молекулах води немає."},
+     {t:"Отже, вода — це суміш водню й кисню.",w:"Вода — не суміш. У її молекулах атоми Гідрогену й Оксигену хімічно сполучені, а газів водню й кисню там немає."},
+     {t:"Тоді в кожній молекулі води є молекула кисню O₂.",w:"У молекулі води H₂O лише один атом Оксигену, а не молекула O₂."},
+     {t:"Якщо у воді є Оксиген, то вода — проста речовина.",w:"Молекула води містить атоми двох елементів, Гідрогену й Оксигену, тож вода — складна речовина."}]},
+ {id:"budova",n:"Будова простих речовин",q:"Подивися, з яких частинок складаються азот, алмаз і мідь. Хто правий?",
+  sc:()=>diagram([{k:"gas",list:rep(["N","N"],5),r:8,lab:"азот"},{k:"lat",el:"C",c:5,rw:4,r:7,g:.35,bond:1,lab:"алмаз"},{k:"lat",el:"Cu",c:5,rw:4,r:7.5,hex:1,g:.04,lab:"мідь"}],[null,null],{W:120,seed:10}),
+  s:[{ok:1,t:"Азот складається з молекул N₂, а алмаз і мідь — з атомів. Прості речовини бувають і молекулярної, і атомної будови."},
+     {t:"Усі прості речовини складаються з молекул, просто на малюнку їх не видно.",w:"Не всі прості речовини мають молекули: метали й алмаз складаються з атомів."},
+     {t:"Алмаз і мідь мають атомну будову, отже, обидва — метали.",w:"Атомну будову мають і деякі неметали. Алмаз — неметал: він не має металевого блиску й не проводить струму."},
+     {t:"Азот — складна речовина, бо його молекула містить два атоми.",w:"Обидва атоми в N₂ — атоми Нітрогену, тобто одного елемента. Азот — проста речовина."}]},
+ {id:"ridyny",n:"Рідкі прості речовини",q:"За кімнатної температури ці дві прості речовини — рідини. Хто правий?",
+  sc:()=>diagram([{k:"liq",list:rep(["Hg"],16),r:7.5,lab:"ртуть Hg"},{k:"liq",list:rep(["Br","Br"],8),r:7,lab:"бром Br₂"}],[null],{W:150,seed:11}),
+  s:[{ok:1,t:"Ртуть — рідкий метал, а бром — рідкий неметал. За агрегатним станом не можна визначити, метал це чи неметал."},
+     {t:"Рідких металів не буває, тому ртуть — неметал.",w:"Ртуть — метал: вона має металевий блиск і проводить струм. Це єдиний метал, рідкий за звичайних умов."},
+     {t:"Обидві речовини рідкі, отже, обидві — метали.",w:"Бром — неметал: це червоно-бура рідина з різким запахом, вона не проводить струму. Агрегатний стан не показує, метал це чи ні."},
+     {t:"Рідини — це завжди складні речовини, як-от вода.",w:"Ртуть і бром утворені атомами одного елемента кожна, тож це прості речовини."}]},
+ {id:"formuly",n:"Формули простих речовин",q:"Як правильно записати формули цих простих речовин? Хто правий?",
+  sc:()=>diagram([{k:"gas",list:rep(["H","H"],6),r:9,lab:"водень — ?"},{k:"gas",list:rep(["He"],8),r:9,lab:"гелій — ?"},{k:"gas",list:rep(["O","O"],5),r:8,lab:"кисень — ?"}],[null,null],{W:120,seed:12}),
+  s:[{ok:1,t:"Гелій записують He, бо він складається з окремих атомів, а водень — H₂, бо його молекула має два атоми."},
+     {t:"Формула водню — H, адже він утворений атомами Гідрогену.",w:"Водень складається з молекул, а кожна молекула має два атоми Гідрогену, тому формула — H₂."},
+     {t:"Індекс 2 у формулі O₂ означає, що в посудині дві молекули кисню.",w:"Індекс показує кількість атомів в одній молекулі. Кількість молекул позначають коефіцієнтом перед формулою: 2O₂."},
+     {t:"Формула гелію — He₂, як у всіх газів.",w:"Частинки гелію — окремі атоми, а не молекули, тому його формула — He."}]}];
+
+/* ---------- стан ---------- */
+const GAME=shuf(Q).map(q=>{const ord=shuf(q.s);const wrongIdx=ord.map((s,i)=>s.ok?-1:i).filter(i=>i>=0);
+  return {q,ord,okIdx:ord.findIndex(s=>s.ok),target:wrongIdx[Math.floor(Math.random()*3)],whyOpts:shuf(wrongIdx),sc:q.sc?q.sc():"",pd:ord.map(s=>s.d?s.d():""),
+    tries:[],done1:false,found:0,why:null,pts:0}});
+let cur=0,ME={},sent=false,SELF="";
+const total=()=>GAME.reduce((a,g)=>a+g.pts,0);
+function drawDots(){$("dots").innerHTML=GAME.map((g,i)=>{const fin=g.why!=null,c=fin?(g.pts>=1.5?"g":g.pts>0?"m":"b"):"";return `<span class="dot ${c} ${i===cur?"cur":""}">${i+1}</span>`}).join("");$("score").textContent=fmt(total())}
+function draw(){drawDots();if(cur>=GAME.length){final();return}
+  const g=GAME[cur],fin=g.why!=null;
+  $("game").innerHTML=`<div><div class="qnum">Ситуація ${cur+1} / ${GAME.length}</div><p class="qtext">${g.q.q}</p></div>
+  ${g.sc?`<div class="scene">${g.sc}</div>`:""}
+  <div class="panels">${g.ord.map((s,i)=>{const tried=g.tries.includes(i),reveal=g.done1,isOk=i===g.okIdx;
+    const mood=reveal?(isOk?"ok":"no"):tried?"no":"";const mark=reveal?(isOk?MARK_V:MARK_X):tried?MARK_X:"";
+    return `<div class="panel c${i} ${g.done1||tried?"lock":""} ${reveal&&isOk?"pick":""}" data-i="${i}" role="button" tabindex="${g.done1||tried?-1:0}" aria-label="Учень ${LET[i]}">${mark}
+      ${g.pd[i]?`<div class="pdiag">${g.pd[i]}</div>`:""}
+      <div class="talk"><div class="who">${person(i,mood)}</div><div class="bubble">${s.t}</div></div>
+      ${fin?(isOk?`<div class="expl good">✅ Учень ${LET[i]} правий.</div>`:`<div class="expl">💬 ${s.w}</div>`):""}</div>`}).join("")}</div>
+  ${g.done1?step2(g):`<p class="lbl" style="text-align:center;margin:0">Натисни на учня, який, на твою думку, правий${g.tries.length?" · залишилась 1 спроба":""}</p>`}`;
+  document.querySelectorAll(".panel:not(.lock)").forEach(p=>{p.onclick=()=>pick(+p.dataset.i);p.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(+p.dataset.i)}}});
+  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{g.why=+b.dataset.w;g.pts=g.found+(g.why===g.target?.5:0);draw();setTimeout(()=>{const s=$("s2");if(s)s.scrollIntoView({behavior:"smooth",block:"center"})},50)});
+  const nx=$("next");if(nx)nx.onclick=()=>{cur++;draw();window.scrollTo({top:0,behavior:"smooth"})}}
+function step2(g){const fin=g.why!=null;
+  return `<div class="step2" id="s2">
+   <div class="fb ${g.found?"ok":"bad"}">${g.found===1?"🎉 Так! Правий учень "+LET[g.okIdx]+". +1 бал":g.found?"👍 З другої спроби! Правий учень "+LET[g.okIdx]+". +0,5 бала":"Цього разу не вийшло. Правий учень "+LET[g.okIdx]+"."}</div>
+   <h3>Чому помиляється учень ${LET[g.target]}?</h3><span class="lbl">Обери найточніше пояснення (+0,5 бала)</span>
+   <div class="opts">${g.whyOpts.map(w=>`<button type="button" class="opt ${fin?(w===g.target?"ok":w===g.why?"no":""):""}" data-w="${w}" ${fin?"disabled":""}>${g.ord[w].w}</button>`).join("")}</div>
+   ${fin?`<div class="fb ${g.why===g.target?"ok":"bad"}">${g.why===g.target?"✓ Саме так! +0,5 бала":"✗ Ні, це пояснення до іншої помилки. Правильне позначено зеленим."}</div>
+   <p class="lbl" style="text-align:center;margin:0">Пояснення до кожної помилки — під учнями вгорі</p>
+   <div class="row"><button class="btn" type="button" id="next">${cur<GAME.length-1?"Наступна ситуація ➜":"Підсумки 🏁"}</button></div>`:""}</div>`}
+function pick(i){const g=GAME[cur];if(g.done1||g.tries.includes(i))return;g.tries.push(i);
+  if(i===g.okIdx){g.done1=true;g.found=g.tries.length===1?1:.5}
+  else if(g.tries.length>=2){g.done1=true;g.found=0}
+  else toast("❌ Ні, учень "+LET[i]+" помиляється. Спробуй ще раз!");
+  g.pts=g.found;draw();if(g.done1)setTimeout(()=>{const s=$("s2");if(s)s.scrollIntoView({behavior:"smooth",block:"center"})},60)}
+function final(){const sc=total();
+  $("game").innerHTML=`<div class="lbl" style="text-align:center">Усі ситуації розібрано!</div><div class="final">${fmt(sc)} / 12</div>
+  <div class="sum">${GAME.map((g,i)=>`<div><span>${i+1}. ${g.q.n}</span><span>${g.found===1?"✓ з 1-ї спроби":g.found?"✓ з 2-ї спроби":"✗ не знайдено"} · пояснення ${g.why===g.target?"✓":"✗"} · ${fmt(g.pts)} б.</span></div>`).join("")}</div>
+  <span class="lbl" style="text-align:center">Як ти тепер розрізняєш прості й складні речовини, метали й неметали?</span>
+  <div class="self" id="self"><button type="button" data-v="🟢 Впевнено, можу пояснити">🟢 Впевнено</button><button type="button" data-v="🟡 Іноді плутаю">🟡 Іноді плутаю</button><button type="button" data-v="🔴 Потрібно повторити">🔴 Потрібно повторити</button></div>
+  <div class="row"><button class="btn" type="button" id="submit">Надіслати вчителю</button></div><div id="sendMsg"></div>`;
+  document.querySelectorAll("#self button").forEach(b=>b.onclick=()=>{SELF=b.dataset.v;document.querySelectorAll("#self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("submit").onclick=send}
+async function send(){const box=$("sendMsg");if(sent)return;if(!SELF){box.className="msg bad";box.textContent="Обери самооцінку вище.";return}
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";const sc=total();
+  const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
+  const rec={name:ME.name,cls:ME.cls,score:Math.round(sc*100)/100,max:12,ts:{".sv":"timestamp"},parts:GAME.map(g=>g.pts).join(" "),
+    att:GAME.map(g=>g.found===1?"1":g.found?"2":"✗").join(" "),
+    qs:GAME.map(g=>`${g.q.n}: ${g.found===1?"знайдено з 1-ї спроби":g.found?"знайдено з 2-ї спроби":"не знайдено"}${g.tries.filter(t=>t!==g.okIdx).length?` (обрав хибне: «${g.tries.filter(t=>t!==g.okIdx).map(t=>g.ord[t].t.slice(0,60)).join("», «")}…»)`:""}; пояснення ${g.why===g.target?"✓":"✗"}`).join(" | "),
+    self:SELF,away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    sent=true;box.className="msg ok";box.textContent=`✓ Результат отримано вчителем: ${fmt(sc)} / 12. Молодець!`;
+  }catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value;if(nm.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:nm.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name}`;$("start").hidden=true;AC.t0=Date.now()};
+draw();
+</script>
+</body>
+</html>
