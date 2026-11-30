@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"skrynka7",date:"2026-12-01",cls:"7",url:"skrynka7.html",type:"Гра",label:"7 кл. · Чорна скринька",title:"Гра «Чорна скринька» — прості речовини: метали й неметали (7 клас, підсумок уроку)",subject:"Хімія · 7 клас · метали й неметали"},
   {id:"ph9tekst",date:"2026-11-30",cls:"9",url:"ph9tekst.html",type:"Робота з підручником",label:"9 кл. · Код pH (§ 12)",title:"Робота з підручником «Код pH: розшифровуємо параграф» — § 12, водневий показник (9 клас)",subject:"Хімія · 9 клас · водневий показник pH"},
   {id:"kr11i",date:"2026-11-29",cls:"11",url:"kr11i.html",type:"Контрольна робота",label:"11 кл. · КР «Хімічні реакції» з лабораторіями (40 хв)",title:"Контрольна робота «Хімічні реакції» з віртуальними лабораторіями — індивідуальні дані, таймер 40 хв (11 клас)",subject:"Хімія · 11 клас · контрольна робота"},
   {id:"nd9ion",date:"2026-11-24",cls:"9",url:"nd9ion.html",type:"Навчальне дослідження",label:"9 кл. · НД №9 Йонний обмін",title:"Навчальне дослідження № 9 «Реакції йонного обміну між електролітами у водних розчинах» (9 клас)",subject:"Хімія · 9 клас · реакції йонного обміну"},
@@ -304,6 +305,22 @@ function render(){
         <div><b>Самооцінка</b>${esc(x.reflection||"—")}</div></div></details></td>
       <td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав роботу. Коли учні натиснуть «Здати роботу», вони з\'являться тут.</td></tr>';
+  } else if(work.id==="skrynka7"){
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
+    $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
+    const miss={};best.forEach(x=>(x.boxes||"").split(" | ").forEach(t=>{const nm=t.split(":")[0];if(!nm)return;miss[nm]=miss[nm]||[0,0];miss[nm][1]++;if(t.includes("не відгадано")||t.includes("тип ✗"))miss[nm][0]++}));
+    $("hardTitle").textContent="Речовини, які найчастіше не відгадали"; $("hardHint").textContent="Скільки разів речовину не відгадали або неправильно визначили тип (з кількох випадінь).";
+    const hm=Object.entries(miss).filter(([n,v])=>v[0]>0).sort((a,b)=>b[1][0]-a[1][0]);
+    $("hard").innerHTML=hm.length?hm.map(([n,v])=>`<span class="chip">${esc(n)} <small>${v[0]} з ${v[1]}</small></span>`).join(""):'<span class="muted">Помилок немає 🎉</span>';
+    const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>Підказок до відгадки</th><th>Самостійність</th><th>Самооцінка</th><th>Скриньки</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
+      const warn=(x.away||0)>=3||(x.paste||0)>0;
+      const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · час: ${mm(x.durSec)}`;
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
+      <td class="mono">${esc(x.clues||"")}</td><td style="font-size:13px;${warn?"color:#b91c1c;font-weight:700":""}">${esc(ac)}</td><td>${esc(x.self||"")}</td>
+      <td><details><summary>Відкрити</summary><div class="work">${(x.boxes||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="8" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="ph9tekst"){
     const NM=["Ст.1 Дисоціація води","Ст.2 Код pH","Ст.3 Шкала pH","Ст.4 pH у житті","Фактчекінг","Етикетки"],MX=[2,2.5,3,1.5,2.5,.5];
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
@@ -950,6 +967,8 @@ function csv(){
   const {out}=rows(); let lines;
   if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
+  else if(work.id==="skrynka7"){lines=[["Учень","Клас","Бали (з 12)","Бали за скриньки","Підказок до відгадки","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Скриньки","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.clues,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.boxes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="ph9tekst"){lines=[["Учень","Клас","Бали (з 12)","Ст.1 (з 2)","Ст.2 (з 2,5)","Ст.3 (з 3)","Ст.4 (з 1,5)","Фактчекінг (з 2,5)","Етикетки (з 0,5)","Виходів","Поза сторінкою, с","Вставлень","Тривалість, с","Самооцінка","Гіпотеза","Ст.1","Ст.2","Ст.3","Ст.4","Фактчекінг","Етикетки","Одна фраза","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.away||0,x.awaySec||0,x.paste||0,x.durSec||"",x.self,x.hyp,x.st1,x.st2,x.st3,x.st4,x.fact,x.labels,x.phrase,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="nd9ion"){lines=[["Учень","Клас","Бали (з 12)","Мета й безпека (з 1)","Умови (з 1)","Таблиця (з 6)","Йонні рівняння (з 2)","Висновки (з 2)","Виходів зі сторінки","Поза сторінкою, с","Спроб вставлення","Тривалість, с","Самооцінка","Таблиця","Йонні рівняння","Дата"]]
