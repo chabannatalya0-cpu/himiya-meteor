@@ -85,6 +85,9 @@ a.btn{text-decoration:none;display:inline-block}
 .sumt .mk{font:800 17px var(--f-display);color:var(--w2)}
 .tw{overflow:auto;max-height:60vh;border:2px solid var(--line);border-radius:14px}
 .note{margin:0;color:var(--muted);font-size:14px}
+.edn{background:#fffbeb;border:2px solid #fde68a;border-radius:12px;padding:10px 12px;color:#78350f;font-weight:600}
+.panel.editing{border-color:var(--gold);box-shadow:0 0 0 4px #fef3c7}
+.qrow .lk{width:40px;height:36px;display:grid;place-items:center;color:var(--muted);font-size:15px}
 .big{position:fixed;inset:0;z-index:40;background:rgba(15,39,66,.6);display:flex;align-items:center;justify-content:center;padding:4vw}
 .big .in{background:#fff;border-radius:28px;padding:clamp(20px,4vw,48px);max-width:1100px;width:100%;max-height:90vh;overflow:auto;border-top:12px solid var(--w1);display:flex;flex-direction:column;gap:16px}
 .big .q{font:700 clamp(16px,1.6vw,22px) var(--f-body);color:var(--muted)}
@@ -106,15 +109,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="top"><h1>🌊 Водоспад відповідей</h1><button class="btn ghost" id="toList" type="button" hidden>← Мої водоспади</button><button class="btn ghost" id="bFull" type="button">⛶ На весь екран</button></div>
 
   <div id="listView" style="display:flex;flex-direction:column;gap:14px">
-    <section class="panel">
-      <h2>➕ Новий водоспад</h2>
+    <section class="panel" id="formPanel">
+      <h2 id="formH">➕ Новий водоспад</h2>
+      <p class="note edn" id="edNote" hidden></p>
       <div class="grid2"><div><label class="lbl" for="nt">Назва (тема уроку)</label><input type="text" id="nt" maxlength="80" placeholder="§ 12. Водневий показник pH"></div>
         <div><label class="lbl" for="nc">Клас (необов'язково)</label><input type="text" id="nc" maxlength="10" placeholder="9-А"></div></div>
       <div><label class="lbl" for="nu">📖 Підручник — посилання (необов'язково)</label><input type="text" id="nu" maxlength="500" placeholder="https://drive.google.com/file/d/…/view">
         <small style="color:var(--muted);display:block;margin-top:4px">Підручник відкриється прямо в картці учня, поруч із питаннями. Найнадійніше — PDF у Google Диску з доступом «Усі, хто має посилання».</small></div>
       <span class="lbl">Питання (від 1 до 8)</span>
       <div id="qlist" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="row"><button class="btn ghost" id="addQ" type="button">+ Ще питання</button><button class="btn ok" id="save" type="button">💾 Зберегти й отримати посилання</button></div>
+      <div class="row"><button class="btn ghost" id="addQ" type="button">+ Ще питання</button><button class="btn ok" id="save" type="button">💾 Зберегти й отримати посилання</button><button class="btn ghost" id="cancelEd" type="button" hidden>Скасувати</button></div>
       <div id="saveMsg"></div>
     </section>
     <section class="panel"><h2>📚 Мої водоспади</h2><div class="sets" id="sets"></div></section>
@@ -184,30 +188,49 @@ async function loadCounts(){for(const s of Object.values(SETS)){if(!s.n)continue
 async function poll(){if(!token||!CUR)return;try{const r=await fetch(`${FIREBASE_URL}/results/${nodeOf(CUR)}.json?auth=${token}`);if(r.status===401){await renew();return}if(!r.ok)return;const txt=await r.text();if(txt===LASTSIG)return;LASTSIG=txt;DATA=JSON.parse(txt)||{};if(CUR)drawStage()}catch(e){}}
 
 /* ---------- список ---------- */
-let QS=["",""];
-function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}</b><textarea data-i="${i}" maxlength="300" placeholder="${i?"Наступне питання…":"Напр.: Чому працювати з пральною содою треба в рукавичках? Доведи фактом з § 12."}">${esc(q)}</textarea><button type="button" data-d="${i}" aria-label="Видалити питання" ${QS.length<2?"hidden":""}>✕</button></div>`).join("");
+let QS=["",""],EDIT=null,LOCKN=0; // EDIT — id водоспаду, що редагується; LOCKN — скільки перших питань уже мають відповіді учнів (їх не можна видаляти)
+function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}</b><textarea data-i="${i}" maxlength="300" placeholder="${i?"Наступне питання…":"Напр.: Чому працювати з пральною содою треба в рукавичках? Доведи фактом з § 12."}">${esc(q)}</textarea>${i<LOCKN?'<span class="lk" title="На це питання вже є відповіді учнів — його можна виправити, але не видалити">🔒</span>':`<button type="button" data-d="${i}" aria-label="Видалити питання" ${QS.length<2?"hidden":""}>✕</button>`}</div>`).join("");
   $("qlist").querySelectorAll("textarea").forEach(t=>t.oninput=()=>QS[+t.dataset.i]=t.value);
   $("qlist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{QS.splice(+b.dataset.d,1);drawQ()})}
 $("addQ").onclick=()=>{if(QS.length<8){QS.push("");drawQ()}};
 /* Коротке посилання: питання й підручник сторінка учня бере з бази, тож після зміни підручника посилання лишається тим самим */
 const link=s=>PUPIL+"?v="+s.id;
 async function copyLink(s){const u=link(s);try{await navigator.clipboard.writeText(u);toast("✓ Посилання скопійовано — вставте його в Classroom або чат")}catch(e){prompt("Скопіюйте посилання для учнів:",u)}}
-$("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),u=$("nu").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
+async function startEdit(id){const s=SETS[id];if(!s)return;
+  if(s.n&&COUNTS[id]==null){try{const r=await fetch(`${FIREBASE_URL}/results/${s.n}.json?shallow=true&auth=${token}`);if(r.ok){const j=await r.json();COUNTS[id]=j?Object.keys(j).length:0}}catch(e){}}
+  const n=s.n?COUNTS[id]:null;EDIT=id;LOCKN=n===0?0:s.q.length; // невідомо, чи є відповіді, — обережно блокуємо видалення
+  QS=[...s.q];$("nt").value=s.t;$("nc").value=s.c||"";$("nu").value=s.u||"";$("saveMsg").innerHTML="";
+  $("formH").textContent="✏️ Редагування: "+s.t;$("save").textContent="💾 Зберегти зміни";$("cancelEd").hidden=false;$("formPanel").classList.add("editing");
+  $("edNote").hidden=!LOCKN;$("edNote").textContent=n?`Учні вже здали відповіді (${n}). Тому наявні питання можна виправляти, але не видаляти (🔒), а нові додаються в кінець — так відповіді й бали не переплутаються.`:"Наявні питання можна виправляти, а нові додавати в кінець. Видаляти їх не можна: на них можуть бути відповіді учнів.";
+  drawQ();$("formPanel").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("nt").focus({preventScroll:true}),300)}
+function endEdit(){EDIT=null;LOCKN=0;QS=["",""];$("nt").value="";$("nc").value="";$("nu").value="";$("saveMsg").innerHTML="";
+  $("formH").textContent="➕ Новий водоспад";$("save").textContent="💾 Зберегти й отримати посилання";$("cancelEd").hidden=true;$("edNote").hidden=true;$("formPanel").classList.remove("editing");drawQ()}
+$("cancelEd").onclick=endEdit;
+$("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),u=$("nu").value.trim();
+  const emptyLocked=QS.slice(0,LOCKN).findIndex(x=>!x.trim());
+  if(emptyLocked>=0){$("saveMsg").innerHTML=`<p class="err">Питання ${emptyLocked+1} не може бути порожнім: на нього вже є відповіді учнів.</p>`;return}
+  const q=QS.slice(0,LOCKN).map(x=>x.trim()).concat(QS.slice(LOCKN).map(x=>x.trim()).filter(Boolean));
   if(!t||!q.length){$("saveMsg").innerHTML='<p class="err">Вкажіть назву й хоча б одне питання.</p>';return}
-  const id="v"+Date.now().toString(36);if(u&&!/^https?:\/\//.test(u)){$("saveMsg").innerHTML='<p class="err">Посилання на підручник має починатися з https://</p>';return}
+  if(u&&!/^https?:\/\//.test(u)){$("saveMsg").innerHTML='<p class="err">Посилання на підручник має починатися з https://</p>';return}
+  if(EDIT){const old=SETS[EDIT],ns={...old,t,c,u,q};
+    try{const r=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets/${old.id}.json?auth=${token}`,{method:"PUT",body:JSON.stringify(ns)});if(!r.ok)throw new Error(r.status);
+      if(old.n)fetch(`${FIREBASE_URL}/worksheets/${old.n}/title.json?auth=${token}`,{method:"PUT",body:JSON.stringify("Водоспад: "+t)}).catch(()=>{});
+      SETS[old.id]=ns;endEdit();drawSets();toast("✓ Зміни збережено. Посилання для учнів те саме — нові питання з'являться в них після оновлення сторінки")}
+    catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти зміни. Перевірте інтернет.</p>'}
+    return}
+  const id="v"+Date.now().toString(36);
   const s={id,t,c,q,u,n:"vodospad_"+id,created:Date.now()};
   try{const w=await fetch(`${FIREBASE_URL}/worksheets/${s.n}.json?auth=${token}`,{method:"PUT",body:JSON.stringify({title:"Водоспад: "+t,subject:"Хімія · водоспад відповідей",open:true,game:true,created:Date.now(),exercises:[]})});if(!w.ok)throw new Error(w.status);await saveSet(id,s);SETS[id]=s;COUNTS[id]=0;QS=["",""];$("nt").value="";$("nu").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
 function answersOf(id){const by={};Object.values(DATA).forEach(x=>{if(!x||x.rid!==id)return;const k=gkey(x);if(!by[k]||(x.ts||0)>(by[k].ts||0))by[k]=x});return Object.values(by).sort((a,b)=>(a.ts||0)-(b.ts||0))}
 function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Object.values(SETS).sort((a,b)=>b.created-a.created);
   $("sets").innerHTML=arr.length?arr.map(s=>`<div class="set"><h3>${esc(s.t)}</h3><small>${s.c?esc(s.c)+" · ":""}${new Date(s.created).toLocaleDateString("uk-UA")} · здали: ${s.n?(COUNTS[s.id]??"…"):"—"}</small>
     <ol>${s.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol><small>${s.u?"📖 Підручник прикріплено":"📖 Без підручника"}</small>
-    <div class="row"><button class="btn" type="button" data-open="${s.id}">▶ Екран</button><button class="btn ghost" type="button" data-copy="${s.id}">📋 Посилання</button><button class="btn ghost" type="button" data-book="${s.id}">📖 ${s.u?"Змінити":"Додати"} підручник</button><button class="btn del" type="button" data-del="${s.id}" aria-label="Видалити">🗑</button></div></div>`).join("")
+    <div class="row"><button class="btn" type="button" data-open="${s.id}">▶ Екран</button><button class="btn ghost" type="button" data-copy="${s.id}">📋 Посилання</button><button class="btn ghost" type="button" data-edit="${s.id}">✏️ Редагувати</button><button class="btn del" type="button" data-del="${s.id}" aria-label="Видалити">🗑</button></div></div>`).join("")
     :'<div class="empty">Ще немає водоспадів. Створіть перший вище ☝️</div>';
   $("sets").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openStage(b.dataset.open));
   $("sets").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLink(SETS[b.dataset.copy]));
-  $("sets").querySelectorAll("[data-book]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.book];const u=prompt("Посилання на підручник (PDF у Google Диску або сайт). Порожнє — прибрати:",s.u||"");if(u===null)return;
-    const v=u.trim();if(v&&!/^https?:\/\//.test(v)){toast("Посилання має починатися з https://");return}s.u=v;await saveSet(s.id,s);drawSets();toast("✓ Збережено. Посилання для учнів те саме — підручник з'явиться в них після оновлення сторінки")});
-  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}» разом із відповідями учнів? Це не можна скасувати.`))return;await saveSet(s.id,null);try{if(s.n)await fetch(`${FIREBASE_URL}/results/${s.n}.json?auth=${token}`,{method:"DELETE"});await fetch(`${FIREBASE_URL}/worksheets/${gnode(s)}.json?auth=${token}`,{method:"DELETE"})}catch(e){}delete SETS[s.id];drawSets()})}
+  $("sets").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>startEdit(b.dataset.edit));
+  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}»? Водоспад зникне зі списку й журналу разом із балами, а посилання для учнів перестане працювати. Це не можна скасувати.`))return;if(EDIT===s.id)endEdit();await saveSet(s.id,null);try{if(s.n)await fetch(`${FIREBASE_URL}/results/${s.n}.json?auth=${token}`,{method:"DELETE"});await fetch(`${FIREBASE_URL}/worksheets/${gnode(s)}.json?auth=${token}`,{method:"DELETE"})}catch(e){}delete SETS[s.id];drawSets()})}
 
 /* ---------- сцена ---------- */
 function openStage(id){CUR=SETS[id];DATA={};GR={};LASTSIG="";QI=0;ORDER={};seenNames=new Set();$("listView").hidden=true;$("stageView").hidden=false;$("toList").hidden=false;
@@ -222,13 +245,14 @@ $("fall").onclick=()=>{REV[rk()]=true;LS.set("vd:rev",REV);drawStage(true)};
 $("hide").onclick=()=>{delete REV[rk()];LS.set("vd:rev",REV);drawStage(true)};
 $("shuf").onclick=()=>{ORDER[rk()]=shuf(answersOf(CUR.id).map(x=>x.name+"|"+x.cls));drawStage(true)};
 let drawn=new Set();
-function drawStage(full){const list=answersOf(CUR.id),rev=!!REV[rk()];
+const hasAns=(x,i)=>Array.isArray(x.ans)&&x.ans.length>i; // учень здав до того, як питання додали, — картки для нього немає
+function drawStage(full){const all=answersOf(CUR.id),list=all.filter(x=>hasAns(x,QI)),rev=!!REV[rk()];
   $("tabs").innerHTML=CUR.q.map((q,i)=>{let t=`Питання ${i+1}${REV[CUR.id+":"+i]?" 🌊":""}`;
-    if(GM&&list.length){const g=list.filter(x=>gget(x,i)!=null).length;t+=g===list.length?" · ✅":` · ✏️ ${g}/${list.length}`}
+    const li=all.filter(x=>hasAns(x,i));if(GM&&li.length){const g=li.filter(x=>gget(x,i)!=null).length;t+=g===li.length?" · ✅":` · ✏️ ${g}/${li.length}`}
     return `<button type="button" data-q="${i}" aria-pressed="${i===QI}">${t}</button>`}).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{QI=+b.dataset.q;drawStage(true)});
-  $("qbig").textContent=CUR.q[QI];$("cnt").textContent=list.length;
-  $("names").innerHTML=list.map(x=>{const k=x.name+"|"+x.cls;const nw=!seenNames.has(k);seenNames.add(k);return `<span class="nm" style="${nw?"":"animation:none"}">✓ ${ANON?"учень":esc(x.name)}</span>`}).join("")||'<span style="color:var(--muted)">Чекаємо на перші відповіді…</span>';
+  $("qbig").textContent=CUR.q[QI];$("cnt").textContent=all.length;
+  $("names").innerHTML=all.map(x=>{const k=x.name+"|"+x.cls;const nw=!seenNames.has(k);seenNames.add(k);return `<span class="nm" style="${nw?"":"animation:none"}">✓ ${ANON?"учень":esc(x.name)}</span>`}).join("")||'<span style="color:var(--muted)">Чекаємо на перші відповіді…</span>';
   $("fall").hidden=rev;$("after").hidden=!rev;$("gstat").hidden=$("sum").hidden=!GM;
   if(GM)$("gstat").textContent=`✏️ Оцінено ${list.filter(x=>gget(x,QI)!=null).length} з ${list.length}`;
   if(!rev){$("cards").innerHTML="";drawn=new Set();VIEW=[];return}
@@ -266,10 +290,10 @@ $("sum").onclick=()=>{const list=answersOf(CUR.id).slice().sort((a,b)=>String(a.
   const done=list.filter(x=>markOf(x)).length;
   $("big").innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><span class="n">📊 Підсумок балів</span><span class="lbl">оцінено учнів: ${done} з ${list.length}</span></div>
     <div class="tw"><table class="sumt"><thead><tr><th>Учень</th><th>Клас</th>${CUR.q.map((q,i)=>`<th title="${esc(q)}">П.${i+1}</th>`).join("")}<th>Сума</th><th>Бал з 12</th></tr></thead><tbody>
-    ${list.map(x=>{const m=markOf(x);return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.cls)}</td>${CUR.q.map((q,i)=>{const v=gget(x,i);return `<td class="c ${v!=null?"v"+v:""}">${v??"–"}</td>`}).join("")}
+    ${list.map(x=>{const m=markOf(x);return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.cls)}</td>${CUR.q.map((q,i)=>{if(!hasAns(x,i))return '<td class="c" title="Питання додано після того, як учень здав роботу">·</td>';const v=gget(x,i);return `<td class="c ${v!=null?"v"+v:""}">${v??"–"}</td>`}).join("")}
       <td class="c">${m?`${m.sum} з ${2*m.n}`:"–"}</td><td class="c mk">${m?m.mark:"–"}</td></tr>`}).join("")||`<tr><td colspan="${CUR.q.length+4}">Ще ніхто не здав.</td></tr>`}
     </tbody></table></div>
-    <p class="note">За кожну відповідь 0, 1 або 2 бали. Бал з 12 = сума ÷ максимум за оцінені питання × 12 (округлено, щонайменше 1). Якщо оцінено не всі питання, бал рахується лише за оціненими. Ці бали вже в журналі результатів.</p>
+    <p class="note">За кожну відповідь 0, 1 або 2 бали. Бал з 12 = сума ÷ максимум за оцінені питання × 12 (округлено, щонайменше 1). Якщо оцінено не всі питання, бал рахується лише за оціненими. «·» — питання додано вже після того, як учень здав роботу. Ці бали вже в журналі результатів.</p>
     <div class="row"><a class="btn ghost" href="results.html" target="_blank" rel="noopener">📒 Відкрити журнал ↗</a><button class="btn" type="button" id="bigX">Закрити</button></div></div>`;
   $("big").hidden=false;$("bigX").onclick=closeBig;$("bigX").focus()};
 $("bFull").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
