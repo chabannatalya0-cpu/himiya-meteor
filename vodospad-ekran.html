@@ -64,6 +64,27 @@ textarea{min-height:58px;resize:vertical}
 .ac.star{border-color:var(--gold);background:#fffbeb;box-shadow:0 0 0 3px #fde68a}
 .ac .st{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;filter:grayscale(1);opacity:.45}
 .ac.star .st{filter:none;opacity:1}
+/* grading */
+.ac.g0::before,.ac.g1::before,.ac.g2::before{content:"";position:absolute;left:-2px;top:12px;bottom:12px;width:7px;border-radius:0 7px 7px 0}
+.ac.g0::before{background:var(--bad)}.ac.g1::before{background:var(--gold)}.ac.g2::before{background:var(--ok)}
+.gr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.gl{font:800 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.gb{font:800 16px var(--f-display);min-width:44px;height:38px;border-radius:11px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.gb:hover{border-color:var(--w1)}
+.gb[data-v="0"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.gb[data-v="1"][aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.gb[data-v="2"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.big .gb{min-width:64px;height:52px;font-size:22px;border-radius:14px}
+.gstat{font:800 15px var(--f-body);color:var(--w2);background:#eff6ff;border:2px solid #bfdbfe;border-radius:12px;padding:8px 12px}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+a.btn{text-decoration:none;display:inline-block}
+.sumt{border-collapse:collapse;width:100%;font-size:15px}
+.sumt th,.sumt td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+.sumt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:#fff}
+.sumt td.c{text-align:center;font-weight:800}.sumt .v0{color:var(--bad)}.sumt .v1{color:#b45309}.sumt .v2{color:var(--ok)}
+.sumt .mk{font:800 17px var(--f-display);color:var(--w2)}
+.tw{overflow:auto;max-height:60vh;border:2px solid var(--line);border-radius:14px}
+.note{margin:0;color:var(--muted);font-size:14px}
 .big{position:fixed;inset:0;z-index:40;background:rgba(15,39,66,.6);display:flex;align-items:center;justify-content:center;padding:4vw}
 .big .in{background:#fff;border-radius:28px;padding:clamp(20px,4vw,48px);max-width:1100px;width:100%;max-height:90vh;overflow:auto;border-top:12px solid var(--w1);display:flex;flex-direction:column;gap:16px}
 .big .q{font:700 clamp(16px,1.6vw,22px) var(--f-body);color:var(--muted)}
@@ -101,12 +122,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
   <div id="stageView" class="stage" hidden>
     <div class="row" style="justify-content:space-between"><div><span class="lbl" id="stCls"></span><h2 id="stTitle" style="margin:2px 0 0;font-family:var(--f-display);font-size:clamp(18px,2vw,26px)"></h2></div>
-      <div class="row"><button class="btn ghost" id="copy2" type="button">📋 Посилання для учнів</button><button class="btn ghost" id="anon" type="button" aria-pressed="false">🙈 Без імен</button></div></div>
+      <div class="row"><button class="btn ghost" id="copy2" type="button">📋 Посилання для учнів</button><button class="btn ghost" id="anon" type="button" aria-pressed="false">🙈 Без імен</button><button class="btn ghost" id="gmode" type="button" aria-pressed="false">✏️ Оцінювати</button></div></div>
     <div class="tabs" id="tabs"></div>
     <div class="qbig" id="qbig"></div>
     <div class="dam"><div class="count"><span id="cnt">0</span><small>учнів здали</small></div><div class="names" id="names"></div>
       <button class="fall" id="fall" type="button">🌊 ВОДОСПАД!</button></div>
-    <div class="row" id="after" hidden><button class="btn ghost" id="shuf" type="button">🔀 Перемішати</button><button class="btn ghost" id="onlyStar" type="button" aria-pressed="false">⭐ Лише обрані</button><button class="btn ghost" id="hide" type="button">🙈 Сховати знову</button></div>
+    <div class="row" id="after" hidden><button class="btn ghost" id="shuf" type="button">🔀 Перемішати</button><button class="btn ghost" id="onlyStar" type="button" aria-pressed="false">⭐ Лише обрані</button><button class="btn ghost" id="hide" type="button">🙈 Сховати знову</button><span class="gstat" id="gstat" hidden></span><button class="btn ghost" id="sum" type="button" hidden>📊 Підсумок балів</button></div>
     <div class="cards" id="cards"></div>
   </div>
 </div>
@@ -132,12 +153,28 @@ function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).rep
 function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2400)}
 let LASTSIG="",token=null,refresh=null,SETS={},DATA={},CUR=null,QI=0,ANON=false,ONLYSTAR=false,ORDER={},seenNames=new Set();
 const REV=LS.get("vd:rev",{}),STAR=LS.get("vd:star",{});
+let GM=!!LS.get("vd:gm",false),GR={},VIEW=[],BI=-1;
+/* Бали: worksheets/<вузол водоспаду>/g/<ключ учня>/<№ питання> = 0|1|2. Вузол довший за 8 символів, тож учні його не читають. */
+const gnode=s=>s.n||("vodospad_"+s.id);
+function gkey(x){const s=(String(x.name||"").trim().toLowerCase()+"|"+String(x.cls||"").trim().toLowerCase()).replace(/\s+/g," ");let a=5381,b=2166136261;
+  for(const ch of s){const c=ch.codePointAt(0);a=(Math.imul(a,33)^c)>>>0;b=Math.imul(b^c,16777619)>>>0}return "k"+a.toString(36)+b.toString(36)}
+function normG(o){const r={};Object.entries(o||{}).forEach(([k,v])=>{const m={};if(Array.isArray(v))v.forEach((y,i)=>{if(y!=null)m[i]=+y});else Object.entries(v||{}).forEach(([i,y])=>{if(y!=null)m[i]=+y});r[k]=m});return r}
+const gget=(x,i)=>{const g=GR[gkey(x)];return g&&g[i]!=null?+g[i]:null};
+function markOf(x){let s=0,n=0;CUR.q.forEach((q,i)=>{const v=gget(x,i);if(v!=null){s+=v;n++}});return n?{sum:s,n,mark:Math.max(1,Math.round(s/(2*n)*12))}:null}
+const GT=["0 балів — не зараховано","1 бал — частково","2 бали — повністю"];
+const gbtns=v=>[0,1,2].map(n=>`<button type="button" class="gb" data-v="${n}" aria-pressed="${v===n}" title="${GT[n]}" aria-label="${GT[n]}">${n}</button>`).join("");
+async function loadGrades(){if(!CUR)return;try{const r=await fetch(`${FIREBASE_URL}/worksheets/${gnode(CUR)}/g.json?auth=${token}`);if(r.status===401){await renew();return loadGrades()}if(r.ok){GR=normG(await r.json());drawStage(false)}}catch(e){}}
+async function gset(x,i,v){const k=gkey(x),old=gget(x,i);GR[k]=GR[k]||{};if(v==null)delete GR[k][i];else GR[k][i]=v;redraw();
+  const put=()=>fetch(`${FIREBASE_URL}/worksheets/${gnode(CUR)}/g/${k}/${i}.json?auth=${token}`,{method:v==null?"DELETE":"PUT",body:v==null?undefined:JSON.stringify(v)});
+  try{let r=await put();if(r.status===401){await renew();r=await put()}if(!r.ok)throw new Error(r.status)}
+  catch(e){if(old==null)delete GR[k][i];else GR[k][i]=old;redraw();toast("⚠️ Бал не збережено — перевірте інтернет і поставте ще раз")}}
+function redraw(){if(!CUR)return;drawStage(false);if(!$("big").hidden&&BI>=0)openBig(BI)}
 async function signIn(email,password){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});
   const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||"LOGIN");token=j.idToken;refresh=j.refreshToken}
 async function renew(){try{const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(refresh)});const j=await r.json();if(j.id_token){token=j.id_token;refresh=j.refresh_token}}catch(e){}}
-async function ensureNode(){const r=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}.json?auth=${token}`);const cur=await r.json();
+async function ensureNode(){const r=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}.json?shallow=true&auth=${token}`);if(!r.ok)throw new Error(r.status);const cur=await r.json();
   if(!cur)await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}.json?auth=${token}`,{method:"PUT",body:JSON.stringify({title:"Водоспад відповідей",subject:"Хімія · водоспад відповідей",open:true,game:true,created:Date.now(),exercises:[]})});
-  else SETS=cur.sets||{}}
+  else if(cur.sets){const s=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets.json?auth=${token}`);SETS=s.ok?(await s.json()||{}):{}}}
 async function saveSet(id,val){await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets/${id}.json?auth=${token}`,{method:val?"PUT":"DELETE",body:val?JSON.stringify(val):undefined})}
 $("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";try{await signIn($("em").value.trim(),$("pw").value);await ensureNode();$("login").hidden=true;
   drawSets();loadCounts();setInterval(poll,3000);setInterval(renew,45*60*1000)}catch(err){$("lerr").textContent="Не вдалося увійти. Перевірте email і пароль."}};
@@ -159,7 +196,7 @@ $("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),
   const id="v"+Date.now().toString(36);if(u&&!/^https?:\/\//.test(u)){$("saveMsg").innerHTML='<p class="err">Посилання на підручник має починатися з https://</p>';return}
   const s={id,t,c,q,u,n:"vodospad_"+id,created:Date.now()};
   try{const w=await fetch(`${FIREBASE_URL}/worksheets/${s.n}.json?auth=${token}`,{method:"PUT",body:JSON.stringify({title:"Водоспад: "+t,subject:"Хімія · водоспад відповідей",open:true,game:true,created:Date.now(),exercises:[]})});if(!w.ok)throw new Error(w.status);await saveSet(id,s);SETS[id]=s;COUNTS[id]=0;QS=["",""];$("nt").value="";$("nu").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
-function answersOf(id){const by={};Object.values(DATA).forEach(x=>{if(x.rid!==id)return;const k=(x.name||"").trim().toLowerCase()+"|"+(x.cls||"").trim().toLowerCase();if(!by[k]||(x.ts||0)>(by[k].ts||0))by[k]=x});return Object.values(by).sort((a,b)=>(a.ts||0)-(b.ts||0))}
+function answersOf(id){const by={};Object.values(DATA).forEach(x=>{if(!x||x.rid!==id)return;const k=gkey(x);if(!by[k]||(x.ts||0)>(by[k].ts||0))by[k]=x});return Object.values(by).sort((a,b)=>(a.ts||0)-(b.ts||0))}
 function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Object.values(SETS).sort((a,b)=>b.created-a.created);
   $("sets").innerHTML=arr.length?arr.map(s=>`<div class="set"><h3>${esc(s.t)}</h3><small>${s.c?esc(s.c)+" · ":""}${new Date(s.created).toLocaleDateString("uk-UA")} · здали: ${s.n?(COUNTS[s.id]??"…"):"—"}</small>
     <ol>${s.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol><small>${s.u?"📖 Підручник прикріплено":"📖 Без підручника"}</small>
@@ -169,11 +206,12 @@ function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Ob
   $("sets").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLink(SETS[b.dataset.copy]));
   $("sets").querySelectorAll("[data-book]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.book];const u=prompt("Посилання на підручник (PDF у Google Диску або сайт). Порожнє — прибрати:",s.u||"");if(u===null)return;
     const v=u.trim();if(v&&!/^https?:\/\//.test(v)){toast("Посилання має починатися з https://");return}s.u=v;await saveSet(s.id,s);drawSets();copyLink(s);toast("✓ Збережено. Надішліть учням НОВЕ посилання — його вже скопійовано")});
-  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}» разом із відповідями учнів? Це не можна скасувати.`))return;await saveSet(s.id,null);if(s.n){try{await fetch(`${FIREBASE_URL}/results/${s.n}.json?auth=${token}`,{method:"DELETE"});await fetch(`${FIREBASE_URL}/worksheets/${s.n}.json?auth=${token}`,{method:"DELETE"})}catch(e){}}delete SETS[s.id];drawSets()})}
+  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}» разом із відповідями учнів? Це не можна скасувати.`))return;await saveSet(s.id,null);try{if(s.n)await fetch(`${FIREBASE_URL}/results/${s.n}.json?auth=${token}`,{method:"DELETE"});await fetch(`${FIREBASE_URL}/worksheets/${gnode(s)}.json?auth=${token}`,{method:"DELETE"})}catch(e){}delete SETS[s.id];drawSets()})}
 
 /* ---------- сцена ---------- */
-function openStage(id){CUR=SETS[id];DATA={};LASTSIG="";QI=0;ORDER={};seenNames=new Set();$("listView").hidden=true;$("stageView").hidden=false;$("toList").hidden=false;
-  $("stTitle").textContent=CUR.t;$("stCls").textContent=CUR.c?"Клас "+CUR.c:"";drawStage(true);poll()}
+function openStage(id){CUR=SETS[id];DATA={};GR={};LASTSIG="";QI=0;ORDER={};seenNames=new Set();$("listView").hidden=true;$("stageView").hidden=false;$("toList").hidden=false;
+  $("stTitle").textContent=CUR.t;$("stCls").textContent=CUR.c?"Клас "+CUR.c:"";$("gmode").setAttribute("aria-pressed",GM);drawStage(true);poll();loadGrades()}
+$("gmode").onclick=()=>{GM=!GM;LS.set("vd:gm",GM);$("gmode").setAttribute("aria-pressed",GM);drawStage(false);if(GM)toast("✏️ Ставте бал 0, 1 або 2 під кожною карткою. Повторне натискання знімає бал")};
 $("toList").onclick=()=>{CUR=null;$("stageView").hidden=true;$("listView").hidden=false;$("toList").hidden=true;drawSets();loadCounts()};
 $("copy2").onclick=()=>copyLink(CUR);
 $("anon").onclick=()=>{ANON=!ANON;$("anon").setAttribute("aria-pressed",ANON);drawStage(true)};
@@ -184,27 +222,55 @@ $("hide").onclick=()=>{delete REV[rk()];LS.set("vd:rev",REV);drawStage(true)};
 $("shuf").onclick=()=>{ORDER[rk()]=shuf(answersOf(CUR.id).map(x=>x.name+"|"+x.cls));drawStage(true)};
 let drawn=new Set();
 function drawStage(full){const list=answersOf(CUR.id),rev=!!REV[rk()];
-  $("tabs").innerHTML=CUR.q.map((q,i)=>`<button type="button" data-q="${i}" aria-pressed="${i===QI}">Питання ${i+1}${REV[CUR.id+":"+i]?" 🌊":""}</button>`).join("");
+  $("tabs").innerHTML=CUR.q.map((q,i)=>{let t=`Питання ${i+1}${REV[CUR.id+":"+i]?" 🌊":""}`;
+    if(GM&&list.length){const g=list.filter(x=>gget(x,i)!=null).length;t+=g===list.length?" · ✅":` · ✏️ ${g}/${list.length}`}
+    return `<button type="button" data-q="${i}" aria-pressed="${i===QI}">${t}</button>`}).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{QI=+b.dataset.q;drawStage(true)});
   $("qbig").textContent=CUR.q[QI];$("cnt").textContent=list.length;
   $("names").innerHTML=list.map(x=>{const k=x.name+"|"+x.cls;const nw=!seenNames.has(k);seenNames.add(k);return `<span class="nm" style="${nw?"":"animation:none"}">✓ ${ANON?"учень":esc(x.name)}</span>`}).join("")||'<span style="color:var(--muted)">Чекаємо на перші відповіді…</span>';
-  $("fall").hidden=rev;$("after").hidden=!rev;
-  if(!rev){$("cards").innerHTML="";drawn=new Set();return}
+  $("fall").hidden=rev;$("after").hidden=!rev;$("gstat").hidden=$("sum").hidden=!GM;
+  if(GM)$("gstat").textContent=`✏️ Оцінено ${list.filter(x=>gget(x,QI)!=null).length} з ${list.length}`;
+  if(!rev){$("cards").innerHTML="";drawn=new Set();VIEW=[];return}
   let arr=list;const ord=ORDER[rk()];if(ord)arr=[...list].sort((a,b)=>{const ia=ord.indexOf(a.name+"|"+a.cls),ib=ord.indexOf(b.name+"|"+b.cls);return (ia<0?999:ia)-(ib<0?999:ib)});
   if(ONLYSTAR)arr=arr.filter(x=>STAR[rk()+":"+x.name+"|"+x.cls]);
+  VIEW=arr;
   if(full)drawn=new Set();
   let delay=0;
-  $("cards").innerHTML=arr.map(x=>{const k=x.name+"|"+x.cls,sk=rk()+":"+k,isNew=!drawn.has(k);drawn.add(k);const d=isNew?(delay+=90):0;
-    const warn=(x.away||0)>=3||(x.paste||0)>0;
-    return `<div class="ac ${STAR[sk]?"star":""}" role="button" tabindex="0" data-k="${esc(k)}" style="animation-delay:${d}ms;${isNew?"":"animation:none"}"><button class="st" type="button" data-s="${esc(sk)}" aria-label="Позначити зіркою">⭐</button>
-      <span class="a">${esc((x.ans||[])[QI]||"—")}</span><span class="n">${ANON?"":esc(x.name)+" · "+esc(x.cls)}${warn?` <span class="warn" title="виходи зі сторінки: ${x.away||0}">⚠️</span>`:""}</span></div>`}).join("")||'<div class="empty">Немає відповідей для показу.</div>';
+  $("cards").innerHTML=arr.map((x,idx)=>{const k=x.name+"|"+x.cls,sk=rk()+":"+k,isNew=!drawn.has(k);drawn.add(k);const d=isNew?(delay+=90):0;
+    const warn=(x.away||0)>=3||(x.paste||0)>0,gv=GM?gget(x,QI):null;
+    return `<div class="ac ${STAR[sk]?"star":""} ${gv!=null?"g"+gv:""}" role="button" tabindex="0" data-i="${idx}" style="animation-delay:${d}ms;${isNew?"":"animation:none"}"><button class="st" type="button" data-s="${esc(sk)}" aria-label="Позначити зіркою">⭐</button>
+      <span class="a">${esc((x.ans||[])[QI]||"—")}</span><span class="n">${ANON?"":esc(x.name)+" · "+esc(x.cls)}${warn?` <span class="warn" title="виходи зі сторінки: ${x.away||0}">⚠️</span>`:""}</span>
+      ${GM?`<div class="gr"><span class="gl">Бал</span>${gbtns(gv)}</div>`:""}</div>`}).join("")||'<div class="empty">Немає відповідей для показу.</div>';
   $("cards").querySelectorAll(".st").forEach(b=>b.onclick=e=>{e.stopPropagation();const s=b.dataset.s;if(STAR[s])delete STAR[s];else STAR[s]=1;LS.set("vd:star",STAR);b.closest(".ac").classList.toggle("star",!!STAR[s])});
-  $("cards").querySelectorAll(".ac").forEach(c=>{const open=()=>{const x=list.find(y=>y.name+"|"+y.cls===c.dataset.k);if(!x)return;
-    $("big").innerHTML=`<div class="in"><span class="q">${esc(CUR.q[QI])}</span><span class="a">${esc((x.ans||[])[QI]||"—")}</span>${ANON?"":`<span class="n">— ${esc(x.name)}, ${esc(x.cls)}</span>`}<div class="row"><button class="btn" type="button" id="bigX">Закрити</button></div></div>`;
-    $("big").hidden=false;$("bigX").onclick=()=>$("big").hidden=true;$("bigX").focus()};
-    c.onclick=open;c.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();open()}}})}
-$("big").onclick=e=>{if(e.target===$("big"))$("big").hidden=true};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("big").hidden=true});
+  $("cards").querySelectorAll(".gb").forEach(b=>b.onclick=e=>{e.stopPropagation();const x=VIEW[+b.closest(".ac").dataset.i];if(!x)return;const v=+b.dataset.v;gset(x,QI,gget(x,QI)===v?null:v)});
+  $("cards").querySelectorAll(".ac").forEach(c=>{const open=()=>openBig(+c.dataset.i);
+    c.onclick=open;c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c){e.preventDefault();open()}}})}
+function openBig(i){const x=VIEW[i];if(!x){closeBig();return}BI=i;const gv=gget(x,QI);
+  $("big").innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><span class="q">${esc(CUR.q[QI])}</span><span class="lbl">${i+1} / ${VIEW.length}</span></div>
+    <span class="a">${esc((x.ans||[])[QI]||"—")}</span>${ANON?"":`<span class="n">— ${esc(x.name)}, ${esc(x.cls)}</span>`}
+    ${GM?`<div class="gr"><span class="gl">Бал</span>${gbtns(gv)}<span class="note">або клавіші 0 · 1 · 2 — і одразу наступна картка</span></div>`:""}
+    <div class="row"><button class="btn ghost" type="button" id="bigP" ${i>0?"":"disabled"}>← Попередня</button><button class="btn ghost" type="button" id="bigN" ${i<VIEW.length-1?"":"disabled"}>Наступна →</button><button class="btn" type="button" id="bigX">Закрити</button></div></div>`;
+  $("big").hidden=false;$("bigX").onclick=closeBig;$("bigP").onclick=()=>openBig(BI-1);$("bigN").onclick=()=>openBig(BI+1);
+  $("big").querySelectorAll(".gb").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;gset(x,QI,gget(x,QI)===v?null:v)});
+  const f=document.activeElement;if(!f||!$("big").contains(f))$("bigX").focus()}
+function closeBig(){$("big").hidden=true;BI=-1}
+let nextT=0;
+$("big").onclick=e=>{if(e.target===$("big"))closeBig()};
+document.addEventListener("keydown",e=>{if($("big").hidden)return;if(e.key==="Escape"){closeBig();return}if(BI<0)return;
+  if(e.key==="ArrowRight"&&BI<VIEW.length-1){e.preventDefault();openBig(BI+1)}
+  else if(e.key==="ArrowLeft"&&BI>0){e.preventDefault();openBig(BI-1)}
+  else if(GM&&/^[012]$/.test(e.key)){e.preventDefault();const x=VIEW[BI];if(!x)return;gset(x,QI,+e.key);clearTimeout(nextT);const at=BI;
+    nextT=setTimeout(()=>{if(!$("big").hidden&&BI===at&&at<VIEW.length-1)openBig(at+1)},450)}});
+$("sum").onclick=()=>{const list=answersOf(CUR.id).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"uk"));BI=-1;
+  const done=list.filter(x=>markOf(x)).length;
+  $("big").innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><span class="n">📊 Підсумок балів</span><span class="lbl">оцінено учнів: ${done} з ${list.length}</span></div>
+    <div class="tw"><table class="sumt"><thead><tr><th>Учень</th><th>Клас</th>${CUR.q.map((q,i)=>`<th title="${esc(q)}">П.${i+1}</th>`).join("")}<th>Сума</th><th>Бал з 12</th></tr></thead><tbody>
+    ${list.map(x=>{const m=markOf(x);return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.cls)}</td>${CUR.q.map((q,i)=>{const v=gget(x,i);return `<td class="c ${v!=null?"v"+v:""}">${v??"–"}</td>`}).join("")}
+      <td class="c">${m?`${m.sum} з ${2*m.n}`:"–"}</td><td class="c mk">${m?m.mark:"–"}</td></tr>`}).join("")||`<tr><td colspan="${CUR.q.length+4}">Ще ніхто не здав.</td></tr>`}
+    </tbody></table></div>
+    <p class="note">За кожну відповідь 0, 1 або 2 бали. Бал з 12 = сума ÷ максимум за оцінені питання × 12 (округлено, щонайменше 1). Якщо оцінено не всі питання, бал рахується лише за оціненими. Ці бали вже в журналі результатів.</p>
+    <div class="row"><a class="btn ghost" href="results.html" target="_blank" rel="noopener">📒 Відкрити журнал ↗</a><button class="btn" type="button" id="bigX">Закрити</button></div></div>`;
+  $("big").hidden=false;$("bigX").onclick=closeBig;$("bigX").focus()};
 $("bFull").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 drawQ();
 </script>
