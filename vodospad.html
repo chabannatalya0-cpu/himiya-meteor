@@ -85,7 +85,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offse
     <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та клас.</p>
     <div class="row"><button class="btn" id="startBtn" type="button">Почати</button></div></div>
 </div>
-<div class="overlay" id="bad" hidden><div class="ovc"><h2>🔗 Немає питань</h2><p style="margin:0">Відкрий сторінку за посиланням, яке надіслав учитель: у ньому вже є питання.</p></div></div>
+<div class="overlay" id="bad" hidden><div class="ovc"><h2>🔗 Немає питань</h2><p style="margin:0" id="badT">Відкрий сторінку за посиланням, яке надіслав учитель: у ньому вже є питання.</p></div></div>
+<div class="overlay" id="loading" hidden><div class="ovc"><h2>🌊 Завантажую питання…</h2></div></div>
 <div class="toast" id="toast" hidden></div>
 <script>
 const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
@@ -100,9 +101,19 @@ function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout
 document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено — пиши своїми словами")});
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();if(AC.ext){AC.extLeft=true;AC.book++}else AC.away++}else if(AC.leftAt){const d=Date.now()-AC.leftAt;if(AC.extLeft)AC.bookMs+=d;else AC.awayMs+=d;AC.leftAt=0;AC.ext=false;AC.extLeft=false}});
-const m=location.hash.match(/d=([^&]+)/);const D=m?dec(decodeURIComponent(m[1])):null;
-let ME={},SENT=false;
-if(!D||!D.r||!Array.isArray(D.q)||!D.q.length){$("start").hidden=true;$("bad").hidden=false}
+let D=null,ME={},SENT=false;
+function badLink(t){$("start").hidden=true;$("bad").hidden=false;if(t)$("badT").textContent=t}
+/* Коротке посилання #v=<id>: питання беремо з бази (список водоспадів відкритий для читання). Довге #d=… — питання вшиті в посилання (старі посилання працюють і далі). */
+(async()=>{const mv=location.hash.match(/[#&]v=([\w-]{3,40})/),md=location.hash.match(/d=([^&]+)/);
+  if(mv){$("start").hidden=true;$("loading").hidden=false;
+    try{const r=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets/${mv[1]}.json`);if(!r.ok)throw new Error(r.status);const s=await r.json();
+      $("loading").hidden=true;if(!s||!Array.isArray(s.q)){badLink("Такого водоспаду немає — можливо, вчитель його видалив. Перевір посилання.");return}
+      D={r:s.id||mv[1],t:s.t,c:s.c||"",q:s.q,u:s.u||"",w:s.n||WORK_ID};$("start").hidden=false}
+    catch(e){$("loading").hidden=true;badLink("Не вдалося завантажити питання. Перевір інтернет і онови сторінку.");return}}
+  else if(md)D=dec(decodeURIComponent(md[1]));
+  init()})();
+function init(){
+if(!D||!D.r||!Array.isArray(D.q)||!D.q.length){badLink()}
 else{
   if(D.u){const u=bookUrl(D.u);document.body.classList.add("hasbook","v-book");$("bookFrame").src=u;$("bookExt").href=D.u;
     $("bookExt").onclick=()=>{AC.ext=true;setTimeout(()=>{if(!AC.extLeft)AC.ext=false},4000)};
@@ -114,7 +125,7 @@ else{
   $("qs").innerHTML=D.q.map((q,i)=>`<section class="q"><h2><span>${i+1}</span>${esc(q)}</h2><textarea id="a${i}" maxlength="600" placeholder="Моя відповідь…">${esc((draft.a||[])[i]||"")}</textarea><div class="cnt" id="c${i}"></div></section>`).join("");
   D.q.forEach((q,i)=>{const t=$("a"+i);const up=()=>{$("c"+i).textContent=t.value.length+" / 600";const d=LS.get("vd:"+D.r,{});d.a=d.a||[];d.a[i]=t.value;LS.set("vd:"+D.r,d)};t.oninput=up;up()});
   if(SENT)lock("✓ Ти вже здав(ла) відповіді з цього пристрою. Чекай на водоспад на екрані вчителя! 🌊");
-}
+}}
 function bookUrl(u){let m=u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
   m=u.match(/drive\.google\.com\/open\?id=([^&#]+)/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
   m=u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([^/?#]+)/);if(m)return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;return u}

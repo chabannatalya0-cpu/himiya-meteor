@@ -149,7 +149,6 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2400)}
 let LASTSIG="",token=null,refresh=null,SETS={},DATA={},CUR=null,QI=0,ANON=false,ONLYSTAR=false,ORDER={},seenNames=new Set();
 const REV=LS.get("vd:rev",{}),STAR=LS.get("vd:star",{});
@@ -189,7 +188,8 @@ function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}
   $("qlist").querySelectorAll("textarea").forEach(t=>t.oninput=()=>QS[+t.dataset.i]=t.value);
   $("qlist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{QS.splice(+b.dataset.d,1);drawQ()})}
 $("addQ").onclick=()=>{if(QS.length<8){QS.push("");drawQ()}};
-const link=s=>PUPIL+"#d="+enc({r:s.id,t:s.t,c:s.c||"",q:s.q,u:s.u||"",w:nodeOf(s)});
+/* Коротке посилання: питання й підручник сторінка учня бере з бази, тож після зміни підручника посилання лишається тим самим */
+const link=s=>PUPIL+"#v="+s.id;
 async function copyLink(s){const u=link(s);try{await navigator.clipboard.writeText(u);toast("✓ Посилання скопійовано — вставте його в Classroom або чат")}catch(e){prompt("Скопіюйте посилання для учнів:",u)}}
 $("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),u=$("nu").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
   if(!t||!q.length){$("saveMsg").innerHTML='<p class="err">Вкажіть назву й хоча б одне питання.</p>';return}
@@ -205,7 +205,7 @@ function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Ob
   $("sets").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openStage(b.dataset.open));
   $("sets").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLink(SETS[b.dataset.copy]));
   $("sets").querySelectorAll("[data-book]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.book];const u=prompt("Посилання на підручник (PDF у Google Диску або сайт). Порожнє — прибрати:",s.u||"");if(u===null)return;
-    const v=u.trim();if(v&&!/^https?:\/\//.test(v)){toast("Посилання має починатися з https://");return}s.u=v;await saveSet(s.id,s);drawSets();copyLink(s);toast("✓ Збережено. Надішліть учням НОВЕ посилання — його вже скопійовано")});
+    const v=u.trim();if(v&&!/^https?:\/\//.test(v)){toast("Посилання має починатися з https://");return}s.u=v;await saveSet(s.id,s);drawSets();toast("✓ Збережено. Посилання для учнів те саме — підручник з'явиться в них після оновлення сторінки")});
   $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}» разом із відповідями учнів? Це не можна скасувати.`))return;await saveSet(s.id,null);try{if(s.n)await fetch(`${FIREBASE_URL}/results/${s.n}.json?auth=${token}`,{method:"DELETE"});await fetch(`${FIREBASE_URL}/worksheets/${gnode(s)}.json?auth=${token}`,{method:"DELETE"})}catch(e){}delete SETS[s.id];drawSets()})}
 
 /* ---------- сцена ---------- */
