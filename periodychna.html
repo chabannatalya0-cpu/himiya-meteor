@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Періодична система</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Bright museum-sample periodic table on white: each tile shows a drawn "sample" of the simple substance (metal ingot, crystal, droplet, gas bulb), category-coloured top stripe; the empty d-block gap holds a live preview. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;
+  --a:#fa5252;--ae:#fd7e14;--t:#f59f00;--p:#40c057;--m:#12b886;--n:#228be6;--h:#7950f2;--g:#15aabf;--la:#be4bdb;--ac:#f06595;--u:#adb5bd;
+  --f-body:"Nunito",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
+.wrap{max-width:1500px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.eyebrow{font:800 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+h1{margin:0;font-weight:900;font-size:clamp(28px,4.4vw,48px);line-height:1.05;
+  background:linear-gradient(90deg,#fa5252,#fd7e14,#f59f00,#40c057,#12b886,#228be6,#7950f2,#be4bdb);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:var(--muted);max-width:760px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:800 14px var(--f-body);border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.search{font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);min-width:220px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.lg{font:800 13px var(--f-body);display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:5px 11px 5px 7px;background:#fff;cursor:pointer;color:var(--ink)}
+.lg i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.lg[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+.scroller{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.pt{display:grid;grid-template-columns:22px repeat(18,minmax(62px,1fr));grid-template-rows:22px repeat(7,auto) 14px auto auto;gap:4px;min-width:1180px}
+.gh,.ph{font:800 11px var(--f-mono);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.gh small{font-weight:700;opacity:.7;margin-left:3px}
+.el{position:relative;border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);border-top:5px solid var(--c);border-radius:9px;background:color-mix(in srgb,var(--c) 10%,#fff);
+  padding:4px 4px 5px;min-height:96px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .12s,box-shadow .12s,opacity .2s;text-align:center;font:inherit;color:inherit}
+.el:hover,.el:focus-visible{transform:scale(1.12);z-index:3;box-shadow:0 10px 24px rgba(31,41,55,.22);outline:none;background:#fff}
+.el .z{position:absolute;left:5px;top:2px;font:800 10.5px var(--f-mono);color:var(--muted)}
+.el .rad{position:absolute;right:4px;top:1px;font-size:11px}
+.el .sym{font:900 19px/1 var(--f-body);margin-top:2px}
+.el .nm{font-size:10.5px;font-weight:800;line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.el .ms{font:700 9.5px var(--f-mono);color:var(--muted)}
+.el.dim{opacity:.16}
+.el.hit{box-shadow:0 0 0 3px var(--ink)}
+/* sample drawings */
+.smp{width:34px;height:30px;display:grid;place-items:center;margin-top:12px}
+.smp .metal{width:30px;height:20px;border-radius:5px;background:linear-gradient(135deg,var(--l) 0%,var(--s) 38%,var(--d) 62%,var(--l) 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.2);transform:perspective(40px) rotateX(18deg)}
+.smp .cry{width:26px;height:26px;clip-path:polygon(50% 0,92% 26%,82% 82%,40% 100%,6% 70%,12% 22%);background:linear-gradient(140deg,var(--l),var(--s) 45%,var(--d))}
+.smp .liq{width:20px;height:20px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:radial-gradient(circle at 60% 40%,var(--l),var(--s) 55%,var(--d));box-shadow:0 2px 3px rgba(0,0,0,.2)}
+.smp .gas{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(71,85,105,.55);background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--s) 60%,var(--d));opacity:.9;position:relative}
+.smp .gas::after{content:"";position:absolute;left:50%;top:-6px;width:8px;height:6px;margin-left:-4px;border:1.5px solid rgba(71,85,105,.55);border-bottom:0;border-radius:2px 2px 0 0;background:#fff}
+.smp .unk{width:26px;height:26px;border-radius:50%;border:2px dashed #9ca3af;display:grid;place-items:center;font:900 14px var(--f-body);color:#9ca3af}
+/* preview in d-block gap */
+.peek{grid-column:4/14;grid-row:2/5;align-self:stretch;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:8px 14px;border-radius:16px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 12%,#fff),#fff 70%);border:2px dashed color-mix(in srgb,var(--c) 50%,#fff)}
+.peek .big{width:118px;height:118px;border-radius:18px;border-top:7px solid var(--c);background:#fff;box-shadow:0 6px 18px rgba(31,41,55,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.peek .big .z{position:absolute;left:8px;top:4px;font:800 13px var(--f-mono);color:var(--muted)}
+.peek .big .sym{font:900 40px/1 var(--f-body)}
+.peek .big .smp{transform:scale(1.25);margin:12px 0 0}
+.peek h2{margin:0;font-size:22px;font-weight:900}
+.peek .sub{font-weight:800;color:var(--muted);font-size:14px}
+.peek p{margin:4px 0 0;font-size:14.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font:800 12px var(--f-body);padding:2px 9px;border-radius:999px;background:var(--c);color:#fff;margin-right:4px}
+.tag.o{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.fl{grid-column:1/4;font:800 12px var(--f-body);color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;text-align:right}
+/* modal */
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(31,41,55,.45);display:flex;align-items:flex-start;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.card{position:relative;margin:auto 0;background:#fff;border-radius:22px;max-width:620px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);border-top:10px solid var(--c)}
+.card .head{display:flex;gap:16px;align-items:center;padding:18px 18px 12px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,#fff),#fff 75%)}
+.card .tile{flex:0 0 112px;height:120px;border-radius:16px;background:#fff;border:2px solid color-mix(in srgb,var(--c) 40%,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.card .tile .z{position:absolute;left:8px;top:5px;font:800 13px var(--f-mono);color:var(--muted)}
+.card .tile .sym{font:900 42px/1 var(--f-body)}
+.card .tile .ms{font:700 12px var(--f-mono);color:var(--muted)}
+.card h2{margin:0;font-size:clamp(24px,5vw,32px);font-weight:900;line-height:1.1}
+.card .head .sub{font-weight:800;color:var(--muted);margin-top:2px}
+.card .body{padding:6px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.facts div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 11px}
+.facts b{display:block;font:800 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts span{font-weight:800}
+.desc{margin:0;font-size:16.5px;font-weight:600;background:color-mix(in srgb,var(--c) 8%,#fff);border-left:5px solid var(--c);border-radius:10px;padding:10px 13px}
+.bigsmp{display:grid;place-items:center;width:100%;height:60px}
+.bigsmp .smp{transform:scale(1.7);margin:0}
+.x{position:absolute;right:10px;top:8px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.nav{display:flex;justify-content:space-between;gap:10px}
+.nav button{font:800 14px var(--f-body);border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (max-width:700px){.card .head{flex-direction:column;text-align:center}.card .tile{flex:0 0 auto;width:112px}}
+@media (prefers-reduced-motion:reduce){.el{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="eyebrow">Хімія · довідник</span><h1>Періодична система хімічних елементів</h1>
+    <p>На кожній клітинці намальовано «зразок» простої речовини: злиток металу, кристал, краплю рідини чи колбу з газом. Наведи курсор, щоб побачити коротко, або натисни, щоб відкрити картку елемента.</p></header>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Розфарбування"><button type="button" data-mode="cat" aria-pressed="true">Родини елементів</button><button type="button" data-mode="kind" aria-pressed="false">Метал / неметал</button><button type="button" data-mode="state" aria-pressed="false">Агрегатний стан</button></div>
+    <input class="search" id="q" type="search" placeholder="🔎 Пошук: Fe, залізо, Ферум…" autocomplete="off">
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="scroller"><div class="pt" id="pt"></div></div>
+  <p class="note">☢ — радіоактивний елемент · [ ] — масове число найстійкішого ізотопу · Стан простої речовини — за кімнатної температури (≈20 °C)</p>
+</div>
+<div class="overlay" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* Z|символ|елемент|проста речовина|Ar|родина|стан|☢|колір зразка|вигляд|характеристика */
+const RAW=`1|H|Гідроген|водень|1,008|n|g||#e7f5ff|Безбарвний газ без запаху|Найлегший газ, у 14,5 раза легший за повітря. Горить, утворюючи воду; суміш із повітрям — гримуча. Перспективне екологічне паливо.
+2|He|Гелій|гелій|4,003|g|g||#fff3bf|Безбарвний газ|Другий за легкістю газ, не горить і майже не вступає в реакції. Ним наповнюють повітряні кульки й дирижаблі, рідкий гелій охолоджує надпровідні магніти.
+3|Li|Літій|літій|6,94|a|s||#d9dde3|Сріблясто-білий м'який метал|Найлегший метал: плаває навіть у гасі. Енергійно реагує з водою. Основа літій-йонних акумуляторів у телефонах та електромобілях.
+4|Be|Берилій|берилій|9,012|ae|s||#a9b0b8|Сірий твердий метал|Легкий, міцний і жорсткий метал. Пропускає рентгенівське проміння, тому з нього роблять віконця рентгенівських трубок. Сполуки отруйні.
+5|B|Бор|бор|10,81|m|s||#4a3b2f|Чорно-коричневі тверді кристали|Дуже тверда речовина, напівпровідник. Відомі сполуки — бура й борна кислота; волокна бору зміцнюють композити.
+6|C|Карбон|вуглець (графіт, алмаз)|12,011|n|s||#2f2f33|Графіт — сіро-чорний, алмаз — прозорий|Утворює кілька простих речовин: м'який графіт проводить струм, алмаз — найтвердша природна речовина. Карбон — основа всіх органічних сполук.
+7|N|Нітроген|азот|14,007|n|g||#e7f5ff|Безбарвний газ без запаху|Становить близько 78 % повітря. Малоактивний, не підтримує горіння. Рідкий азот (−196 °C) використовують для швидкого заморожування.
+8|O|Оксиген|кисень (і озон)|15,999|n|g||#d0ebff|Безбарвний газ без запаху|Становить близько 21 % повітря, підтримує горіння й дихання. Озон O₃ — інша проста речовина Оксигену, що захищає Землю від ультрафіолету.
+9|F|Флуор|фтор|18,998|h|g||#f2ef8a|Світло-жовтий газ|Найактивніший неметал: реагує майже з усіма речовинами, навіть зі склом. Дуже отруйний. Сполуки Флуору є в зубних пастах і тефлоні.
+10|Ne|Неон|неон|20,180|g|g||#ffc9a9|Безбарвний газ|Інертний газ. У газорозрядних трубках світиться яскравим червоно-оранжевим світлом — звідси «неонові» вивіски.
+11|Na|Натрій|натрій|22,990|a|s||#d6dbe1|Сріблястий м'який метал|Ріжеться ножем, бурхливо реагує з водою, тому його зберігають під шаром гасу. Сполуки Натрію — кухонна сіль і харчова сода.
+12|Mg|Магній|магній|24,305|ae|s||#cfd4da|Сріблясто-білий легкий метал|Горить сліпучо-білим полум'ям, тому його використовують у феєрверках. Легкі сплави магнію — в авіації та корпусах ноутбуків.
+13|Al|Алюміній|алюміній|26,982|p|s||#d3d8de|Сріблясто-білий легкий метал|Найпоширеніший метал земної кори. Легкий, пластичний, захищений тонкою оксидною плівкою. Фольга, банки, дроти, літаки.
+14|Si|Силіцій|кремній|28,085|m|s||#5d6b7a|Темно-сірі кристали з блиском|Напівпровідник — основа мікросхем і сонячних батарей. Сполуки Силіцію (пісок, кварц, глина) становлять більшу частину земної кори.
+15|P|Фосфор|фосфор (білий, червоний)|30,974|n|s||#c9452f|Білий — воскоподібний, червоний — порошок|Білий фосфор отруйний, самозаймається на повітрі й світиться в темряві. Червоний фосфор безпечніший — його наносять на коробки сірників.
+16|S|Сульфур|сірка|32,06|n|s||#f2d200|Жовта крихка речовина|Не змочується водою, горить синім полум'ям із задушливим запахом. Із сірки виробляють сульфатну кислоту, гуму, сірники.
+17|Cl|Хлор|хлор|35,45|h|g||#b5e655|Жовто-зелений газ із різким запахом|Важчий за повітря й дуже отруйний. Знезаражує воду у водогоні та басейнах; з нього добувають хлоридну кислоту й пластмаси.
+18|Ar|Аргон|аргон|39,948|g|g||#e5dbff|Безбарвний газ|Найпоширеніший інертний газ повітря (майже 1 %). Ним заповнюють лампи розжарювання й захищають метал під час зварювання.
+19|K|Калій|калій|39,098|a|s||#d3d8de|Сріблястий м'який метал|Ще активніший за натрій: з водою реагує так бурхливо, що водень спалахує фіолетовим полум'ям. Сполуки Калію — важливі добрива.
+20|Ca|Кальцій|кальцій|40,078|ae|s||#d9dde2|Сріблясто-білий метал|Реагує з водою спокійніше, ніж натрій. Сполуки Кальцію — крейда, мармур, вапно, гіпс; Кальцій потрібен для кісток і зубів.
+21|Sc|Скандій|скандій|44,956|t|s||#cdd2d8|Сріблясто-білий метал|Легкий метал: невеликі добавки скандію роблять алюмінієві сплави дуже міцними (рами велосипедів, деталі літаків).
+22|Ti|Титан|титан|47,867|t|s||#a2a8ae|Сріблясто-сірий метал|Міцний, як сталь, але майже вдвічі легший і не кородує. Застосовують в авіації, ракетах, медичних імплантатах.
+23|V|Ванадій|ванадій|50,942|t|s||#aab0b6|Сріблясто-сірий метал|Твердий тугоплавкий метал. Добавка ванадію робить сталь міцною та пружною — з неї виготовляють інструменти й пружини.
+24|Cr|Хром|хром|51,996|t|s||#c6d3df|Блискучий сріблясто-блакитнуватий метал|Найтвердіший метал. Хромуванням захищають деталі від іржі й надають їм блиску; хром входить до складу нержавної сталі.
+25|Mn|Манган|марганець|54,938|t|s||#a7a9ab|Сріблясто-сірий твердий і крихкий метал|Важлива добавка, що робить сталь міцнішою. Відома сполука Мангану — калій перманганат («марганцівка»).
+26|Fe|Ферум|залізо|55,845|t|s||#9aa0a6|Сріблясто-сірий метал|Притягується магнітом, на вологому повітрі іржавіє. Залізо та його сплави (сталь, чавун) — основа техніки й будівництва.
+27|Co|Кобальт|кобальт|58,933|t|s||#b5a8ad|Сріблясто-сірий метал із рожевуватим відтінком|Магнітний метал. Використовують у жароміцних сплавах, магнітах і акумуляторах; сполуки Кобальту фарбують скло в синій колір.
+28|Ni|Нікол|нікель|58,693|t|s||#c4c4bd|Сріблясто-білий метал|Стійкий до корозії, притягується магнітом. Нікелем покривають деталі; він входить до нержавної сталі та сплавів для монет.
+29|Cu|Купрум|мідь|63,546|t|s||#d4733a|Червоно-рожевий метал|Після срібла найкраще проводить струм, тому з неї роблять дроти. З часом вкривається зеленою патиною. Сплави — бронза, латунь.
+30|Zn|Цинк|цинк|65,38|t|s||#b4c3cf|Сріблясто-блакитнуватий метал|Цинком покривають сталь, щоб захистити її від іржі (оцинковані відра, дахи). Використовують у батарейках і латуні.
+31|Ga|Галій|галій|69,723|p|s||#d0d6dd|Сріблясто-білий метал|Плавиться за ≈30 °C — тане в долоні! Сполуки галію використовують у світлодіодах і сонячних батареях.
+32|Ge|Германій|германій|72,630|m|s||#8d939a|Сіро-білі кристали з металевим блиском|Напівпровідник, з якого робили перші транзистори. Застосовують в оптоволокні й лінзах для інфрачервоних камер.
+33|As|Арсен|миш'як|74,922|m|s||#7b8087|Сіра крихка речовина з металевим блиском|Сполуки Арсену дуже отруйні. У малих кількостях миш'як додають до напівпровідників і свинцевих сплавів.
+34|Se|Селен|селен|78,971|n|s||#5b5f66|Сіра або червона речовина|Сірий селен проводить струм краще на світлі — його використовували в копіювальних апаратах. Селен — необхідний організму мікроелемент.
+35|Br|Бром|бром|79,904|h|l||#8b2500|Червоно-бура рідина з різким запахом|Єдиний неметал, рідкий за звичайних умов. Легко випаровується, дуже отруйний і їдкий. Сполуки Брому — у ліках і фотографії.
+36|Kr|Криптон|криптон|83,798|g|g||#eef2ff|Безбарвний газ|Інертний газ, у розрядних трубках світиться біло-фіолетовим. Ним заповнюють енергоощадні лампи та склопакети вікон.
+37|Rb|Рубідій|рубідій|85,468|a|s||#d3d8de|Сріблясто-білий м'який метал|Дуже активний: самозаймається на повітрі й вибухово реагує з водою. Використовують в атомних годинниках.
+38|Sr|Стронцій|стронцій|87,62|ae|s||#d6d9dc|Сріблясто-білий метал|Сполуки Стронцію забарвлюють полум'я в яскраво-червоний колір, тому їх використовують у феєрверках і сигнальних ракетах.
+39|Y|Ітрій|ітрій|88,906|t|s||#cdd2d8|Сріблясто-білий метал|Сполуки Ітрію входять до складу люмінофорів екранів, світлодіодів і високотемпературних надпровідників.
+40|Zr|Цирконій|цирконій|91,224|t|s||#b9bfc5|Сріблясто-сірий метал|Не кородує й мало поглинає нейтрони, тому з нього роблять оболонки паливних елементів атомних реакторів.
+41|Nb|Ніобій|ніобій|92,906|t|s||#aab0b8|Сріблясто-сірий метал|Тугоплавкий метал; сплави ніобію — надпровідники для магнітів томографів і прискорювачів.
+42|Mo|Молібден|молібден|95,95|t|s||#a6acb2|Сріблясто-сірий метал|Плавиться за ≈2600 °C. Добавка молібдену робить сталь міцною та жаростійкою (броня, деталі двигунів).
+43|Tc|Технецій|технецій|[98]|t|s|1|#b2b8be|Сріблясто-сірий метал|Перший штучно одержаний елемент, усі його ізотопи радіоактивні. Використовують у медичній діагностиці.
+44|Ru|Рутеній|рутеній|101,07|t|s||#c4c9cf|Сріблясто-білий твердий метал|Рідкісний платиновий метал. Додають до платини й паладію для твердості, використовують у контактах і каталізаторах.
+45|Rh|Родій|родій|102,91|t|s||#d5dae0|Сріблясто-білий блискучий метал|Один з найдорожчих металів. Каталізатор в автомобільних нейтралізаторах; ним покривають прикраси й дзеркала.
+46|Pd|Паладій|паладій|106,42|t|s||#cbd0d5|Сріблясто-білий метал|Може поглинати водень у сотні разів більшого об'єму, ніж сам. Головний каталізатор у вихлопних системах автомобілів.
+47|Ag|Аргентум|срібло|107,87|t|s||#e3e7ec|Білий блискучий метал|Найкраще з усіх металів проводить тепло й електричний струм. Прикраси, монети, дзеркала; йони срібла знищують бактерії.
+48|Cd|Кадмій|кадмій|112,41|t|s||#c3c9d0|Сріблясто-білий м'який метал|Отруйний метал. Використовували в нікель-кадмієвих акумуляторах і жовтих фарбах; поглинає нейтрони в реакторах.
+49|In|Індій|індій|114,82|p|s||#ccd1d7|Сріблясто-білий дуже м'який метал|Такий м'який, що дряпається нігтем. Сполука Індію — прозорий провідник у сенсорних екранах смартфонів.
+50|Sn|Станум|олово|118,71|p|s||#c9ced4|Сріблясто-білий м'який метал|Не кородує, легко плавиться (232 °C). Ним лудять консервні банки й паяють мікросхеми; сплав олова з міддю — бронза.
+51|Sb|Стибій|сурма|121,76|m|s||#aeb4bb|Сріблясто-біла крихка речовина|Крихка речовина з металевим блиском. Сурму додають у свинцеві сплави акумуляторів для твердості.
+52|Te|Телур|телур|127,60|m|s||#9aa1a8|Сріблясто-біла крихка речовина|Рідкісний напівметал. Використовують у сонячних батареях і термоелектричних пристроях.
+53|I|Йод|йод|126,90|h|s||#3d2352|Темно-фіолетові кристали з блиском|Під час нагрівання одразу перетворюється на фіолетову пару (сублімація). Спиртовий розчин йоду — антисептик; Йод потрібен щитоподібній залозі.
+54|Xe|Ксенон|ксенон|131,29|g|g||#dbe4ff|Безбарвний газ|Важкий інертний газ. Ксенонові лампи дають яскраве біле світло (фари, кінопроєктори); ксенон «рухає» двигуни космічних апаратів.
+55|Cs|Цезій|цезій|132,91|a|s||#e5c77a|Золотисто-сріблястий м'який метал|Один з найактивніших металів, плавиться за ≈28 °C. Атомні годинники на цезії задають точне значення секунди.
+56|Ba|Барій|барій|137,33|ae|s||#cfd3d7|Сріблясто-білий метал|Активний метал. Сполуки Барію забарвлюють полум'я в зелений колір; барій сульфат приймають перед рентгеном шлунка.
+57|La|Лантан|лантан|138,91|la|s||#cfd4d9|Сріблясто-білий м'який метал|Перший з лантаноїдів. Сплав лантану з нікелем зберігає водень; лантан додають до скла фотооб'єктивів.
+58|Ce|Церій|церій|140,12|la|s||#c4c8cc|Сріблясто-сірий метал|Найпоширеніший рідкісноземельний метал. Сплав церію із залізом іскрить — це «кремінець» запальничок.
+59|Pr|Празеодим|празеодим|140,91|la|s||#c3c9c4|Сріблясто-сірий метал|Використовують у сильних магнітах і для зеленуватого забарвлення скла, зокрема окулярів для зварювальників.
+60|Nd|Неодим|неодим|144,24|la|s||#ccd1d6|Сріблясто-білий метал|Неодимові магніти — найсильніші постійні магніти: у навушниках, електродвигунах, вітрогенераторах.
+61|Pm|Прометій|прометій|[145]|la|s|1|#c8cdd2|Сріблясто-білий метал|Радіоактивний, у природі майже не трапляється. Використовували у світних фарбах і ядерних батарейках.
+62|Sm|Самарій|самарій|150,36|la|s||#c9cdd1|Сріблясто-білий метал|Самарій-кобальтові магніти не слабшають за високої температури — їх ставлять у двигуни й прилади.
+63|Eu|Європій|європій|151,96|la|s||#d1d5d9|Сріблясто-білий м'який метал|Найактивніший з лантаноїдів. Сполуки Європію світяться в захисних мітках банкнот євро та в екранах.
+64|Gd|Гадоліній|гадоліній|157,25|la|s||#cbd0d4|Сріблясто-білий метал|Магнітний метал. Сполуки Гадолінію вводять пацієнтам як контрастну речовину для МРТ.
+65|Tb|Тербій|тербій|158,93|la|s||#c5cacf|Сріблясто-сірий метал|Сполуки Тербію дають зелене світіння в лампах і екранах.
+66|Dy|Диспрозій|диспрозій|162,50|la|s||#c9ced3|Сріблясто-білий метал|Добавка до неодимових магнітів, щоб вони не втрачали силу під час нагрівання (двигуни електромобілів).
+67|Ho|Гольмій|гольмій|164,93|la|s||#c7ccd1|Сріблясто-білий метал|Має найбільший магнітний момент серед елементів; гольмієві лазери використовують у хірургії.
+68|Er|Ербій|ербій|167,26|la|s||#ccd0d5|Сріблясто-білий метал|Ербій підсилює світлові сигнали в оптоволоконному інтернеті; сполуки Ербію фарбують скло в рожевий колір.
+69|Tm|Тулій|тулій|168,93|la|s||#c3c8cd|Сріблясто-сірий метал|Один з найрідкісніших лантаноїдів. Застосовують у портативних рентгенівських апаратах і лазерах.
+70|Yb|Ітербій|ітербій|173,05|la|s||#d0d4d8|Сріблясто-білий м'який метал|Використовують у надточних атомних годинниках і лазерах.
+71|Lu|Лютецій|лютецій|174,97|la|s||#c6cbd0|Сріблясто-білий метал|Найважчий і найтвердіший лантаноїд. Застосовують у каталізаторах і медичній томографії (ПЕТ).
+72|Hf|Гафній|гафній|178,49|t|s||#b6bcc2|Сріблясто-сірий метал|Добре поглинає нейтрони — з нього роблять регулювальні стрижні атомних реакторів; використовують у мікропроцесорах.
+73|Ta|Тантал|тантал|180,95|t|s||#8a9bb0|Сіро-блакитний метал|Дуже стійкий до корозії й не подразнює тканини організму. Мініатюрні танталові конденсатори є в смартфонах.
+74|W|Вольфрам|вольфрам|183,84|t|s||#9da3a9|Сріблясто-сірий метал|Найтугоплавкіший метал (≈3400 °C): нитки ламп розжарювання, електроди для зварювання, тверді сплави для різців.
+75|Re|Реній|реній|186,21|t|s||#a9afb5|Сріблясто-сірий метал|Один з найрідкісніших і найтугоплавкіших металів. Входить до жароміцних сплавів лопаток реактивних двигунів.
+76|Os|Осмій|осмій|190,23|t|s||#8fa6c1|Сріблясто-блакитний метал|Найщільніша речовина: 1 л осмію важить понад 22 кг. Дуже твердий; використовують у наконечниках пер і контактах.
+77|Ir|Іридій|іридій|192,22|t|s||#d0d5da|Сріблясто-білий метал|Найстійкіший до корозії метал. Зі сплаву платини й іридію виготовили міжнародний еталон кілограма.
+78|Pt|Платина|платина|195,08|t|s||#d8dce0|Сріблясто-білий метал|Благородний метал, не окиснюється на повітрі. Прикраси, лабораторний посуд, каталізатори в автомобілях.
+79|Au|Аурум|золото|196,97|t|s||#e8b923|Жовтий блискучий метал|Дуже пластичне: з 1 г можна витягти дріт завдовжки понад 2 км. Не тьмяніє; прикраси, монети, контакти в електроніці.
+80|Hg|Меркурій|ртуть|200,59|t|l||#c9d1d9|Сріблястий рідкий метал|Єдиний метал, рідкий за звичайних умов. Пари ртуті дуже отруйні! Раніше її використовували в термометрах.
+81|Tl|Талій|талій|204,38|p|s||#b4bac0|Сріблясто-сірий м'який метал|Дуже отруйний метал. Сполуки Талію використовують у спеціальному оптичному склі та детекторах.
+82|Pb|Плюмбум|свинець|207,2|p|s||#7d8592|Синювато-сірий важкий метал|М'який, легкоплавкий і важкий. Захищає від радіації, використовується в автомобільних акумуляторах. Сполуки отруйні.
+83|Bi|Бісмут|вісмут|208,98|p|s||#c7a6d8|Сріблясто-рожевий крихкий метал|Кристали вісмуту вкриті райдужною оксидною плівкою. Найменш токсичний з важких металів, входить до ліків для шлунка.
+84|Po|Полоній|полоній|[209]|p|s|1|#b9bec4|Сріблястий метал|Сильно радіоактивний. Відкритий Марією Склодовською-Кюрі й названий на честь Польщі — її батьківщини.
+85|At|Астат|астат|[210]|h|s|1|#3b3b40|Невідомо — одержано дуже мало|Найрідкісніший природний елемент: у всій земній корі його лише близько грама. Радіоактивний.
+86|Rn|Радон|радон|[222]|g|g|1|#e3fafc|Безбарвний газ|Радіоактивний інертний газ, найважчий з газів. Може накопичуватися в підвалах; його вміст у повітрі будинків контролюють.
+87|Fr|Францій|францій|[223]|a|s|1|#cfd4d9|Невідомо — одержано дуже мало|Радіоактивний лужний метал, відкритий у Франції. Розпадається за лічені хвилини, тому вивчений дуже мало.
+88|Ra|Радій|радій|[226]|ae|s|1|#d4d8dc|Сріблясто-білий метал|Радіоактивний, його сполуки світяться в темряві. Відкритий подружжям Марії та П'єра Кюрі.
+89|Ac|Актиній|актиній|[227]|ac|s|1|#cdd2d7|Сріблястий метал|Радіоактивний метал, що в темряві світиться блакитним. Перший з актиноїдів.
+90|Th|Торій|торій|232,04|ac|s|1|#c2c7cc|Сріблясто-білий метал|Слабко радіоактивний. Розглядається як паливо для ядерних реакторів майбутнього.
+91|Pa|Протактиній|протактиній|231,04|ac|s|1|#bfc4c9|Сріблястий метал|Рідкісний радіоактивний метал, використовується лише в наукових дослідженнях.
+92|U|Уран|уран|238,03|ac|s|1|#a3a9af|Сріблясто-сірий важкий метал|Радіоактивний; основне паливо атомних електростанцій. В Україні є власні родовища уранових руд.
+93|Np|Нептуній|нептуній|[237]|ac|s|1|#b3b8be|Сріблястий метал|Перший трансурановий елемент, названий на честь планети Нептун. Утворюється в ядерних реакторах.
+94|Pu|Плутоній|плутоній|[244]|ac|s|1|#a9afb5|Сріблясто-сірий метал|Радіоактивний і отруйний. Паливо для реакторів і джерело енергії космічних апаратів, зокрема марсоходів.
+95|Am|Америцій|америцій|[243]|ac|s|1|#c6cbd0|Сріблясто-білий метал|Синтетичний радіоактивний метал. Мікроскопічна кількість америцію працює в побутових датчиках диму.
+96|Cm|Кюрій|кюрій|[247]|ac|s|1|#c1c6cb|Сріблястий метал|Названий на честь Марії та П'єра Кюрі. Використовують як джерело енергії в приладах космічних зондів.
+97|Bk|Берклій|берклій|[247]|ac|s|1|#bec3c8|Сріблястий метал|Синтетичний елемент, названий на честь міста Берклі (США). Одержано лише мікрограми.
+98|Cf|Каліфорній|каліфорній|[251]|ac|s|1|#bcc1c6|Сріблястий метал|Потужне джерело нейтронів: його використовують для пошуку нафти, золота й вибухівки.
+99|Es|Ейнштейній|ейнштейній|[252]|ac|s|1|#babfc4|Сріблястий метал|Виявлений у продуктах випробування термоядерної бомби; названий на честь Альберта Ейнштейна.
+100|Fm|Фермій|—|[257]|ac|u|1||Невідомо|Синтетичний елемент, названий на честь фізика Енріко Фермі. Одержано лише окремі атоми.
+101|Md|Менделевій|—|[258]|ac|u|1||Невідомо|Синтетичний елемент, названий на честь Дмитра Менделєєва, автора періодичного закону. Одержано лише окремі атоми.
+102|No|Нобелій|—|[259]|ac|u|1||Невідомо|Названий на честь Альфреда Нобеля, засновника Нобелівської премії. Атоми існують лише хвилини.
+103|Lr|Лоуренсій|—|[262]|ac|u|1||Невідомо|Названий на честь Ернеста Лоуренса, винахідника циклотрона — прискорювача частинок.
+104|Rf|Резерфордій|—|[267]|t|u|1||Невідомо|Названий на честь Ернеста Резерфорда, який відкрив ядро атома.
+105|Db|Дубній|—|[268]|t|u|1||Невідомо|Названий на честь міста Дубна, де його синтезували.
+106|Sg|Сіборгій|—|[269]|t|u|1||Невідомо|Названий на честь хіміка Гленна Сіборга, який відкрив плутоній та ще низку елементів.
+107|Bh|Борій|—|[270]|t|u|1||Невідомо|Названий на честь фізика Нільса Бора, автора відомої моделі атома.
+108|Hs|Гасій|—|[269]|t|u|1||Невідомо|Названий на честь німецької землі Гессен, де його синтезували.
+109|Mt|Майтнерій|—|[278]|u|u|1||Невідомо|Названий на честь фізикині Лізи Майтнер, яка пояснила поділ ядра урану.
+110|Ds|Дармштадтій|—|[281]|u|u|1||Невідомо|Названий на честь німецького міста Дармштадт, де його синтезували.
+111|Rg|Рентгеній|—|[282]|u|u|1||Невідомо|Названий на честь Вільгельма Рентгена, який відкрив рентгенівське проміння.
+112|Cn|Коперницій|—|[285]|u|u|1||Невідомо|Названий на честь астронома Миколая Коперника.
+113|Nh|Ніхоній|—|[286]|u|u|1||Невідомо|Перший елемент, відкритий в Азії: «Ніхон» — японська назва Японії.
+114|Fl|Флеровій|—|[289]|u|u|1||Невідомо|Названий на честь лабораторії ядерних реакцій, де його синтезували.
+115|Mc|Московій|—|[290]|u|u|1||Невідомо|Надважкий синтетичний елемент; одержано лише кілька сотень атомів.
+116|Lv|Ліверморій|—|[293]|u|u|1||Невідомо|Названий на честь Ліверморської національної лабораторії (США).
+117|Ts|Теннессин|—|[294]|u|u|1||Невідомо|Названий на честь американського штату Теннессі, де розташовані лабораторії-співавтори відкриття.
+118|Og|Оганесон|—|[294]|u|u|1||Невідомо|Найважчий відомий елемент; одержано лише кілька атомів, які існують менше мілісекунди.`;
+const CAT={a:"Лужні метали",ae:"Лужноземельні метали",t:"Перехідні метали",p:"Постперехідні метали",m:"Напівметали",n:"Неметали",h:"Галогени",g:"Інертні гази",la:"Лантаноїди",ac:"Актиноїди",u:"Властивості невідомі"};
+const KIND={a:"метал",ae:"метал",t:"метал",p:"метал",la:"метал",ac:"метал",m:"напівметал",n:"неметал",h:"неметал",g:"інертний газ",u:"невідомо"};
+const KCOL={"метал":"#fd7e14","неметал":"#228be6","напівметал":"#12b886","інертний газ":"#15aabf","невідомо":"#adb5bd"};
+const STATE={s:"твердий",l:"рідкий",g:"газоподібний",u:"невідомий"};
+const SCOL={"твердий":"#868e96","рідкий":"#339af0","газоподібний":"#f59f00","невідомий":"#ced4da"};
+const RN=["","I","II","III","IV","V","VI","VII","VIII"];
+const E=RAW.split("\n").map(l=>{const [z,s,n,sub,m,c,st,r,col,look,txt]=l.split("|");return {z:+z,s,n,sub,m,c,st,r:!!r,col,look,txt}});
+E.forEach(e=>{const z=e.z;let p,g,f=0;
+  if(z<=2){p=1;g=z===1?1:18}else if(z<=10){p=2;g=z<=4?z-2:z+8}else if(z<=18){p=3;g=z<=12?z-10:z}
+  else if(z<=36){p=4;g=z-18}else if(z<=54){p=5;g=z-36}
+  else{p=z<=86?6:7;const b=p===6?54:86;const o=z-b;if(o<=3)g=o;else if(o<=17){f=1;g=o-3}else g=o-14}
+  e.p=p;e.g=g;e.f=f;e.kind=KIND[e.c];e.state=STATE[e.st]});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=k<0?0:255,a=Math.abs(k);r=Math.round(r+(f-r)*a);g=Math.round(g+(f-g)*a);b=Math.round(b+(f-b)*a);return `rgb(${r},${g},${b})`}
+function sample(e){if(e.st==="u"||!e.col)return `<div class="smp"><div class="unk">?</div></div>`;
+  const v=`--s:${e.col};--l:${shade(e.col,.55)};--d:${shade(e.col,-.35)}`;
+  const cls=e.st==="g"?"gas":e.st==="l"?"liq":(["a","ae","t","p","la","ac"].includes(e.c)?"metal":"cry");
+  return `<div class="smp"><div class="${cls}" style="${v}"></div></div>`}
+let MODE="cat",FOCUS=null;
+const colorOf=e=>MODE==="cat"?`var(--${e.c})`:MODE==="kind"?KCOL[e.kind]:SCOL[e.state];
+function build(){let h=`<div></div>`;for(let g=1;g<=18;g++){const roman=g<=2?RN[g]+"A":g>=13?RN[g-10]+"A":g<=7?RN[g]+"B":g<=10?"VIIIB":RN[g-10]+"B";h+=`<div class="gh">${g}<small>${roman}</small></div>`}
+  for(let p=1;p<=7;p++)h+=`<div class="ph" style="grid-row:${p+1};grid-column:1">${p}</div>`;
+  h+=`<div class="peek" id="peek"></div>`;
+  h+=`<div class="fl" style="grid-row:10">*Лантаноїди</div><div class="fl" style="grid-row:11">**Актиноїди</div>`;
+  E.forEach(e=>{const row=e.f?(e.p===6?10:11):e.p+1,col=e.f?e.g+4:e.g+1;
+    h+=`<button type="button" class="el" data-z="${e.z}" style="grid-row:${row};grid-column:${col}" aria-label="${e.n}, ${e.s}">
+      <span class="z">${e.z}</span>${e.r?'<span class="rad" title="радіоактивний">☢</span>':""}${sample(e)}
+      <span class="sym">${e.s}</span><span class="nm">${e.n}</span><span class="ms">${e.m}</span></button>`});
+  $("pt").innerHTML=h;
+  document.querySelectorAll(".el").forEach(b=>{const e=E[b.dataset.z-1];b.onmouseenter=b.onfocus=()=>peek(e);b.onclick=()=>openCard(e)});
+  paint();peek(E[25])}
+function paint(){document.querySelectorAll(".el").forEach(b=>{const e=E[b.dataset.z-1];b.style.setProperty("--c",colorOf(e))});legend();filter()}
+function legend(){let items;
+  if(MODE==="cat")items=Object.entries(CAT).map(([k,v])=>[k,v,`var(--${k})`]);
+  else items=Object.entries(SCOL).map(([k,c])=>[k,k[0].toUpperCase()+k.slice(1),c]);
+  if(MODE==="kind")items=[["метал","Метали",KCOL["метал"]],["неметал","Неметали",KCOL["неметал"]],["напівметал","Напівметали",KCOL["напівметал"]],["інертний газ","Інертні гази",KCOL["інертний газ"]],["невідомо","Невідомо",KCOL["невідомо"]]];
+  $("legend").innerHTML=items.map(([k,v,c])=>`<button type="button" class="lg" data-k="${esc(k)}" style="--c:${c}" aria-pressed="${FOCUS===k}"><i></i>${v}</button>`).join("");
+  document.querySelectorAll(".lg").forEach(b=>b.onclick=()=>{FOCUS=FOCUS===b.dataset.k?null:b.dataset.k;legend();filter()})}
+function keyOf(e){return MODE==="cat"?e.c:MODE==="kind"?e.kind:e.state}
+function filter(){const q=$("q").value.trim().toLowerCase();
+  document.querySelectorAll(".el").forEach(b=>{const e=E[b.dataset.z-1];
+    const hit=q&&(e.s.toLowerCase()===q||e.n.toLowerCase().includes(q)||e.sub.toLowerCase().includes(q)||String(e.z)===q);
+    const dim=(FOCUS&&keyOf(e)!==FOCUS)||(q&&!hit);b.classList.toggle("dim",!!dim);b.classList.toggle("hit",!!hit)})}
+function peek(e){const p=$("peek");p.style.setProperty("--c",colorOf(e));
+  p.innerHTML=`<div class="big"><span class="z">${e.z}</span>${sample(e)}<span class="sym">${e.s}</span></div>
+   <div><h2>${e.n}${e.sub!=="—"?` · <span style="color:var(--muted)">${esc(e.sub)}</span>`:""}</h2>
+   <div class="sub"><span class="tag" style="background:${colorOf(e)}">${CAT[e.c]}</span><span class="tag o">${e.state}</span>${e.r?'<span class="tag o">☢ радіоактивний</span>':""}</div>
+   <p>${esc(e.txt)}</p></div>`}
+let CUR=null;
+function openCard(e){CUR=e;const c=$("card");c.style.setProperty("--c",colorOf(e));
+  c.innerHTML=`<button class="x" type="button" id="cx" aria-label="Закрити">✕</button>
+  <div class="head"><div class="tile"><span class="z">${e.z}</span><div class="bigsmp">${sample(e)}</div><span class="sym">${e.s}</span><span class="ms">${e.m}</span></div>
+   <div><h2>${e.n}</h2><div class="sub">${e.sub==="—"?"Проста речовина в помітній кількості не одержана":"Проста речовина: <b style='color:var(--ink)'>"+esc(e.sub)+"</b>"}</div>
+   <div style="margin-top:8px"><span class="tag" style="background:${colorOf(e)}">${CAT[e.c]}</span>${e.r?'<span class="tag o">☢ радіоактивний</span>':""}</div></div></div>
+  <div class="body">
+   <div class="facts">
+    <div><b>Порядковий номер</b><span>${e.z}</span></div>
+    <div><b>Відносна атомна маса</b><span>${e.m}</span></div>
+    <div><b>Період / група</b><span>${e.p} період, ${e.f?"(f-елемент)":e.g+" група"}</span></div>
+    <div><b>Тип простої речовини</b><span>${e.kind}</span></div>
+    <div><b>Стан за 20 °C</b><span>${e.state}</span></div>
+    <div><b>Зовнішній вигляд</b><span>${esc(e.look)}</span></div></div>
+   <p class="desc">${esc(e.txt)}</p>
+   <div class="nav"><button type="button" id="pv" ${e.z===1?"disabled":""}>← ${e.z>1?E[e.z-2].s+" "+E[e.z-2].n:""}</button><button type="button" id="nx" ${e.z===118?"disabled":""}>${e.z<118?E[e.z].n+" "+E[e.z].s:""} →</button></div>
+  </div>`;
+  $("ov").hidden=false;$("cx").onclick=close;$("cx").focus();
+  $("pv").onclick=()=>e.z>1&&openCard(E[e.z-2]);$("nx").onclick=()=>e.z<118&&openCard(E[e.z])}
+function close(){$("ov").hidden=true;const b=CUR&&document.querySelector(`.el[data-z="${CUR.z}"]`);if(b)b.focus()}
+$("ov").onclick=ev=>{if(ev.target===$("ov"))close()};
+document.addEventListener("keydown",ev=>{if($("ov").hidden)return;if(ev.key==="Escape")close();if(ev.key==="ArrowRight"&&CUR.z<118)openCard(E[CUR.z]);if(ev.key==="ArrowLeft"&&CUR.z>1)openCard(E[CUR.z-2])});
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{MODE=b.dataset.mode;FOCUS=null;document.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x===b));paint();peek(E[25])});
+$("q").oninput=filter;
+build();
+</script>
+</body>
+</html>
