@@ -140,8 +140,11 @@ async function ensureNode(){const r=await fetch(`${FIREBASE_URL}/worksheets/${WO
   else SETS=cur.sets||{}}
 async function saveSet(id,val){await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets/${id}.json?auth=${token}`,{method:val?"PUT":"DELETE",body:val?JSON.stringify(val):undefined})}
 $("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";try{await signIn($("em").value.trim(),$("pw").value);await ensureNode();$("login").hidden=true;
-  drawSets();poll();setInterval(poll,3000);setInterval(renew,45*60*1000)}catch(err){$("lerr").textContent="Не вдалося увійти. Перевірте email і пароль."}};
-async function poll(){if(!token)return;try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json?auth=${token}`);if(r.status===401){await renew();return}if(!r.ok)return;const txt=await r.text();if(txt===LASTSIG)return;LASTSIG=txt;DATA=JSON.parse(txt)||{};if(CUR)drawStage();drawSets(true)}catch(e){}}
+  drawSets();loadCounts();setInterval(poll,3000);setInterval(renew,45*60*1000)}catch(err){$("lerr").textContent="Не вдалося увійти. Перевірте email і пароль."}};
+const nodeOf=s=>s&&s.n||WORK_ID;
+let COUNTS={};
+async function loadCounts(){for(const s of Object.values(SETS)){if(!s.n)continue;try{const r=await fetch(`${FIREBASE_URL}/results/${s.n}.json?shallow=true&auth=${token}`);if(r.ok){const j=await r.json();COUNTS[s.id]=j?Object.keys(j).length:0}}catch(e){}}drawSets(true)}
+async function poll(){if(!token||!CUR)return;try{const r=await fetch(`${FIREBASE_URL}/results/${nodeOf(CUR)}.json?auth=${token}`);if(r.status===401){await renew();return}if(!r.ok)return;const txt=await r.text();if(txt===LASTSIG)return;LASTSIG=txt;DATA=JSON.parse(txt)||{};if(CUR)drawStage()}catch(e){}}
 
 /* ---------- список ---------- */
 let QS=["",""];
@@ -149,16 +152,16 @@ function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}
   $("qlist").querySelectorAll("textarea").forEach(t=>t.oninput=()=>QS[+t.dataset.i]=t.value);
   $("qlist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{QS.splice(+b.dataset.d,1);drawQ()})}
 $("addQ").onclick=()=>{if(QS.length<8){QS.push("");drawQ()}};
-const link=s=>PUPIL+"#d="+enc({r:s.id,t:s.t,c:s.c||"",q:s.q,u:s.u||""});
+const link=s=>PUPIL+"#d="+enc({r:s.id,t:s.t,c:s.c||"",q:s.q,u:s.u||"",w:nodeOf(s)});
 async function copyLink(s){const u=link(s);try{await navigator.clipboard.writeText(u);toast("✓ Посилання скопійовано — вставте його в Classroom або чат")}catch(e){prompt("Скопіюйте посилання для учнів:",u)}}
 $("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),u=$("nu").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
   if(!t||!q.length){$("saveMsg").innerHTML='<p class="err">Вкажіть назву й хоча б одне питання.</p>';return}
   const id="v"+Date.now().toString(36);if(u&&!/^https?:\/\//.test(u)){$("saveMsg").innerHTML='<p class="err">Посилання на підручник має починатися з https://</p>';return}
-  const s={id,t,c,q,u,created:Date.now()};
-  try{await saveSet(id,s);SETS[id]=s;QS=["",""];$("nt").value="";$("nu").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
+  const s={id,t,c,q,u,n:"vodospad_"+id,created:Date.now()};
+  try{const w=await fetch(`${FIREBASE_URL}/worksheets/${s.n}.json?auth=${token}`,{method:"PUT",body:JSON.stringify({title:"Водоспад: "+t,subject:"Хімія · водоспад відповідей",open:true,game:true,created:Date.now(),exercises:[]})});if(!w.ok)throw new Error(w.status);await saveSet(id,s);SETS[id]=s;COUNTS[id]=0;QS=["",""];$("nt").value="";$("nu").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
 function answersOf(id){const by={};Object.values(DATA).forEach(x=>{if(x.rid!==id)return;const k=(x.name||"").trim().toLowerCase()+"|"+(x.cls||"").trim().toLowerCase();if(!by[k]||(x.ts||0)>(by[k].ts||0))by[k]=x});return Object.values(by).sort((a,b)=>(a.ts||0)-(b.ts||0))}
 function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Object.values(SETS).sort((a,b)=>b.created-a.created);
-  $("sets").innerHTML=arr.length?arr.map(s=>`<div class="set"><h3>${esc(s.t)}</h3><small>${s.c?esc(s.c)+" · ":""}${new Date(s.created).toLocaleDateString("uk-UA")} · здали: ${answersOf(s.id).length}</small>
+  $("sets").innerHTML=arr.length?arr.map(s=>`<div class="set"><h3>${esc(s.t)}</h3><small>${s.c?esc(s.c)+" · ":""}${new Date(s.created).toLocaleDateString("uk-UA")} · здали: ${s.n?(COUNTS[s.id]??"…"):"—"}</small>
     <ol>${s.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol><small>${s.u?"📖 Підручник прикріплено":"📖 Без підручника"}</small>
     <div class="row"><button class="btn" type="button" data-open="${s.id}">▶ Екран</button><button class="btn ghost" type="button" data-copy="${s.id}">📋 Посилання</button><button class="btn ghost" type="button" data-book="${s.id}">📖 ${s.u?"Змінити":"Додати"} підручник</button><button class="btn del" type="button" data-del="${s.id}" aria-label="Видалити">🗑</button></div></div>`).join("")
     :'<div class="empty">Ще немає водоспадів. Створіть перший вище ☝️</div>';
@@ -166,12 +169,12 @@ function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Ob
   $("sets").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLink(SETS[b.dataset.copy]));
   $("sets").querySelectorAll("[data-book]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.book];const u=prompt("Посилання на підручник (PDF у Google Диску або сайт). Порожнє — прибрати:",s.u||"");if(u===null)return;
     const v=u.trim();if(v&&!/^https?:\/\//.test(v)){toast("Посилання має починатися з https://");return}s.u=v;await saveSet(s.id,s);drawSets();copyLink(s);toast("✓ Збережено. Надішліть учням НОВЕ посилання — його вже скопійовано")});
-  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}»? Відповіді учнів залишаться в базі.`))return;await saveSet(s.id,null);delete SETS[s.id];drawSets()})}
+  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}» разом із відповідями учнів? Це не можна скасувати.`))return;await saveSet(s.id,null);if(s.n){try{await fetch(`${FIREBASE_URL}/results/${s.n}.json?auth=${token}`,{method:"DELETE"});await fetch(`${FIREBASE_URL}/worksheets/${s.n}.json?auth=${token}`,{method:"DELETE"})}catch(e){}}delete SETS[s.id];drawSets()})}
 
 /* ---------- сцена ---------- */
-function openStage(id){CUR=SETS[id];QI=0;ORDER={};seenNames=new Set();$("listView").hidden=true;$("stageView").hidden=false;$("toList").hidden=false;
-  $("stTitle").textContent=CUR.t;$("stCls").textContent=CUR.c?"Клас "+CUR.c:"";drawStage(true)}
-$("toList").onclick=()=>{CUR=null;$("stageView").hidden=true;$("listView").hidden=false;$("toList").hidden=true;drawSets()};
+function openStage(id){CUR=SETS[id];DATA={};LASTSIG="";QI=0;ORDER={};seenNames=new Set();$("listView").hidden=true;$("stageView").hidden=false;$("toList").hidden=false;
+  $("stTitle").textContent=CUR.t;$("stCls").textContent=CUR.c?"Клас "+CUR.c:"";drawStage(true);poll()}
+$("toList").onclick=()=>{CUR=null;$("stageView").hidden=true;$("listView").hidden=false;$("toList").hidden=true;drawSets();loadCounts()};
 $("copy2").onclick=()=>copyLink(CUR);
 $("anon").onclick=()=>{ANON=!ANON;$("anon").setAttribute("aria-pressed",ANON);drawStage(true)};
 $("onlyStar").onclick=()=>{ONLYSTAR=!ONLYSTAR;$("onlyStar").setAttribute("aria-pressed",ONLYSTAR);drawStage(true)};

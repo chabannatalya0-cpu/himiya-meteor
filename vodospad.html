@@ -127,7 +127,7 @@ $("send").onclick=async()=>{if(SENT)return;const a=D.q.map((q,i)=>$("a"+i).value
   $("send").disabled=true;$("msg").innerHTML='<p class="msg info">Надсилаю…</p>';
   const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
   const rec={rid:D.r,name:ME.name,cls:ME.cls,ans:a,score:a.length,max:D.q.length,ts:{".sv":"timestamp"},away:AC.away,awaySec:Math.round(awayMs/1000),book:AC.book,bookSec:Math.round(AC.bookMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
-  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+  try{const r=await fetch(`${FIREBASE_URL}/results/${/^[\w-]+$/.test(D.w||"")?D.w:WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
     SENT=true;const d=LS.get("vd:"+D.r,{});d.sent=true;LS.set("vd:"+D.r,d);lock("✓ Відповіді здано! Чекай на водоспад на екрані вчителя 🌊")}
   catch(e){$("send").disabled=false;$("msg").innerHTML='<p class="msg bad">Не вдалося надіслати. Перевір інтернет і натисни ще раз.</p>'}};
 </script>
