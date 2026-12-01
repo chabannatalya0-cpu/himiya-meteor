@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Діаграма Венна: елемент і речовина</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Classroom Venn board on white: two big translucent circles (indigo = element, amber = simple substance) over faint grid paper; statement cards are chunky tickets the class sorts together on the shared screen. */
+:root{color-scheme:light;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--el:#6366f1;--el2:#e0e7ff;--sub:#f59e0b;--sub2:#fef3c7;--both:#10b981;--ok:#16a34a;--bad:#dc2626;
+  --f-hand:"Caveat","Comic Sans MS",cursive;--f-body:"Nunito",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.35;min-height:100vh;
+  background-image:linear-gradient(#eef2ff 1px,transparent 1px),linear-gradient(90deg,#eef2ff 1px,transparent 1px);background-size:26px 26px}
+.wrap{max-width:1400px;margin:0 auto;padding-block:14px 30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+header{text-align:center}
+.eyebrow{font:900 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--el)}
+h1{margin:2px 0 0;font:700 clamp(36px,5vw,58px)/1 var(--f-hand)}
+h1 .a{color:var(--el)}h1 .b{color:#d97706}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.btn{font:900 15px var(--f-body);border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#fff;background:var(--ink);box-shadow:0 3px 0 #000}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.btn.ok{background:var(--ok);box-shadow:0 3px 0 #14532d}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.stat{font-weight:900;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+.stat b{color:var(--ok)}
+.scroller{overflow-x:auto}
+.venn{position:relative;width:min(100%,max(900px,calc((100vh - 230px)*1.6)));margin:0 auto;min-width:900px;aspect-ratio:1.6/1}
+.circle{position:absolute;top:2%;width:60%;aspect-ratio:1;border-radius:50%;border:4px solid}
+.circle.e{left:0;background:rgba(99,102,241,.13);border-color:var(--el)}
+.circle.s{right:0;background:rgba(245,158,11,.15);border-color:var(--sub)}
+.cap{position:absolute;top:0;font:700 clamp(28px,3vw,42px)/1 var(--f-hand);padding:4px 14px;border-radius:12px;background:#fff;border:3px solid}
+.cap.e{left:9%;color:var(--el);border-color:var(--el)}.cap.s{right:9%;color:#b45309;border-color:var(--sub)}
+.cap.m{left:50%;transform:translateX(-50%);top:auto;bottom:0;color:#047857;border-color:var(--both);font-size:clamp(24px,2.4vw,34px)}
+.zone{position:absolute;top:11%;bottom:12%;display:flex;flex-direction:column;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;border-radius:24px;padding:6px;transition:background .15s,box-shadow .15s}
+.zone.e{left:4%;width:33%}.zone.m{left:40.5%;width:19%;top:20%;bottom:20%}.zone.s{right:4%;width:33%}
+.zone.over,.zone.target{background:rgba(16,185,129,.12);box-shadow:inset 0 0 0 3px rgba(16,185,129,.6)}
+.zone .hint{font:700 22px var(--f-hand);color:#9ca3af;text-align:center;pointer-events:none}
+.card{font:800 14.5px/1.25 var(--f-body);background:#fff;border:2px solid #cbd5e1;border-radius:12px;padding:7px 10px;cursor:grab;color:var(--ink);text-align:left;
+  box-shadow:0 3px 8px rgba(31,41,55,.1);max-width:100%;position:relative;transition:transform .12s}
+.zone .card{width:100%;font-size:13.5px;padding:6px 9px}
+.card:hover{transform:translateY(-2px)}
+.card.sel{border-color:var(--both);box-shadow:0 0 0 3px rgba(16,185,129,.45)}
+.card.okc{border-color:var(--ok);background:#f0fdf4}.card.badc{border-color:var(--bad);background:#fef2f2}
+.card.okc::after{content:"✓";position:absolute;right:-8px;top:-9px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;display:grid;place-items:center}
+.card.badc::after{content:"✗";position:absolute;right:-8px;top:-9px;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center}
+.card.own{border-style:dashed}
+.bank{background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:70px}
+.bank.over,.bank.target{border-color:var(--both);background:#f0fdf4}
+.banktitle{font:700 26px/1 var(--f-hand);text-align:center;margin:0}
+.add{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.add input{font:inherit;font-size:15px;padding:9px 12px;border-radius:12px;border:2px solid var(--line);min-width:280px}
+.why{background:#fff;border:2px solid var(--line);border-left:6px solid var(--both);border-radius:14px;padding:10px 14px;font-weight:700;font-size:16px}
+.why.bad{border-left-color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:800;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,input:focus-visible{outline:3px solid var(--el);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="eyebrow">Хімія · 7 клас · порівнюємо поняття</span>
+    <h1><span class="a">Хімічний елемент</span> чи <span class="b">проста речовина</span>?</h1></header>
+  <div class="bar">
+    <span class="stat">Розкладено: <span id="placed">0</span> / <span id="totalN">0</span></span>
+    <button class="btn ok" id="check" type="button">✔ Перевірити</button>
+    <button class="btn ghost" id="solve" type="button">👀 Показати відповіді</button>
+    <button class="btn ghost" id="reset" type="button">↺ Почати знову</button>
+    <span class="stat" id="score" hidden></span>
+  </div>
+  <div class="scroller"><div class="venn" id="venn">
+    <div class="circle e"></div><div class="circle s"></div>
+    <div class="cap e">Хімічний елемент</div><div class="cap s">Проста речовина</div><div class="cap m">Спільне</div>
+    <div class="zone e" data-z="E"></div><div class="zone m" data-z="B"></div><div class="zone s" data-z="S"></div>
+  </div></div>
+  <div class="why" id="why" hidden></div>
+  <p class="banktitle">Твердження: натисни на картку, а потім на потрібну частину діаграми (або перетягни)</p>
+  <div class="bank" id="bank" data-z="BANK"></div>
+  <div class="add"><input id="own" maxlength="90" placeholder="✍️ Додати власне твердження учня…"><button class="btn ghost" id="addBtn" type="button">Додати картку</button></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* E — лише елемент, S — лише проста речовина, B — спільне */
+const CARDS=[
+ ["E","Вид атомів з однаковим зарядом ядра","Це означення хімічного елемента: елемент — це вид атомів."],
+ ["E","Має порядковий номер у періодичній системі","Порядковий номер (O — № 8) має елемент, а не речовина."],
+ ["E","Має хімічний знак (символ): O, H, Fe","Символ позначає елемент — один атом цього виду."],
+ ["E","Назви: Оксиген, Гідроген, Ферум","Так називають хімічні елементи. Прості речовини — кисень, водень, залізо."],
+ ["E","Входить до складу і простих, і складних речовин","Оксиген є і в кисні O₂, і у воді H₂O — це про елемент."],
+ ["E","Не має кольору, запаху, агрегатного стану","Елемент — це вид атомів, фізичних властивостей у нього немає."],
+ ["E","«Оксиген входить до складу води»","У воді є атоми Оксигену, а не газ кисень — тут ідеться про елемент."],
+ ["E","Їх відомо 118","Відомо 118 хімічних елементів; простих речовин більше, бо один елемент може утворювати кілька."],
+ ["S","Має фізичні властивості: колір, запах, густину","Фізичні властивості має речовина: кисень — безбарвний газ, сірка — жовта."],
+ ["S","Може бути твердою, рідкою або газоподібною","Агрегатний стан — властивість речовини."],
+ ["S","Позначається хімічною формулою: O₂, H₂, O₃","Формула описує склад речовини: O₂ — молекула з двох атомів."],
+ ["S","Назви: кисень, водень, залізо","Це назви простих речовин."],
+ ["S","«Ми дихаємо киснем»","Ми вдихаємо газ — речовину кисень O₂."],
+ ["S","Її можна побачити, зважити, налити в пробірку","З речовиною можна працювати в лабораторії; з елементом — ні."],
+ ["S","Один елемент може утворити кілька таких: кисень і озон","Кисень O₂ і озон O₃ — дві прості речовини одного елемента Оксигену."],
+ ["S","Складається з атомів лише одного елемента","Так означують просту речовину: O₂, Fe, S."],
+ ["B","Пов'язані з атомами одного виду","Елемент — це вид атомів, а проста речовина складається з атомів цього виду."],
+ ["B","Позначення містять латинські літери: O і O₂","І символ, і формула записуються латинськими літерами."],
+ ["B","Слово «гелій» може означати і те, і те","Назви елемента й простої речовини гелію збігаються, як і в багатьох металів (натрій, магній)."],
+ ["B","Трапляються в природі","Оксиген — у складі води й гірських порід, кисень — у повітрі."],
+ ["B","Вивчає хімія","Обидва поняття — основні в хімії."]];
+const NAME={E:"«Хімічний елемент»",S:"«Проста речовина»",B:"«Спільне»"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ITEMS=[],SEL=null,CHECKED=false;
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2200)}
+function init(){ITEMS=shuf(CARDS).map((c,i)=>({id:"c"+i,ans:c[0],t:c[1],w:c[2],at:"BANK"}));SEL=null;CHECKED=false;$("why").hidden=true;$("score").hidden=true;render()}
+function render(){const zones={BANK:$("bank"),E:document.querySelector('[data-z="E"]'),B:document.querySelector('[data-z="B"]'),S:document.querySelector('[data-z="S"]')};
+  Object.values(zones).forEach(z=>z.innerHTML="");
+  ITEMS.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="card"+(it.own?" own":"")+(SEL===it.id?" sel":"");
+    if(CHECKED&&it.at!=="BANK"&&it.ans)b.classList.add(it.at===it.ans?"okc":"badc");
+    b.textContent=it.t;b.draggable=true;b.dataset.id=it.id;
+    b.onclick=e=>{e.stopPropagation();cardClick(it)};
+    b.ondragstart=e=>{e.dataTransfer.setData("text/plain",it.id);SEL=it.id};
+    zones[it.at].appendChild(b)});
+  ["E","B","S"].forEach(k=>{if(!zones[k].children.length)zones[k].innerHTML=`<span class="hint">${k==="B"?"і там, і там":"сюди"}</span>`});
+  if(!ITEMS.some(i=>i.at==="BANK"))zones.BANK.innerHTML=`<span class="hint" style="font:700 24px var(--f-hand);color:#9ca3af">${CHECKED?"Натисніть на картку на діаграмі, щоб побачити пояснення":"Усі картки розкладено! Натисніть «Перевірити» ✔"}</span>`;
+  document.querySelectorAll(".zone,.bank").forEach(z=>z.classList.toggle("target",!!SEL&&ITEMS.find(i=>i.id===SEL)?.at!==z.dataset.z));
+  $("placed").textContent=ITEMS.filter(i=>i.at!=="BANK").length;$("totalN").textContent=ITEMS.length}
+function cardClick(it){
+  if(CHECKED&&it.at!=="BANK"&&it.ans&&SEL!==it.id){const ok=it.at===it.ans;const w=$("why");w.hidden=false;w.className="why"+(ok?"":" bad");
+    w.innerHTML=`${ok?"✅":"❌"} <b>«${esc(it.t)}»</b> → ${NAME[it.ans]}. ${esc(it.w)}`}
+  SEL=SEL===it.id?null:it.id;render()}
+function moveTo(id,z){const it=ITEMS.find(i=>i.id===id);if(!it)return;it.at=z;SEL=null;
+  if(CHECKED){CHECKED=false;$("score").hidden=true}render()}
+document.querySelectorAll(".zone,.bank").forEach(z=>{
+  z.onclick=()=>{if(SEL)moveTo(SEL,z.dataset.z)};
+  z.ondragover=e=>{e.preventDefault();z.classList.add("over")};
+  z.ondragleave=()=>z.classList.remove("over");
+  z.ondrop=e=>{e.preventDefault();z.classList.remove("over");moveTo(e.dataTransfer.getData("text/plain"),z.dataset.z)}});
+$("check").onclick=()=>{const placed=ITEMS.filter(i=>i.at!=="BANK"&&i.ans);if(!placed.length){toast("Спершу розкладіть кілька карток");return}
+  CHECKED=true;SEL=null;const ok=placed.filter(i=>i.at===i.ans).length;
+  $("score").hidden=false;$("score").innerHTML=`Правильно: <b>${ok}</b> з ${placed.length}`;
+  const w=$("why");w.hidden=false;w.className="why";w.textContent=ok===placed.length?"🎉 Усі розкладені картки на своїх місцях! Натисніть на будь-яку, щоб почути пояснення.":"Натисніть на картку з ✗, щоб побачити пояснення, і перемістіть її в правильну частину.";
+  render()};
+$("solve").onclick=()=>{ITEMS.forEach(i=>{if(i.ans)i.at=i.ans});CHECKED=true;SEL=null;$("score").hidden=false;$("score").innerHTML=`Правильні відповіді`;
+  const w=$("why");w.hidden=false;w.className="why";w.textContent="Натисніть на будь-яку картку, щоб побачити пояснення.";render()};
+$("reset").onclick=()=>{ITEMS=ITEMS.filter(i=>!i.own);init()};
+$("addBtn").onclick=()=>{const v=$("own").value.trim();if(v.length<3)return;ITEMS.push({id:"o"+Date.now(),ans:null,own:true,t:v,w:"",at:"BANK"});$("own").value="";render();toast("Картку додано — розмістіть її на діаграмі")};
+$("own").onkeydown=e=>{if(e.key==="Enter")$("addBtn").click()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SEL){SEL=null;render()}});
+init();
+</script>
+</body>
+</html>
