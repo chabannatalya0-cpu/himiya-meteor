@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Водоспад відповідей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<style>
+/* Pupil answer sheet: white page with a cool cascade of blue water at the top; question cards with big textareas, one turquoise "Здати" button. */
+:root{color-scheme:light;--ink:#0f2742;--muted:#5b6b80;--line:#dbe7f3;--w1:#0ea5e9;--w2:#2563eb;--w3:#22d3ee;--ok:#16a34a;--bad:#dc2626;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;-webkit-user-select:none;user-select:none;min-height:100vh;
+  background-image:radial-gradient(circle at 10% 0,#e0f2fe 0,transparent 35%),radial-gradient(circle at 90% 10%,#cffafe 0,transparent 30%);background-attachment:fixed}
+textarea,input{-webkit-user-select:text;user-select:text}
+.wrap{max-width:760px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.hero{border-radius:24px;padding:20px;color:#fff;background:linear-gradient(160deg,#0ea5e9,#2563eb 70%);position:relative;overflow:hidden;box-shadow:0 10px 28px rgba(37,99,235,.25)}
+.hero::after{content:"";position:absolute;inset:auto -10% -40px;height:70px;background:radial-gradient(ellipse at center,#fff 0 35%,transparent 36%) 0 0/60px 40px repeat-x;opacity:.35}
+.eyebrow{font:800 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+h1{margin:4px 0 6px;font-family:var(--f-display);font-size:clamp(22px,5vw,32px);line-height:1.15}
+.hero p{margin:0;opacity:.95;position:relative;z-index:1}
+.who{font-weight:800;color:var(--muted);text-align:center}
+.q{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(15,39,66,.06)}
+.q h2{margin:0;font-size:18px;display:flex;gap:10px;align-items:flex-start}
+.q h2 span{flex:none;width:32px;height:32px;border-radius:10px;background:var(--w1);color:#fff;display:grid;place-items:center;font:800 15px var(--f-display)}
+textarea{font:inherit;font-size:16.5px;padding:11px 13px;border-radius:14px;border:2px solid #bcd3ea;width:100%;min-height:110px;resize:vertical;color:var(--ink);background:#f8fbff}
+textarea:focus{outline:3px solid #7dd3fc;border-color:var(--w1)}
+textarea[disabled]{background:#f0fdf4;border-color:#86efac}
+.cnt{font-size:13px;color:var(--muted);text-align:right}
+.btn{font-family:var(--f-display);font-size:16px;border:0;border-radius:16px;padding:14px 22px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#06b6d4,#2563eb);box-shadow:0 5px 0 #1e3a8a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1e3a8a}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.msg{font-weight:700;padding:11px 14px;border-radius:14px;margin:0;text-align:center}
+.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}.msg.info{background:#e0f2fe;color:#075985}
+.honest{font-size:13.5px;color:var(--muted);text-align:center;margin:0}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(15,39,66,.5);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.ovc{background:#fff;border-radius:22px;padding:20px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px}
+.ovc h2{margin:0;font-family:var(--f-display);font-size:22px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text]{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #bcd3ea;width:100%}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero"><span class="eyebrow">🌊 Водоспад відповідей</span><h1 id="ttl">Водоспад відповідей</h1>
+    <p>Знайди відповіді (у підручнику, конспекті, картці) і запиши <b>своїми словами</b>. Коли все готово — натисни «Здати». Відповіді всього класу з'являться на екрані вчителя одночасно, як водоспад!</p></section>
+  <div class="who" id="who"></div>
+  <div id="qs" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="row"><button class="btn" id="send" type="button">🌊 Здати відповіді</button></div>
+  <div id="msg"></div>
+  <p class="honest">🔒 Копіювання й вставлення вимкнено, вихід зі сторінки фіксується. Пиши сам(а) — саме тебе можуть попросити пояснити свою відповідь.</p>
+</div>
+<div class="overlay" id="start">
+  <div class="ovc"><h2>🌊 Хто відповідає?</h2>
+    <div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+    <div><label class="lbl" for="pcls">Клас</label><input type="text" id="pcls" maxlength="10" placeholder="9-А"></div>
+    <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та клас.</p>
+    <div class="row"><button class="btn" id="startBtn" type="button">Почати</button></div></div>
+</div>
+<div class="overlay" id="bad" hidden><div class="ovc"><h2>🔗 Немає питань</h2><p style="margin:0">Відкрий сторінку за посиланням, яке надіслав учитель: у ньому вже є питання.</p></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="vodospad";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function dec(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено — пиши своїми словами")});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+const m=location.hash.match(/d=([^&]+)/);const D=m?dec(decodeURIComponent(m[1])):null;
+let ME={},SENT=false;
+if(!D||!D.r||!Array.isArray(D.q)||!D.q.length){$("start").hidden=true;$("bad").hidden=false}
+else{
+  document.title=D.t||"Водоспад відповідей";$("ttl").textContent=D.t||"Водоспад відповідей";
+  const draft=LS.get("vd:"+D.r,{});SENT=!!draft.sent;
+  const prev=LS.get("vd:me",{});if(prev.name)$("pname").value=prev.name;if(prev.cls)$("pcls").value=prev.cls;if(D.c&&!prev.cls)$("pcls").value=D.c;
+  $("qs").innerHTML=D.q.map((q,i)=>`<section class="q"><h2><span>${i+1}</span>${esc(q)}</h2><textarea id="a${i}" maxlength="600" placeholder="Моя відповідь…">${esc((draft.a||[])[i]||"")}</textarea><div class="cnt" id="c${i}"></div></section>`).join("");
+  D.q.forEach((q,i)=>{const t=$("a"+i);const up=()=>{$("c"+i).textContent=t.value.length+" / 600";const d=LS.get("vd:"+D.r,{});d.a=d.a||[];d.a[i]=t.value;LS.set("vd:"+D.r,d)};t.oninput=up;up()});
+  if(SENT)lock("✓ Ти вже здав(ла) відповіді з цього пристрою. Чекай на водоспад на екрані вчителя! 🌊");
+}
+function lock(t){D.q.forEach((q,i)=>$("a"+i).disabled=true);$("send").hidden=true;$("msg").innerHTML=`<p class="msg ok">${t}</p>`}
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value.trim();if(nm.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:nm.slice(0,60),cls:c.slice(0,10)};LS.set("vd:me",ME);$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();
+  const t=$("a0");if(t&&!SENT)t.focus()};
+$("send").onclick=async()=>{if(SENT)return;const a=D.q.map((q,i)=>$("a"+i).value.trim());const empty=a.filter(x=>x.length<3).length;
+  if(empty){$("msg").innerHTML=`<p class="msg bad">Дай відповідь на всі питання (порожніх: ${empty}).</p>`;return}
+  $("send").disabled=true;$("msg").innerHTML='<p class="msg info">Надсилаю…</p>';
+  const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
+  const rec={rid:D.r,name:ME.name,cls:ME.cls,ans:a,score:a.length,max:D.q.length,ts:{".sv":"timestamp"},away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    SENT=true;const d=LS.get("vd:"+D.r,{});d.sent=true;LS.set("vd:"+D.r,d);lock("✓ Відповіді здано! Чекай на водоспад на екрані вчителя 🌊")}
+  catch(e){$("send").disabled=false;$("msg").innerHTML='<p class="msg bad">Не вдалося надіслати. Перевір інтернет і натисни ще раз.</p>'}};
+</script>
+</body>
+</html>

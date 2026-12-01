@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Водоспад — екран вчителя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<style>
+/* Teacher's waterfall screen: bright white stage, a blue "dam" holding sealed answers, then cards tumble down in a cascade with staggered drops; stars mark answers to present. */
+:root{color-scheme:light;--ink:#0f2742;--muted:#5b6b80;--line:#dbe7f3;--w1:#0ea5e9;--w2:#2563eb;--ok:#16a34a;--gold:#f59e0b;--bad:#dc2626;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4;min-height:100vh;
+  background-image:radial-gradient(circle at 0 0,#e0f2fe 0,transparent 30%),radial-gradient(circle at 100% 0,#cffafe 0,transparent 28%);background-attachment:fixed}
+.wrap{max-width:1400px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3vw,34px);color:var(--w2);flex:1}
+.btn{font:800 15px var(--f-body);border:0;border-radius:14px;padding:10px 16px;cursor:pointer;color:#fff;background:var(--w2);box-shadow:0 4px 0 #1e3a8a}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1e3a8a}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #14532d}.btn.del{background:#fff;color:var(--bad);border:2px solid #fecaca;box-shadow:none}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.panel{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 16px rgba(15,39,66,.06)}
+.panel h2{margin:0;font-family:var(--f-display);font-size:19px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text],textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #bcd3ea;width:100%;color:var(--ink);background:#fff}
+textarea{min-height:58px;resize:vertical}
+.qrow{display:grid;grid-template-columns:36px 1fr 40px;gap:8px;align-items:start}
+.qrow b{width:36px;height:36px;border-radius:10px;background:var(--w1);color:#fff;display:grid;place-items:center;font:800 15px var(--f-display)}
+.qrow button{border:0;background:#fee2e2;color:var(--bad);border-radius:10px;height:36px;cursor:pointer;font-size:16px}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:10px}@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.set{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f8fbff}
+.set h3{margin:0;font-size:17px}
+.set small{color:var(--muted);font-weight:600}
+.set ol{margin:0;padding-left:20px;font-size:14px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--muted);text-align:center;padding:20px}
+/* stage */
+.stage{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:800 15px var(--f-body);border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-pressed="true"]{background:var(--w1);border-color:var(--w1);color:#fff}
+.qbig{font:800 clamp(22px,2.8vw,38px)/1.25 var(--f-body);background:#fff;border:3px solid var(--w1);border-radius:22px;padding:16px 20px;box-shadow:0 8px 24px rgba(14,165,233,.15)}
+.dam{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#e0f2fe,#fff);border:2px dashed #7dd3fc;border-radius:20px;padding:14px 18px}
+.count{font:800 clamp(34px,5vw,64px)/1 var(--f-display);color:var(--w2)}
+.count small{font:700 16px var(--f-body);color:var(--muted);display:block}
+.names{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.nm{font:700 14px var(--f-body);background:#fff;border:2px solid #bae6fd;border-radius:99px;padding:4px 11px;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.fall{font:800 clamp(18px,2vw,26px) var(--f-display);border:0;border-radius:20px;padding:18px 28px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#06b6d4,#2563eb);box-shadow:0 6px 0 #1e3a8a;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 6px 0 #1e3a8a,0 0 0 10px rgba(14,165,233,.18)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ac{position:relative;background:#fff;border:2px solid #bae6fd;border-radius:18px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:0 6px 16px rgba(15,39,66,.08);
+  animation:drop .7s cubic-bezier(.2,1.3,.4,1) both;text-align:left;font:inherit;color:inherit}
+@keyframes drop{from{transform:translateY(-120vh) rotate(-4deg);opacity:0}}
+.ac:hover{border-color:var(--w1)}
+.ac .a{padding-right:26px;font-size:clamp(16px,1.4vw,19px);font-weight:600;white-space:pre-wrap;word-break:break-word}
+.ac .n{font:800 13px var(--f-body);color:var(--muted);display:flex;gap:6px;align-items:center}
+.ac .warn{color:var(--bad)}
+.ac.star{border-color:var(--gold);background:#fffbeb;box-shadow:0 0 0 3px #fde68a}
+.ac .st{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;filter:grayscale(1);opacity:.45}
+.ac.star .st{filter:none;opacity:1}
+.big{position:fixed;inset:0;z-index:40;background:rgba(15,39,66,.6);display:flex;align-items:center;justify-content:center;padding:4vw}
+.big .in{background:#fff;border-radius:28px;padding:clamp(20px,4vw,48px);max-width:1100px;width:100%;max-height:90vh;overflow:auto;border-top:12px solid var(--w1);display:flex;flex-direction:column;gap:16px}
+.big .q{font:700 clamp(16px,1.6vw,22px) var(--f-body);color:var(--muted)}
+.big .a{font:700 clamp(24px,3.2vw,46px)/1.3 var(--f-body);white-space:pre-wrap}
+.big .n{font:800 clamp(18px,1.8vw,26px) var(--f-display);color:var(--w2)}
+.login{position:fixed;inset:0;z-index:50;background:rgba(15,39,66,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+.login form{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.login h2{margin:0;font-family:var(--f-display);font-size:22px;color:var(--w2)}
+.login input{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #bcd3ea;width:100%}
+.login p{margin:0;color:var(--muted);font-size:14px}
+.err{color:var(--bad);font-weight:700}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ac,.nm,.fall{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🌊 Водоспад відповідей</h1><button class="btn ghost" id="toList" type="button" hidden>← Мої водоспади</button><button class="btn ghost" id="bFull" type="button">⛶ На весь екран</button></div>
+
+  <div id="listView" style="display:flex;flex-direction:column;gap:14px">
+    <section class="panel">
+      <h2>➕ Новий водоспад</h2>
+      <div class="grid2"><div><label class="lbl" for="nt">Назва (тема уроку)</label><input type="text" id="nt" maxlength="80" placeholder="§ 12. Водневий показник pH"></div>
+        <div><label class="lbl" for="nc">Клас (необов'язково)</label><input type="text" id="nc" maxlength="10" placeholder="9-А"></div></div>
+      <span class="lbl">Питання (від 1 до 8)</span>
+      <div id="qlist" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row"><button class="btn ghost" id="addQ" type="button">+ Ще питання</button><button class="btn ok" id="save" type="button">💾 Зберегти й отримати посилання</button></div>
+      <div id="saveMsg"></div>
+    </section>
+    <section class="panel"><h2>📚 Мої водоспади</h2><div class="sets" id="sets"></div></section>
+  </div>
+
+  <div id="stageView" class="stage" hidden>
+    <div class="row" style="justify-content:space-between"><div><span class="lbl" id="stCls"></span><h2 id="stTitle" style="margin:2px 0 0;font-family:var(--f-display);font-size:clamp(18px,2vw,26px)"></h2></div>
+      <div class="row"><button class="btn ghost" id="copy2" type="button">📋 Посилання для учнів</button><button class="btn ghost" id="anon" type="button" aria-pressed="false">🙈 Без імен</button></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="qbig" id="qbig"></div>
+    <div class="dam"><div class="count"><span id="cnt">0</span><small>учнів здали</small></div><div class="names" id="names"></div>
+      <button class="fall" id="fall" type="button">🌊 ВОДОСПАД!</button></div>
+    <div class="row" id="after" hidden><button class="btn ghost" id="shuf" type="button">🔀 Перемішати</button><button class="btn ghost" id="onlyStar" type="button" aria-pressed="false">⭐ Лише обрані</button><button class="btn ghost" id="hide" type="button">🙈 Сховати знову</button></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<div class="big" id="big" hidden></div>
+<div class="login" id="login"><form id="lf">
+  <h2>🌊 Екран водоспаду</h2>
+  <p>Увійдіть тим самим email і паролем, що й у журналі «Результати учнів». Учням входити не потрібно.</p>
+  <input type="email" id="em" placeholder="Email" autocomplete="username" required>
+  <input type="password" id="pw" placeholder="Пароль" autocomplete="current-password" required>
+  <button class="btn" type="submit">Увійти</button><div class="err" id="lerr"></div></form></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
+const WORK_ID="vodospad";
+const PUPIL=location.href.replace(/vodospad-ekran\.html.*$/,"vodospad.html");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2400)}
+let LASTSIG="",token=null,refresh=null,SETS={},DATA={},CUR=null,QI=0,ANON=false,ONLYSTAR=false,ORDER={},seenNames=new Set();
+const REV=LS.get("vd:rev",{}),STAR=LS.get("vd:star",{});
+async function signIn(email,password){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||"LOGIN");token=j.idToken;refresh=j.refreshToken}
+async function renew(){try{const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(refresh)});const j=await r.json();if(j.id_token){token=j.id_token;refresh=j.refresh_token}}catch(e){}}
+async function ensureNode(){const r=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}.json?auth=${token}`);const cur=await r.json();
+  if(!cur)await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}.json?auth=${token}`,{method:"PUT",body:JSON.stringify({title:"Водоспад відповідей",subject:"Хімія · водоспад відповідей",open:true,game:true,created:Date.now(),exercises:[]})});
+  else SETS=cur.sets||{}}
+async function saveSet(id,val){await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets/${id}.json?auth=${token}`,{method:val?"PUT":"DELETE",body:val?JSON.stringify(val):undefined})}
+$("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";try{await signIn($("em").value.trim(),$("pw").value);await ensureNode();$("login").hidden=true;
+  drawSets();poll();setInterval(poll,3000);setInterval(renew,45*60*1000)}catch(err){$("lerr").textContent="Не вдалося увійти. Перевірте email і пароль."}};
+async function poll(){if(!token)return;try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json?auth=${token}`);if(r.status===401){await renew();return}if(!r.ok)return;const txt=await r.text();if(txt===LASTSIG)return;LASTSIG=txt;DATA=JSON.parse(txt)||{};if(CUR)drawStage();drawSets(true)}catch(e){}}
+
+/* ---------- список ---------- */
+let QS=["",""];
+function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}</b><textarea data-i="${i}" maxlength="300" placeholder="${i?"Наступне питання…":"Напр.: Чому працювати з пральною содою треба в рукавичках? Доведи фактом з § 12."}">${esc(q)}</textarea><button type="button" data-d="${i}" aria-label="Видалити питання" ${QS.length<2?"hidden":""}>✕</button></div>`).join("");
+  $("qlist").querySelectorAll("textarea").forEach(t=>t.oninput=()=>QS[+t.dataset.i]=t.value);
+  $("qlist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{QS.splice(+b.dataset.d,1);drawQ()})}
+$("addQ").onclick=()=>{if(QS.length<8){QS.push("");drawQ()}};
+const link=s=>PUPIL+"#d="+enc({r:s.id,t:s.t,c:s.c||"",q:s.q});
+async function copyLink(s){const u=link(s);try{await navigator.clipboard.writeText(u);toast("✓ Посилання скопійовано — вставте його в Classroom або чат")}catch(e){prompt("Скопіюйте посилання для учнів:",u)}}
+$("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
+  if(!t||!q.length){$("saveMsg").innerHTML='<p class="err">Вкажіть назву й хоча б одне питання.</p>';return}
+  const id="v"+Date.now().toString(36);const s={id,t,c,q,created:Date.now()};
+  try{await saveSet(id,s);SETS[id]=s;QS=["",""];$("nt").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
+function answersOf(id){const by={};Object.values(DATA).forEach(x=>{if(x.rid!==id)return;const k=(x.name||"").trim().toLowerCase()+"|"+(x.cls||"").trim().toLowerCase();if(!by[k]||(x.ts||0)>(by[k].ts||0))by[k]=x});return Object.values(by).sort((a,b)=>(a.ts||0)-(b.ts||0))}
+function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Object.values(SETS).sort((a,b)=>b.created-a.created);
+  $("sets").innerHTML=arr.length?arr.map(s=>`<div class="set"><h3>${esc(s.t)}</h3><small>${s.c?esc(s.c)+" · ":""}${new Date(s.created).toLocaleDateString("uk-UA")} · здали: ${answersOf(s.id).length}</small>
+    <ol>${s.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
+    <div class="row"><button class="btn" type="button" data-open="${s.id}">▶ Екран</button><button class="btn ghost" type="button" data-copy="${s.id}">📋 Посилання</button><button class="btn del" type="button" data-del="${s.id}" aria-label="Видалити">🗑</button></div></div>`).join("")
+    :'<div class="empty">Ще немає водоспадів. Створіть перший вище ☝️</div>';
+  $("sets").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openStage(b.dataset.open));
+  $("sets").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLink(SETS[b.dataset.copy]));
+  $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}»? Відповіді учнів залишаться в базі.`))return;await saveSet(s.id,null);delete SETS[s.id];drawSets()})}
+
+/* ---------- сцена ---------- */
+function openStage(id){CUR=SETS[id];QI=0;ORDER={};seenNames=new Set();$("listView").hidden=true;$("stageView").hidden=false;$("toList").hidden=false;
+  $("stTitle").textContent=CUR.t;$("stCls").textContent=CUR.c?"Клас "+CUR.c:"";drawStage(true)}
+$("toList").onclick=()=>{CUR=null;$("stageView").hidden=true;$("listView").hidden=false;$("toList").hidden=true;drawSets()};
+$("copy2").onclick=()=>copyLink(CUR);
+$("anon").onclick=()=>{ANON=!ANON;$("anon").setAttribute("aria-pressed",ANON);drawStage(true)};
+$("onlyStar").onclick=()=>{ONLYSTAR=!ONLYSTAR;$("onlyStar").setAttribute("aria-pressed",ONLYSTAR);drawStage(true)};
+const rk=()=>CUR.id+":"+QI;
+$("fall").onclick=()=>{REV[rk()]=true;LS.set("vd:rev",REV);drawStage(true)};
+$("hide").onclick=()=>{delete REV[rk()];LS.set("vd:rev",REV);drawStage(true)};
+$("shuf").onclick=()=>{ORDER[rk()]=shuf(answersOf(CUR.id).map(x=>x.name+"|"+x.cls));drawStage(true)};
+let drawn=new Set();
+function drawStage(full){const list=answersOf(CUR.id),rev=!!REV[rk()];
+  $("tabs").innerHTML=CUR.q.map((q,i)=>`<button type="button" data-q="${i}" aria-pressed="${i===QI}">Питання ${i+1}${REV[CUR.id+":"+i]?" 🌊":""}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{QI=+b.dataset.q;drawStage(true)});
+  $("qbig").textContent=CUR.q[QI];$("cnt").textContent=list.length;
+  $("names").innerHTML=list.map(x=>{const k=x.name+"|"+x.cls;const nw=!seenNames.has(k);seenNames.add(k);return `<span class="nm" style="${nw?"":"animation:none"}">✓ ${ANON?"учень":esc(x.name)}</span>`}).join("")||'<span style="color:var(--muted)">Чекаємо на перші відповіді…</span>';
+  $("fall").hidden=rev;$("after").hidden=!rev;
+  if(!rev){$("cards").innerHTML="";drawn=new Set();return}
+  let arr=list;const ord=ORDER[rk()];if(ord)arr=[...list].sort((a,b)=>{const ia=ord.indexOf(a.name+"|"+a.cls),ib=ord.indexOf(b.name+"|"+b.cls);return (ia<0?999:ia)-(ib<0?999:ib)});
+  if(ONLYSTAR)arr=arr.filter(x=>STAR[rk()+":"+x.name+"|"+x.cls]);
+  if(full)drawn=new Set();
+  let delay=0;
+  $("cards").innerHTML=arr.map(x=>{const k=x.name+"|"+x.cls,sk=rk()+":"+k,isNew=!drawn.has(k);drawn.add(k);const d=isNew?(delay+=90):0;
+    const warn=(x.away||0)>=3||(x.paste||0)>0;
+    return `<div class="ac ${STAR[sk]?"star":""}" role="button" tabindex="0" data-k="${esc(k)}" style="animation-delay:${d}ms;${isNew?"":"animation:none"}"><button class="st" type="button" data-s="${esc(sk)}" aria-label="Позначити зіркою">⭐</button>
+      <span class="a">${esc((x.ans||[])[QI]||"—")}</span><span class="n">${ANON?"":esc(x.name)+" · "+esc(x.cls)}${warn?` <span class="warn" title="виходи зі сторінки: ${x.away||0}">⚠️</span>`:""}</span></div>`}).join("")||'<div class="empty">Немає відповідей для показу.</div>';
+  $("cards").querySelectorAll(".st").forEach(b=>b.onclick=e=>{e.stopPropagation();const s=b.dataset.s;if(STAR[s])delete STAR[s];else STAR[s]=1;LS.set("vd:star",STAR);b.closest(".ac").classList.toggle("star",!!STAR[s])});
+  $("cards").querySelectorAll(".ac").forEach(c=>{const open=()=>{const x=list.find(y=>y.name+"|"+y.cls===c.dataset.k);if(!x)return;
+    $("big").innerHTML=`<div class="in"><span class="q">${esc(CUR.q[QI])}</span><span class="a">${esc((x.ans||[])[QI]||"—")}</span>${ANON?"":`<span class="n">— ${esc(x.name)}, ${esc(x.cls)}</span>`}<div class="row"><button class="btn" type="button" id="bigX">Закрити</button></div></div>`;
+    $("big").hidden=false;$("bigX").onclick=()=>$("big").hidden=true;$("bigX").focus()};
+    c.onclick=open;c.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();open()}}})}
+$("big").onclick=e=>{if(e.target===$("big"))$("big").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("big").hidden=true});
+$("bFull").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+drawQ();
+</script>
+</body>
+</html>
