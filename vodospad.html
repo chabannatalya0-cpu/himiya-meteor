@@ -42,6 +42,20 @@ textarea[disabled]{background:#f0fdf4;border-color:#86efac}
 .ovc h2{margin:0;font-family:var(--f-display);font-size:22px}
 .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
 input[type=text]{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #bcd3ea;width:100%}
+.book{display:none}
+body.hasbook .book{display:flex}
+.book{flex-direction:column;gap:8px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 4px 14px rgba(15,39,66,.06)}
+.book .bh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:800}
+.book iframe{width:100%;height:calc(100vh - 140px);min-height:420px;border:0;border-radius:12px;background:#f1f5f9}
+.book a{font:700 14px var(--f-body);color:var(--w2)}
+.book small{color:var(--muted);font-size:13px}
+.split{display:flex;flex-direction:column;gap:14px}
+body.hasbook .wrap{max-width:1500px}
+@media (min-width:1000px){body.hasbook .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}body.hasbook .book{position:sticky;top:12px}}
+.sw{display:none;position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:#fff;border:2px solid var(--line);border-radius:99px;padding:4px;box-shadow:0 6px 20px rgba(15,39,66,.2)}
+.sw button{white-space:nowrap;font:800 15px var(--f-body);border:0;background:none;border-radius:99px;padding:9px 16px;cursor:pointer;color:var(--ink)}
+.sw button[aria-pressed="true"]{background:var(--w1);color:#fff}
+@media (max-width:999px){body.hasbook .sw{display:flex}body.hasbook.v-ans .book{display:none!important}body.hasbook.v-book .answers{display:none!important}body.hasbook .wrap{padding-bottom:90px}}
 .toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
 button:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 </style>
@@ -51,11 +65,19 @@ button:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offse
   <section class="hero"><span class="eyebrow">🌊 Водоспад відповідей</span><h1 id="ttl">Водоспад відповідей</h1>
     <p>Знайди відповіді (у підручнику, конспекті, картці) і запиши <b>своїми словами</b>. Коли все готово — натисни «Здати». Відповіді всього класу з'являться на екрані вчителя одночасно, як водоспад!</p></section>
   <div class="who" id="who"></div>
-  <div id="qs" style="display:flex;flex-direction:column;gap:14px"></div>
-  <div class="row"><button class="btn" id="send" type="button">🌊 Здати відповіді</button></div>
-  <div id="msg"></div>
-  <p class="honest">🔒 Копіювання й вставлення вимкнено, вихід зі сторінки фіксується. Пиши сам(а) — саме тебе можуть попросити пояснити свою відповідь.</p>
+  <div class="split">
+   <section class="book" id="book"><div class="bh"><span>📖 Підручник</span><a id="bookExt" href="#" target="_blank" rel="noopener">Не відкривається? Відкрити окремо ↗</a></div>
+     <iframe id="bookFrame" title="Підручник" loading="lazy" allow="fullscreen"></iframe>
+     <small>Гортай підручник тут, не виходячи зі сторінки. Перехід за кнопкою «Відкрити окремо» не вважається порушенням.</small></section>
+   <div class="answers" style="display:flex;flex-direction:column;gap:14px">
+    <div id="qs" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="row"><button class="btn" id="send" type="button">🌊 Здати відповіді</button></div>
+    <div id="msg"></div>
+    <p class="honest" id="honest">🔒 Копіювання й вставлення вимкнено, вихід зі сторінки фіксується. Пиши сам(а) — саме тебе можуть попросити пояснити свою відповідь.</p>
+   </div>
+  </div>
 </div>
+<div class="sw" id="sw"><button type="button" data-v="book" aria-pressed="true">📖 Підручник</button><button type="button" data-v="ans" aria-pressed="false">✍️ Відповіді</button></div>
 <div class="overlay" id="start">
   <div class="ovc"><h2>🌊 Хто відповідає?</h2>
     <div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
@@ -72,16 +94,20 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function dec(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
-const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0,book:0,bookMs:0,ext:false,extLeft:false};
 function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
 ["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
 document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено — пиши своїми словами")});
 document.addEventListener("contextmenu",e=>e.preventDefault());
-document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();if(AC.ext){AC.extLeft=true;AC.book++}else AC.away++}else if(AC.leftAt){const d=Date.now()-AC.leftAt;if(AC.extLeft)AC.bookMs+=d;else AC.awayMs+=d;AC.leftAt=0;AC.ext=false;AC.extLeft=false}});
 const m=location.hash.match(/d=([^&]+)/);const D=m?dec(decodeURIComponent(m[1])):null;
 let ME={},SENT=false;
 if(!D||!D.r||!Array.isArray(D.q)||!D.q.length){$("start").hidden=true;$("bad").hidden=false}
 else{
+  if(D.u){const u=bookUrl(D.u);document.body.classList.add("hasbook","v-book");$("bookFrame").src=u;$("bookExt").href=D.u;
+    $("bookExt").onclick=()=>{AC.ext=true;setTimeout(()=>{if(!AC.extLeft)AC.ext=false},4000)};
+    $("honest").textContent="🔒 Копіювання й вставлення вимкнено. Підручник відкривай тут, у картці: інші вкладки фіксуються в журналі вчителя.";
+    document.querySelectorAll("#sw button").forEach(b=>b.onclick=()=>{document.body.classList.toggle("v-book",b.dataset.v==="book");document.body.classList.toggle("v-ans",b.dataset.v==="ans");document.querySelectorAll("#sw button").forEach(x=>x.setAttribute("aria-pressed",x===b));window.scrollTo({top:0})})}
   document.title=D.t||"Водоспад відповідей";$("ttl").textContent=D.t||"Водоспад відповідей";
   const draft=LS.get("vd:"+D.r,{});SENT=!!draft.sent;
   const prev=LS.get("vd:me",{});if(prev.name)$("pname").value=prev.name;if(prev.cls)$("pcls").value=prev.cls;if(D.c&&!prev.cls)$("pcls").value=D.c;
@@ -89,15 +115,18 @@ else{
   D.q.forEach((q,i)=>{const t=$("a"+i);const up=()=>{$("c"+i).textContent=t.value.length+" / 600";const d=LS.get("vd:"+D.r,{});d.a=d.a||[];d.a[i]=t.value;LS.set("vd:"+D.r,d)};t.oninput=up;up()});
   if(SENT)lock("✓ Ти вже здав(ла) відповіді з цього пристрою. Чекай на водоспад на екрані вчителя! 🌊");
 }
+function bookUrl(u){let m=u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
+  m=u.match(/drive\.google\.com\/open\?id=([^&#]+)/);if(m)return `https://drive.google.com/file/d/${m[1]}/preview`;
+  m=u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([^/?#]+)/);if(m)return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;return u}
 function lock(t){D.q.forEach((q,i)=>$("a"+i).disabled=true);$("send").hidden=true;$("msg").innerHTML=`<p class="msg ok">${t}</p>`}
 $("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value.trim();if(nm.length<3||!c){$("startErr").hidden=false;return}
   ME={name:nm.slice(0,60),cls:c.slice(0,10)};LS.set("vd:me",ME);$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();
-  const t=$("a0");if(t&&!SENT)t.focus()};
+  const t=$("a0");if(t&&!SENT&&t.offsetParent)t.focus()};
 $("send").onclick=async()=>{if(SENT)return;const a=D.q.map((q,i)=>$("a"+i).value.trim());const empty=a.filter(x=>x.length<3).length;
   if(empty){$("msg").innerHTML=`<p class="msg bad">Дай відповідь на всі питання (порожніх: ${empty}).</p>`;return}
   $("send").disabled=true;$("msg").innerHTML='<p class="msg info">Надсилаю…</p>';
   const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
-  const rec={rid:D.r,name:ME.name,cls:ME.cls,ans:a,score:a.length,max:D.q.length,ts:{".sv":"timestamp"},away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  const rec={rid:D.r,name:ME.name,cls:ME.cls,ans:a,score:a.length,max:D.q.length,ts:{".sv":"timestamp"},away:AC.away,awaySec:Math.round(awayMs/1000),book:AC.book,bookSec:Math.round(AC.bookMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
   try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
     SENT=true;const d=LS.get("vd:"+D.r,{});d.sent=true;LS.set("vd:"+D.r,d);lock("✓ Відповіді здано! Чекай на водоспад на екрані вчителя 🌊")}
   catch(e){$("send").disabled=false;$("msg").innerHTML='<p class="msg bad">Не вдалося надіслати. Перевір інтернет і натисни ще раз.</p>'}};

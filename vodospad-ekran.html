@@ -89,6 +89,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <h2>➕ Новий водоспад</h2>
       <div class="grid2"><div><label class="lbl" for="nt">Назва (тема уроку)</label><input type="text" id="nt" maxlength="80" placeholder="§ 12. Водневий показник pH"></div>
         <div><label class="lbl" for="nc">Клас (необов'язково)</label><input type="text" id="nc" maxlength="10" placeholder="9-А"></div></div>
+      <div><label class="lbl" for="nu">📖 Підручник — посилання (необов'язково)</label><input type="text" id="nu" maxlength="500" placeholder="https://drive.google.com/file/d/…/view">
+        <small style="color:var(--muted);display:block;margin-top:4px">Підручник відкриється прямо в картці учня, поруч із питаннями. Найнадійніше — PDF у Google Диску з доступом «Усі, хто має посилання».</small></div>
       <span class="lbl">Питання (від 1 до 8)</span>
       <div id="qlist" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="row"><button class="btn ghost" id="addQ" type="button">+ Ще питання</button><button class="btn ok" id="save" type="button">💾 Зберегти й отримати посилання</button></div>
@@ -147,20 +149,23 @@ function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}
   $("qlist").querySelectorAll("textarea").forEach(t=>t.oninput=()=>QS[+t.dataset.i]=t.value);
   $("qlist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{QS.splice(+b.dataset.d,1);drawQ()})}
 $("addQ").onclick=()=>{if(QS.length<8){QS.push("");drawQ()}};
-const link=s=>PUPIL+"#d="+enc({r:s.id,t:s.t,c:s.c||"",q:s.q});
+const link=s=>PUPIL+"#d="+enc({r:s.id,t:s.t,c:s.c||"",q:s.q,u:s.u||""});
 async function copyLink(s){const u=link(s);try{await navigator.clipboard.writeText(u);toast("✓ Посилання скопійовано — вставте його в Classroom або чат")}catch(e){prompt("Скопіюйте посилання для учнів:",u)}}
-$("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
+$("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),u=$("nu").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
   if(!t||!q.length){$("saveMsg").innerHTML='<p class="err">Вкажіть назву й хоча б одне питання.</p>';return}
-  const id="v"+Date.now().toString(36);const s={id,t,c,q,created:Date.now()};
-  try{await saveSet(id,s);SETS[id]=s;QS=["",""];$("nt").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
+  const id="v"+Date.now().toString(36);if(u&&!/^https?:\/\//.test(u)){$("saveMsg").innerHTML='<p class="err">Посилання на підручник має починатися з https://</p>';return}
+  const s={id,t,c,q,u,created:Date.now()};
+  try{await saveSet(id,s);SETS[id]=s;QS=["",""];$("nt").value="";$("nu").value="";drawQ();drawSets();$("saveMsg").innerHTML="";copyLink(s)}catch(e){$("saveMsg").innerHTML='<p class="err">Не вдалося зберегти. Перевірте інтернет.</p>'}};
 function answersOf(id){const by={};Object.values(DATA).forEach(x=>{if(x.rid!==id)return;const k=(x.name||"").trim().toLowerCase()+"|"+(x.cls||"").trim().toLowerCase();if(!by[k]||(x.ts||0)>(by[k].ts||0))by[k]=x});return Object.values(by).sort((a,b)=>(a.ts||0)-(b.ts||0))}
 function drawSets(soft){if(soft&&!$("listView").offsetParent)return;const arr=Object.values(SETS).sort((a,b)=>b.created-a.created);
   $("sets").innerHTML=arr.length?arr.map(s=>`<div class="set"><h3>${esc(s.t)}</h3><small>${s.c?esc(s.c)+" · ":""}${new Date(s.created).toLocaleDateString("uk-UA")} · здали: ${answersOf(s.id).length}</small>
-    <ol>${s.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
-    <div class="row"><button class="btn" type="button" data-open="${s.id}">▶ Екран</button><button class="btn ghost" type="button" data-copy="${s.id}">📋 Посилання</button><button class="btn del" type="button" data-del="${s.id}" aria-label="Видалити">🗑</button></div></div>`).join("")
+    <ol>${s.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol><small>${s.u?"📖 Підручник прикріплено":"📖 Без підручника"}</small>
+    <div class="row"><button class="btn" type="button" data-open="${s.id}">▶ Екран</button><button class="btn ghost" type="button" data-copy="${s.id}">📋 Посилання</button><button class="btn ghost" type="button" data-book="${s.id}">📖 ${s.u?"Змінити":"Додати"} підручник</button><button class="btn del" type="button" data-del="${s.id}" aria-label="Видалити">🗑</button></div></div>`).join("")
     :'<div class="empty">Ще немає водоспадів. Створіть перший вище ☝️</div>';
   $("sets").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openStage(b.dataset.open));
   $("sets").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyLink(SETS[b.dataset.copy]));
+  $("sets").querySelectorAll("[data-book]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.book];const u=prompt("Посилання на підручник (PDF у Google Диску або сайт). Порожнє — прибрати:",s.u||"");if(u===null)return;
+    const v=u.trim();if(v&&!/^https?:\/\//.test(v)){toast("Посилання має починатися з https://");return}s.u=v;await saveSet(s.id,s);drawSets();copyLink(s);toast("✓ Збережено. Надішліть учням НОВЕ посилання — його вже скопійовано")});
   $("sets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const s=SETS[b.dataset.del];if(!confirm(`Видалити «${s.t}»? Відповіді учнів залишаться в базі.`))return;await saveSet(s.id,null);delete SETS[s.id];drawSets()})}
 
 /* ---------- сцена ---------- */
