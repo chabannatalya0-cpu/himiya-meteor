@@ -145,6 +145,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const WORK_ID="vodospad";
 const PUPIL=location.href.replace(/vodospad-ekran\.html.*$/,"vodospad.html");
+/* ?v= замість #v=: нова адреса — браузер завжди бере свіжу сторінку, а не збережену стару копію */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -189,7 +190,7 @@ function drawQ(){$("qlist").innerHTML=QS.map((q,i)=>`<div class="qrow"><b>${i+1}
   $("qlist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{QS.splice(+b.dataset.d,1);drawQ()})}
 $("addQ").onclick=()=>{if(QS.length<8){QS.push("");drawQ()}};
 /* Коротке посилання: питання й підручник сторінка учня бере з бази, тож після зміни підручника посилання лишається тим самим */
-const link=s=>PUPIL+"#v="+s.id;
+const link=s=>PUPIL+"?v="+s.id;
 async function copyLink(s){const u=link(s);try{await navigator.clipboard.writeText(u);toast("✓ Посилання скопійовано — вставте його в Classroom або чат")}catch(e){prompt("Скопіюйте посилання для учнів:",u)}}
 $("save").onclick=async()=>{const t=$("nt").value.trim(),c=$("nc").value.trim(),u=$("nu").value.trim(),q=QS.map(x=>x.trim()).filter(Boolean);
   if(!t||!q.length){$("saveMsg").innerHTML='<p class="err">Вкажіть назву й хоча б одне питання.</p>';return}

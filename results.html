@@ -208,7 +208,7 @@ async function loadVods(){
     VW=arr.map(s=>{const d=new Date(s.created||Date.now()),cls=((s.c||"").match(/\d+/)||[""])[0];
       return {id:"vd-"+s.id,vid:s.id,node:s.n||"vodospad",vod:s,cls,
         date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,
-        url:SITE+"vodospad.html#v="+s.id,
+        url:SITE+"vodospad.html?v="+s.id,
         type:"Водоспад відповідей",label:(cls?cls+" кл. · ":"")+"🌊 "+s.t,
         title:`Водоспад відповідей «${s.t}»${s.c?" ("+s.c+")":""}`,subject:"Хімія · водоспад відповідей"+(s.c?" · "+s.c:"")}});
   }catch(e){}

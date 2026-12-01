@@ -104,7 +104,7 @@ document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.h
 let D=null,ME={},SENT=false;
 function badLink(t){$("start").hidden=true;$("bad").hidden=false;if(t)$("badT").textContent=t}
 /* Коротке посилання #v=<id>: питання беремо з бази (список водоспадів відкритий для читання). Довге #d=… — питання вшиті в посилання (старі посилання працюють і далі). */
-(async()=>{const mv=location.hash.match(/[#&]v=([\w-]{3,40})/),md=location.hash.match(/d=([^&]+)/);
+(async()=>{const mv=(location.search+location.hash).match(/[?#&]v=([\w-]{3,40})/),md=location.hash.match(/d=([^&]+)/);
   if(mv){$("start").hidden=true;$("loading").hidden=false;
     try{const r=await fetch(`${FIREBASE_URL}/worksheets/${WORK_ID}/sets/${mv[1]}.json`);if(!r.ok)throw new Error(r.status);const s=await r.json();
       $("loading").hidden=true;if(!s||!Array.isArray(s.q)){badLink("Такого водоспаду немає — можливо, вчитель його видалив. Перевір посилання.");return}
