@@ -122,6 +122,7 @@ const WORKS=[
   {id:"soli8",date:"2026-12-04",cls:"8",url:"soli8.html",type:"Аркуш",label:"8 кл. · Солі (інтерактивна картка)",title:"Інтерактивна картка «Солі» (8 клас, § 17)",subject:"Хімія · 8 клас · солі"},
   {id:"ph9iony",date:"2026-12-04",cls:"9",url:"ph9iony.html",type:"Аркуш",label:"9 кл. · § 14–15 Виявлення йонів",title:"Картка «§ 14–15 крок за кроком» — виявлення йонів, реакції йонного обміну в природі, водопідготовка (9 клас)",subject:"Хімія · 9 клас · йони"},
   {id:"nd8voden",date:"2026-12-04",cls:"8",url:"nd8voden.html",type:"Дослідження",label:"8 кл. · НД №5 Досліджуємо водень",title:"Навчальне дослідження № 5 «Досліджуємо водень» (8 клас)",subject:"Хімія · 8 клас · водень"},
+  {id:"kr10vugl",date:"2026-12-04",cls:"10",url:"kr10vugl.html",type:"Контрольна",label:"10 кл. · КР №1 Вуглеводні",title:"Контрольна робота № 1 «Вуглеводні» (10 клас, § 5–12)",subject:"Хімія · 10 клас · контрольна"},
   {id:"diag7elem",date:"2026-12-04",cls:"7",url:"diag7.html",type:"Діагностика",label:"7 кл. · Діагностична: від елементів до сполук",title:"Діагностична робота «Від хімічних елементів до хімічних сполук» (7 клас, § 5–10)",subject:"Хімія · 7 клас · діагностика"},
   {id:"ph9kartka",date:"2026-12-01",cls:"9",url:"ph9kartka.html",type:"Аркуш",label:"9 кл. · § 12 крок за кроком",title:"Картка «§ 12 крок за кроком» — кислотність розчинів, pH (9 клас)",subject:"Хімія · 9 клас · pH"},
   {id:"khto8vod",date:"2026-12-01",cls:"8",url:"khto8vod.html",type:"Тест",label:"8 кл. · Хто правий? Водень",title:"Інтерактивний тест «Хто правий?» — Гідроген. Водень: властивості та одержання (8 клас)",subject:"Хімія · 8 клас · водень"},
@@ -359,21 +360,24 @@ function render(){
       <td style="font-size:13px;max-width:260px">${esc(x.refl||"")}</td>
       <td><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="9" class="muted">Ще ніхто не здав.</td></tr>';
-  } else if(work.id==="diag7elem"){
+  } else if(work.id==="diag7elem"||work.id==="kr10vugl"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
     const sk={};best.forEach(x=>(x.skills||"").split(" | ").forEach(t=>{const m=t.match(/^(.+?): (\d+)%/);if(!m)return;sk[m[1]]=sk[m[1]]||[0,0];sk[m[1]][0]+=+m[2];sk[m[1]][1]++}));
     $("hardTitle").textContent="Уміння класу (середній % виконання)"; $("hardHint").textContent="Від найслабшого до найсильнішого — що варто повторити першим.";
     const hs=Object.entries(sk).map(([n,v])=>[n,Math.round(v[0]/v[1])]).sort((a,b)=>a[1]-b[1]);
+    if(work.id==="kr10vugl"){const T={"1":"Загальні формули, властивості","2":"Класифікація","3":"Номенклатура","4":"Рівняння реакцій","5":"Ізомерія","6":"Формула за густиною","7":"Формула за продуктами згоряння"},ag={};
+      best.forEach(x=>(x.qs||"").split(" | ").forEach(t=>{const m=t.match(/^([✓✗]) (\d)/);if(!m)return;const k=T[m[2]];ag[k]=ag[k]||[0,0];ag[k][1]++;if(m[1]==="✓")ag[k][0]++}));
+      hs.length=0;Object.entries(ag).forEach(([n,v])=>hs.push([n,Math.round(v[0]/v[1]*100)]));hs.sort((a,b)=>a[1]-b[1]);$("hardTitle").textContent="Завдання: % правильних відповідей класу"}
     $("hard").innerHTML=hs.length?hs.map(([n,v])=>`<span class="chip">${v<50?"🔴":v<80?"🟡":"🟢"} ${esc(n)} <small>${v}%</small></span>`).join(""):'<span class="muted">Ще немає даних</span>';
     const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>Рівні 1–4</th><th>Уміння й самооцінка</th><th>Самостійність</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>Рівні 1–4</th><th>${work.id==="kr10vugl"?"Самооцінка":"Уміння й самооцінка"}</th><th>Самостійність</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
     $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
       const warn=(x.away||0)>=3||(x.paste||0)>0;
       const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · час роботи: ${mm(x.durSec)}${x.timeUp?" · ⏰ час вийшов":""}`;
       return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
       <td class="mono">${esc(String(x.parts||"").replace(/\./g,","))}</td>
-      <td style="font-size:13px"><details><summary>Збіг самооцінки: ${x.selfMatch??"—"} з 5</summary><div class="work">${(x.skills||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td>
+      ${work.id==="kr10vugl"?`<td style="font-size:13px">${esc(x.self||"")}</td>`:`<td style="font-size:13px"><details><summary>Збіг самооцінки: ${x.selfMatch??"—"} з 5</summary><div class="work">${(x.skills||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td>`}
       <td style="font-size:13px;${warn?"color:#b91c1c;font-weight:700":""}">${esc(ac)}</td>
       <td><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="8" class="muted">Ще ніхто не здав.</td></tr>';
@@ -1097,7 +1101,7 @@ function csv(){
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
   else if(work.id==="nd8voden"||work.id==="soli8"||work.id==="spyrty10"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.refl,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
-  else if(work.id==="diag7elem"){lines=[["Учень","Клас","Бали (з 12)","Рівні 1–4","Уміння (%) і самооцінка","Збіг самооцінки (з 5)","Час вийшов","Виходів","Поза сторінкою, с","Тривалість, с","Відповіді","Дата"]]
+  else if(work.id==="diag7elem"||work.id==="kr10vugl"){lines=[["Учень","Клас","Бали (з 12)","Рівні 1–4","Уміння (%) і самооцінка","Збіг самооцінки (з 5)","Час вийшов","Виходів","Поза сторінкою, с","Тривалість, с","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.skills,x.selfMatch,x.timeUp?"так":"ні",x.away||0,x.awaySec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="ph9kartka"||work.id==="ph9iony"){lines=[["Учень","Клас","Бали (з 12)","Бали за частини","Читання","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.read,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
