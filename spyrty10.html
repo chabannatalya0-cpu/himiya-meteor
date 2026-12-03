@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OH-місія: спирти</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* "OH-mission": white lab page with a magenta hydroxyl accent (the OH group is always drawn in magenta), each mission a card with structural formulas drawn as clean skeletal-ish condensed diagrams. */
+:root{color-scheme:light;--ink:#1b1f3b;--muted:#5d6380;--line:#e7e5f2;--oh:#db2777;--ohb:#fdf2f8;--c:#4f46e5;--cb:#eef2ff;--ok:#16a34a;--bad:#dc2626;--sun:#facc15;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.45;-webkit-user-select:none;user-select:none;min-height:100vh;
+  background-image:radial-gradient(circle at 0 0,#fce7f3 0,transparent 30%),radial-gradient(circle at 100% 30%,#e0e7ff 0,transparent 30%);background-attachment:fixed}
+input{-webkit-user-select:text;user-select:text}
+.wrap{max-width:920px;margin:0 auto;padding-block:14px 60px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.hero{border-radius:26px;padding:20px;background:#fff;border:2px solid var(--line);box-shadow:0 10px 28px rgba(27,31,59,.07);position:relative;overflow:hidden}
+.hero .big{position:absolute;right:14px;top:6px;font:800 clamp(54px,12vw,96px)/1 var(--f-display);color:var(--oh);opacity:.14}
+.eyebrow{font:800 11.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--oh)}
+h1{margin:6px 0;font-family:var(--f-display);font-size:clamp(22px,4.4vw,34px);line-height:1.12}
+h1 em{font-style:normal;color:var(--oh)}
+.hero p{margin:0;color:var(--muted);max-width:640px}
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 14px rgba(27,31,59,.08)}
+.bar b{font:800 20px var(--f-display);color:var(--oh)}
+.prog{flex:1;min-width:90px;max-width:300px;height:10px;border-radius:99px;background:#efeef6;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--oh));transition:width .3s}
+.honest{font-size:13.5px;color:var(--muted);text-align:center;margin:0}
+.st{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(27,31,59,.06)}
+.st.lock{opacity:.6}.st.done{border-color:#86efac}
+.st>header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,var(--ohb),#fff 70%);border-bottom:2px solid var(--line)}
+.st.done>header{background:linear-gradient(90deg,#f0fdf4,#fff 70%)}
+.st>header .no{flex:none;font:800 14px var(--f-mono);background:var(--oh);color:#fff;border-radius:10px;padding:6px 10px}
+.st.done>header .no{background:var(--ok)}
+.st>header h2{margin:0;font-size:clamp(16px,2.6vw,19px);flex:1;line-height:1.25}
+.st>header .pts{font:800 12px var(--f-mono);color:var(--oh);white-space:nowrap}
+.sb{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.lockmsg{padding:12px 16px;color:var(--muted);font-weight:700}
+.tip{background:var(--cb);border-left:5px solid var(--c);border-radius:12px;padding:10px 12px}
+.tip p{margin:0}.tip p+p{margin-top:6px}
+.tip b{color:#3730a3}
+.ohc{color:var(--oh);font-weight:800}
+.it{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.it p{margin:0;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opts.pics{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.op{font:600 15px var(--f-body);text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;color:var(--ink)}
+.op[aria-pressed="true"]{border-color:var(--oh);background:var(--ohb)}
+.op.ok{border-color:var(--ok);background:#dcfce7}.op.no{border-color:var(--bad);background:#fee2e2}.op.miss{border-color:var(--ok);border-style:dashed}
+.op[disabled]{cursor:default}
+.op svg{height:auto;display:block;margin:0 auto}
+.ln{line-height:2.2;font-weight:600}
+select.s{font:700 15px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:4px 6px;background:#fefce8;color:var(--ink);max-width:100%}
+input.v{font:800 17px var(--f-mono);width:80px;padding:5px 8px;border-radius:10px;border:2px solid var(--ink);text-align:center}
+.ok-f{border-color:var(--ok)!important;background:#dcfce7!important}.no-f{border-color:var(--bad)!important;background:#fee2e2!important}
+.fix{font:800 13px var(--f-body);color:var(--ok)}
+.mol{display:flex;justify-content:center;background:#fafaff;border:2px dashed #c7d2fe;border-radius:14px;padding:6px}
+.mol svg{max-width:440px;height:auto}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.pair>span{font:800 20px var(--f-display);color:var(--muted)}
+@media (max-width:560px){.pair{grid-template-columns:1fr}.pair>span{text-align:center}}
+.binrows{display:flex;flex-direction:column;gap:6px}
+.br{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.br.ok{border-color:var(--ok);background:#f0fdf4}.br.no{border-color:var(--bad);background:#fef2f2}
+.br .f{font:800 19px var(--f-body)}
+.br .f sub{font-size:.65em}
+.br .mol{border:0;background:none;padding:0}.br .mol svg{max-width:300px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{font:700 14px var(--f-body);border:0;background:#fff;padding:7px 10px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--sun)}
+.seg button[disabled]{cursor:default}
+@media (max-width:560px){.br{grid-template-columns:1fr}}
+.tf{display:flex;gap:6px}.tf .op{flex:1;text-align:center;font-weight:800}
+.why{font-size:14px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.btn{font-family:var(--f-display);font-size:13.5px;border:0;border-radius:14px;padding:11px 16px;cursor:pointer;color:#fff;background:var(--oh);box-shadow:0 4px 0 #9d174d}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9d174d}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #14532d}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fb{font-weight:800;border-radius:12px;padding:9px 12px}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.bad{background:#fee2e2;color:#7f1d1d}.fb.info{background:var(--cb);color:#3730a3}
+table.hom{width:100%;border-collapse:separate;border-spacing:3px;font-size:15px}
+table.hom th{font-size:12.5px;color:var(--muted);text-align:left;padding:3px 6px}
+table.hom td{background:#f8fafc;border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;font-weight:700}
+.final{font:800 40px var(--f-display);color:var(--ok)}
+.self{display:flex;gap:8px;flex-wrap:wrap}
+.self button{font:inherit;font-size:15px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.self button[aria-pressed="true"]{background:#fef08a}
+.msg{font-weight:700;padding:10px 13px;border-radius:12px;margin:0}
+.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}.msg.info{background:var(--cb);color:#3730a3}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(27,31,59,.5);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.ovc{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px;margin:auto}
+.ovc h2{margin:0;font-family:var(--f-display);font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text],select.full{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #cbd5e1;width:100%;background:#fff;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero"><span class="big">–OH</span><span class="eyebrow">Хімія · 10 клас · спирти</span><h1><em>OH</em>-місія: спирти</h1>
+    <p>Гідроксильна група, гомологічний ряд, номенклатура та ізомерія насичених одноатомних спиртів. П'ять місій відкриваються по черзі. Разом 12 балів.</p></section>
+  <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span>Бали: <b id="score">0</b> / 12</span></div>
+  <p class="honest">🔒 У кожного учня свої формули й молекули. Копіювання вимкнено, вихід зі сторінки фіксується в журналі вчителя.</p>
+  <div id="sts" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<div class="overlay" id="start"><div class="ovc"><h2>🧪 OH-місія</h2>
+  <p style="margin:0">Перед кожною місією — коротка підказка-теорія. Читай її уважно: саме вона допоможе виконати завдання.</p>
+  <div class="grid2"><div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+   <div><label class="lbl" for="pcls">Клас</label><select class="full" id="pcls"><option value="">— обери —</option><option>10-А</option><option>10-Б</option><option>Інший</option></select></div></div>
+  <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та обери клас.</p>
+  <div class="row"><button class="btn" id="startBtn" type="button">Почати місію</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="spyrty10";
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fml=s=>esc(s).replace(/(\d+)/g,"<sub>$1</sub>");
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено")});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+
+/* ---------- структурні формули ---------- */
+const M={
+ "метанол":{ch:"C",s:[[0,"OH","r"]]},"етанол":{ch:"CC",s:[[1,"OH","r"]]},
+ "пропан-1-ол":{ch:"CCC",s:[[2,"OH","r"]]},"пропан-2-ол":{ch:"CCC",s:[[1,"OH","u"]]},
+ "бутан-1-ол":{ch:"CCCC",s:[[0,"OH","l"]]},"бутан-2-ол":{ch:"CCCC",s:[[2,"OH","u"]]},
+ "2-метилпропан-1-ол":{ch:"CCC",s:[[0,"OH","l"],[1,"CH3","d"]]},"2-метилпропан-2-ол":{ch:"CCC",s:[[1,"OH","u"],[1,"CH3","d"]]},
+ "пентан-1-ол":{ch:"CCCCC",s:[[4,"OH","r"]]},"пентан-2-ол":{ch:"CCCCC",s:[[3,"OH","u"]]},"пентан-3-ол":{ch:"CCCCC",s:[[2,"OH","d"]]},
+ "3-метилбутан-1-ол":{ch:"CCCC",s:[[3,"OH","r"],[1,"CH3","u"]]},"2-метилбутан-2-ол":{ch:"CCCC",s:[[1,"OH","u"],[1,"CH3","d"]]},
+ "3-метилбутан-2-ол":{ch:"CCCC",s:[[2,"OH","u"],[1,"CH3","d"]]},"2-метилбутан-1-ол":{ch:"CCCC",s:[[0,"OH","l"],[1,"CH3","d"]]},
+ "4-метилпентан-2-ол":{ch:"CCCCC",s:[[1,"OH","u"],[3,"CH3","d"]]},"гексан-3-ол":{ch:"CCCCCC",s:[[3,"OH","u"]]},
+ "бутан-2-ол*":{ch:"CCC",s:[[0,"CH3","d"],[1,"OH","u"]]},
+ "метоксиметан":{ch:"COC",s:[]},"метоксиетан":{ch:"COCC",s:[]},"етоксиетан":{ch:"CCOCC",s:[]},"1-метоксипропан":{ch:"COCCC",s:[]},"2-метоксипропан":{ch:"CCC",s:[[1,"OCH3","u"]]}};
+const subTxt=t=>{const p=String(t).split(/(\d+)/);return p.map((x,i)=>i%2?`<tspan font-size="11" dy="4">${x}</tspan><tspan dy="-4"></tspan>`:x).join("")};
+function struct(name){const m=M[name],ch=m.ch.split(""),X=i=>i*62,Y=0;const nodes=[];
+  ch.forEach((a,i)=>{const nb=(i>0?1:0)+(i<ch.length-1?1:0),sb=m.s.filter(s=>s[0]===i).length;const h=a==="C"?4-nb-sb:0;nodes.push({x:X(i),y:Y,t:a==="C"?"C"+(h?"H"+(h>1?h:""):""):"O",oh:a==="O"})});
+  const subs=m.s.map(([i,t,d])=>{const x=X(i)+(d==="l"?-62:d==="r"?62:0),y=Y+(d==="u"?-46:d==="d"?46:0);return {x,y,t,oh:t==="OH"||t==="OCH3",from:i,d}});
+  const all=[...nodes,...subs],minx=Math.min(...all.map(n=>n.x))-34,maxx=Math.max(...all.map(n=>n.x))+34,miny=-64,maxy=64;
+  let s=`<svg viewBox="${minx} ${miny} ${maxx-minx} ${maxy-miny}" style="width:min(100%,${Math.round((maxx-minx)*1.15)}px)" role="img" aria-label="Структурна формула">`;
+  const line=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>`;
+  for(let i=0;i<nodes.length-1;i++)s+=line(nodes[i].x+24,0,nodes[i+1].x-24,0);
+  subs.forEach(b=>{const a=nodes[b.from];if(b.d==="u")s+=line(a.x,-12,a.x,b.y+12);else if(b.d==="d")s+=line(a.x,12,a.x,b.y-12);else if(b.d==="l")s+=line(a.x-24,0,b.x+20,0);else s+=line(a.x+24,0,b.x-20,0)});
+  all.forEach(n=>{const lbl=n.t==="OCH3"?"OCH3":n.t;s+=`<text x="${n.x}" y="${n.y+6}" text-anchor="middle" font-size="18" font-weight="800" font-family="Golos Text,sans-serif" fill="${n.oh?"#db2777":"#1b1f3b"}">${subTxt(lbl)}</text>`});
+  return s+"</svg>"}
+
+/* ---------- дані ---------- */
+const NOTAL=[["CH3-O-CH3","етер"],["C2H6","алкан"],["CH3COOH","карбонова кислота"],["NaOH","луг"],["C3H6","алкен"],["HCHO","альдегід"]];
+const AL=["CH3OH","C2H5OH","C3H7OH","C4H9OH","C5H11OH"];
+const SORT1=shuf([...shuf(AL).slice(0,4).map(f=>[f,0]),...shuf(NOTAL).slice(0,4).map(f=>[f[0],1])]);
+const HN=["метанол","етанол","пропан-1-ол","бутан-1-ол","пентан-1-ол","гексан-1-ол","гептан-1-ол","октан-1-ол","нонан-1-ол","декан-1-ол"];
+const myN=shuf([3,4,5,6,7,8,9,10]).slice(0,2).sort((a,b)=>a-b);
+const fOf=n=>`C${n>1?n:""}H${2*n+1}OH`;
+const DIST={"бутан-2-ол":["бутан-3-ол","1-метилпропан-1-ол","бутан-1-ол"],"2-метилпропан-1-ол":["2-метилпропан-3-ол","бутан-1-ол","2-метилпропан-2-ол"],
+ "2-метилпропан-2-ол":["2,2-диметилетанол","бутан-2-ол","2-метилпропан-1-ол"],"пентан-2-ол":["пентан-4-ол","пентан-3-ол","пентан-1-ол"],"пентан-3-ол":["пентан-2-ол","пентан-1-ол","3-метилбутан-1-ол"],
+ "3-метилбутан-1-ол":["2-метилбутан-4-ол","3-метилбутан-4-ол","2-метилбутан-1-ол"],"2-метилбутан-2-ол":["3-метилбутан-3-ол","2-метилбутан-3-ол","пентан-2-ол"],
+ "3-метилбутан-2-ол":["2-метилбутан-3-ол","3-метилбутан-3-ол","2-метилбутан-2-ол"],"4-метилпентан-2-ол":["2-метилпентан-4-ол","4-метилпентан-4-ол","гексан-2-ол"],
+ "гексан-3-ол":["гексан-4-ол","гексан-2-ол","пентан-3-ол"],"2-метилбутан-1-ол":["3-метилбутан-1-ол","2-метилбутан-4-ол","пентан-1-ол"],"бутан-2-ол*":["1-метилпропан-2-ол","пропан-2-ол","бутан-3-ол"]};
+const NAMEPOOL=Object.keys(DIST).filter(k=>k!=="бутан-2-ол*");
+const myS2N=[...shuf(NAMEPOOL).slice(0,2),"бутан-2-ол*"];
+const myN2S=pick(NAMEPOOL.filter(n=>!myS2N.includes(n)&&DIST[n].filter(d=>M[d]).length>=2));
+const ERRN=pick([["3-метилбутан-1-ол","2-метилбутан-4-ол"],["бутан-2-ол","бутан-3-ол"],["4-метилпентан-2-ол","2-метилпентан-4-ол"],["пентан-2-ол","пентан-4-ол"]]);
+const ISO_OK=["бутан-2-ол","2-метилпропан-1-ол","2-метилпропан-2-ол","етоксиетан","1-метоксипропан","2-метоксипропан"],ISO_NO=["пропан-1-ол","пентан-1-ол","метоксиетан","пропан-2-ол"];
+const myISO=shuf([...shuf(ISO_OK).slice(0,4).map(n=>[n,0]),...shuf(ISO_NO).slice(0,2).map(n=>[n,1])]);
+const ITYPE=["положення гідроксильної групи","карбонового ланцюга","міжкласова"];
+const PAIRS=[pick([["пропан-1-ол","пропан-2-ол"],["бутан-1-ол","бутан-2-ол"],["пентан-2-ол","пентан-3-ол"]]).concat(0),pick([["бутан-1-ол","2-метилпропан-1-ол"],["3-метилбутан-1-ол","пентан-1-ол"],["бутан-2-ол","2-метилпропан-2-ол"]]).concat(1),pick([["етанол","метоксиметан"],["пропан-1-ол","метоксиетан"],["бутан-1-ол","етоксиетан"]]).concat(2)];
+const nm=n=>n.replace("*","");
+
+const S=[
+ {id:"m1",no:"1",title:"Знайомимося з гідроксильною групою",pts:2,
+  tip:`<p><b>Спирти</b> — органічні речовини, молекули яких містять одну або кілька <b>гідроксильних груп <span class="ohc">–OH</span></b>, сполучених із насиченим атомом Карбону.</p>
+   <p><b>Насичені одноатомні спирти</b> мають одну групу <span class="ohc">–OH</span> і вуглеводневий залишок без кратних зв'язків. Загальна формула: <b>C<sub>n</sub>H<sub>2n+1</sub><span class="ohc">OH</span></b> (або C<sub>n</sub>H<sub>2n+2</sub>O).</p>
+   <p>⚠️ Не кожна речовина з «OH» — спирт! NaOH — це луг (йонна сполука), а в CH₃COOH група OH входить до складу карбоксильної групи –COOH.</p>`,
+  items:()=>[{t:"bins",id:"a1",q:"Розсортуй речовини: спирт чи ні?",rows:SORT1.map(([f,k])=>({h:`<span class="f">${fml(f.replace(/-/g,"–"))}</span>`,k,lab:f})),opts:["Спирт","Не спирт"],pts:1},
+   {t:"ch",id:"a2",q:"Функціональна група спиртів — це…",o:["гідроксильна група –OH","карбоксильна група –COOH","карбонільна група C=O","аміногрупа –NH₂"],pts:.5},
+   {t:"ch",id:"a3",q:"Загальна формула насичених одноатомних спиртів:",o:["CₙH₂ₙ₊₁OH","CₙH₂ₙOH","CₙH₂ₙ₋₁OH","CₙH₂ₙ₊₂OH"],pts:.5}]},
+ {id:"m2",no:"2",title:"Гомологічний ряд",pts:2,
+  tip:`<p>Спирти утворюють <b>гомологічний ряд</b>: кожен наступний член відрізняється на групу <b>CH₂</b> (гомологічну різницю).</p>
+   <table class="hom"><thead><tr><th>n</th><th>Формула</th><th>Назва</th></tr></thead><tbody>${[1,2].map(n=>`<tr><td>${n}</td><td>${fml(fOf(n))}</td><td>${HN[n-1]}</td></tr>`).join("")}<tr><td>…</td><td>CₙH₂ₙ₊₁OH</td><td>назва алкану + суфікс <b>-ол</b></td></tr></tbody></table>
+   <p>Відносна молекулярна маса: <b>Mᵣ(CₙH₂ₙ₊₁OH) = 12n + (2n+1) + 16 + 1 = 14n + 18</b>.</p>`,
+  items:()=>myN.flatMap((n,i)=>[{t:"gap",id:"b"+i+"f",pre:`Спирт із <b>${n}</b> атомами Карбону (OH біля першого атома): формула`,o:[fOf(n),`C${n}H${2*n}OH`,`C${n}H${2*n+2}OH`],k:0,post:"",pts:.25,sub:1},
+   {t:"gap",id:"b"+i+"n",pre:"назва",o:[HN[n-1],HN[n-1].replace("-1-ол","-2-ол"),HN[n-2]],ans:HN[n-1],post:"",pts:.25},
+   {t:"num",id:"b"+i+"m",pre:"Mᵣ =",k:14*n+18,post:"",pts:.5}])},
+ {id:"m3",no:"3",title:"Номенклатура: даємо назви",pts:4,
+  tip:`<p><b>Як назвати спирт за систематичною номенклатурою:</b></p>
+   <p>1) Обери <b>найдовший карбоновий ланцюг</b>, що містить атом Карбону з групою <span class="ohc">–OH</span> (увага: ланцюг на малюнку може «згинатися»!).</p>
+   <p>2) Пронумеруй його з того кінця, <b>до якого ближче група <span class="ohc">–OH</span></b>.</p>
+   <p>3) Назви замісники (метил-) з номерами, потім назву алкану, а в кінці — номер атома з <span class="ohc">–OH</span> і суфікс <b>-ол</b>. Наприклад: CH₃–CH(<span class="ohc">OH</span>)–CH₂–CH₃ → <b>бутан-2-ол</b>.</p>`,
+  items:()=>[...myS2N.map((n,i)=>({t:"ch",id:"c"+i,q:`Назви спирт:`,pic:struct(n),o:[nm(n),...DIST[n]],pts:.75})),
+   {t:"ch",id:"c3",q:`Обери структурну формулу речовини <span class="ohc">${myN2S}</span>:`,pics:1,o:[struct(myN2S),...shuf(DIST[myN2S].filter(d=>M[d])).slice(0,2).map(struct)],pts:.75},
+   {t:"ch",id:"c4",q:`Учень назвав речовину «${ERRN[1]}». Яка помилка?`,o:[`Нумерувати треба з іншого кінця, ближчого до –OH; правильно: ${ERRN[0]}`,"Помилки немає","Треба писати суфікс -ал замість -ол","Неправильно обрано головний ланцюг: це алкан"],pts:.5},
+   {t:"gap",id:"c5",pre:"Головний ланцюг нумерують з того кінця, до якого ближче",o:["гідроксильна група","метильна група","найдовша гілка","атом Гідрогену"],k:0,post:".",pts:.5}]},
+ {id:"m4",no:"4",title:"Ізомерія: однаковий склад — різна будова",pts:3,
+  tip:`<p><b>Ізомери</b> мають однаковий склад (молекулярну формулу), але різну будову. Для спиртів є три види:</p>
+   <p>• <b>ізомерія карбонового ланцюга</b> — різна будова ланцюга (нерозгалужений чи розгалужений);</p>
+   <p>• <b>ізомерія положення гідроксильної групи</b> — OH біля різних атомів Карбону;</p>
+   <p>• <b>міжкласова ізомерія</b> — спирти ізомерні <b>етерам</b> (простим ефірам) R–O–R′, наприклад C₂H₅OH і CH₃–O–CH₃ мають склад C₂H₆O.</p>`,
+  items:()=>[{t:"bins",id:"d1",q:"Які речовини — ізомери бутан-1-олу C₄H₉OH (склад C₄H₁₀O)?",rows:myISO.map(([n,k])=>({h:`<div class="mol">${struct(n)}</div>`,k,lab:n})),opts:["Ізомер","Не ізомер"],pts:1},
+   ...PAIRS.map(([a,b,k],i)=>({t:"gap",id:"d2"+i,pre:`<div class="pair"><div class="mol">${struct(a)}</div><span>і</span><div class="mol">${struct(b)}</div></div>Вид ізомерії:`,o:ITYPE,k,post:"",pts:.5,noShuf:1})),
+   {t:"num",id:"d3",pre:"Скільки існує спиртів складу C₄H₉OH?",k:4,post:"",pts:.5}]},
+ {id:"m5",no:"5",title:"Спирти навколо нас: правда чи фейк?",pts:1,
+  tip:`<p><b>Метанол</b> CH₃OH — сильна отрута: навіть невелика кількість спричиняє сліпоту, а 30 мл можуть бути смертельними. За запахом і смаком він майже не відрізняється від <b>етанолу</b>, тому отруєння ним такі небезпечні.</p>
+   <p><b>Етанол</b> C₂H₅OH використовують як розчинник, антисептик, паливо (біоетанол) та сировину для хімічної промисловості.</p>`,
+  items:()=>shuf([{t:"tf",id:"e1",q:"Метанол і етанол легко розрізнити за запахом.",k:0,why:"Фейк: за запахом і смаком вони майже однакові — саме тому метанол такий небезпечний.",pts:.5},
+   {t:"tf",id:"e2",q:"Навіть невелика кількість метанолу може спричинити сліпоту.",k:1,why:"Правда: метанол — сильна отрута.",pts:.5},
+   {t:"tf",id:"e3",q:"Етанол використовують як антисептик і як паливо.",k:1,why:"Правда: спиртові антисептики, біоетанол.",pts:.5},
+   {t:"tf",id:"e4",q:"Будь-яка речовина з групою OH у формулі — спирт.",k:0,why:"Фейк: NaOH — луг, CH₃COOH — карбонова кислота.",pts:.5}]).slice(0,2)}];
+
+/* ---------- стан ---------- */
+const U={},DONE={},SC={},WR={};let CUR=-1;
+S.forEach(s=>{s.its=s.items();s.its.forEach(it=>{if(it.ans)it.k=it.o.indexOf(it.ans);if(it.t==="ch"||it.t==="gap"){if(it.k==null)it.k=0;it.ord=it.noShuf?it.o.map((x,i)=>i):shuf(it.o.map((x,i)=>i))}if(it.t==="bins")U[it.id]={}})});
+function itemHTML(it,done){const v=U[it.id];
+  if(it.t==="ch")return `<div class="it"><p>${it.q}</p>${it.pic?`<div class="mol">${it.pic}</div>`:""}<div class="opts ${it.pics?"pics":""}">${it.ord.map(i=>{const c=done?(v===i?(i===it.k?"ok":"no"):(i===it.k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done?"disabled":""}>${it.pics?it.o[i]:esc(it.o[i])}</button>`}).join("")}</div></div>`;
+  if(it.t==="gap")return `<div class="it"><span class="ln">${it.pre} <select class="s ${done?(v===it.k?"ok-f":"no-f"):""}" data-id="${it.id}" ${done?"disabled":""} aria-label="відповідь"><option value="">— обери —</option>${it.ord.map(i=>`<option value="${i}" ${v===i?"selected":""}>${esc(it.sub?it.o[i].replace(/(\d+)/g,d=>[...d].map(c=>"₀₁₂₃₄₅₆₇₈₉"[c]).join("")):it.o[i])}</option>`).join("")}</select> ${it.post}${done&&v!==it.k?` <span class="fix">✓ ${esc(it.o[it.k])}</span>`:""}</span></div>`;
+  if(it.t==="num")return `<div class="it"><span class="ln">${it.pre} <input class="v ${done?(String(v).trim()===String(it.k)?"ok-f":"no-f"):""}" inputmode="numeric" maxlength="4" data-id="${it.id}" value="${esc(v??"")}" ${done?"disabled":""} aria-label="число"> ${it.post}${done&&String(v).trim()!==String(it.k)?` <span class="fix">✓ ${it.k}</span>`:""}</span></div>`;
+  if(it.t==="tf"){const b=(val,lab)=>{const c=done?(v===val?(val===it.k?"ok":"no"):(val===it.k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${val}" aria-pressed="${v===val}" ${done?"disabled":""}>${lab}</button>`};
+    return `<div class="it"><p>«${it.q}»</p><div class="tf">${b(1,"✅ Правда")}${b(0,"❌ Фейк")}</div>${done?`<span class="why">${it.why}</span>`:""}</div>`}
+  if(it.t==="bins")return `<div class="it"><p>${it.q}</p><div class="binrows">${it.rows.map((r,j)=>{const val=v[j];return `<div class="br ${done?(val===r.k?"ok":"no"):""}"><div>${r.h}</div><div class="seg">${it.opts.map((o,k)=>`<button type="button" data-bin="${it.id}" data-r="${j}" data-v="${k}" aria-pressed="${val===k}" ${done?"disabled":""}>${o}</button>`).join("")}</div></div>`}).join("")}</div></div>`;
+  return ""}
+const secPts=s=>s.its.reduce((a,b)=>a+(b.pts||0),0);
+function R(i){const s=S[i];let n=$(s.id);if(!n){n=document.createElement("section");n.id=s.id;$("sts").appendChild(n)}
+  const done=!!DONE[s.id],open=i<=CUR;n.className="st"+(done?" done":open?"":" lock");
+  const head=`<header><span class="no">${s.no}</span><h2>${s.title}</h2><span class="pts">${done?fmt(SC[s.id])+" / ":""}${fmt(s.pts)} б.</span></header>`;
+  if(!open){n.innerHTML=head+`<div class="lockmsg">🔒 Відкриється після попередньої місії.</div>`;return}
+  n.innerHTML=head+`<div class="sb"><div class="tip">${s.tip}</div>${s.its.map(it=>itemHTML(it,done)).join("")}
+   ${done?`<div class="fb ${SC[s.id]===secPts(s)?"ok":"info"}">+${fmt(SC[s.id])} б. з ${fmt(secPts(s))}</div>`:`<div class="row"><button class="btn green" type="button" data-chk="${i}">Перевірити</button></div><div id="w_${s.id}"></div>`}</div>`;
+  if(done)return;
+  n.querySelectorAll("button.op").forEach(b=>b.onclick=()=>{U[b.dataset.id]=+b.dataset.v;b.parentNode.querySelectorAll(".op").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  n.querySelectorAll("[data-bin]").forEach(b=>b.onclick=()=>{U[b.dataset.bin][+b.dataset.r]=+b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  n.querySelectorAll("select[data-id]").forEach(x=>x.onchange=()=>{U[x.dataset.id]=x.value===""?undefined:+x.value});
+  n.querySelectorAll("input[data-id]").forEach(x=>x.oninput=()=>{U[x.dataset.id]=x.value});
+  n.querySelector("[data-chk]").onclick=()=>check(i)}
+function check(i){const s=S[i];
+  const empty=s.its.filter(it=>it.t==="bins"?Object.keys(U[it.id]).length<it.rows.length:it.t==="num"?String(U[it.id]??"").trim()==="":U[it.id]==null).length;
+  if(empty){$("w_"+s.id).innerHTML=`<div class="fb bad">Виконай усі завдання (не виконано: ${empty}).</div>`;return}
+  let sc=0;s.its.forEach(it=>{if(it.t==="bins"){const c=it.rows.filter((r,j)=>U[it.id][j]===r.k).length;WR[it.id]=c<it.rows.length;sc+=it.pts*c/it.rows.length;return}
+    const ok=it.t==="num"?String(U[it.id]).trim()===String(it.k):U[it.id]===it.k;WR[it.id]=!ok;if(ok)sc+=it.pts});
+  SC[s.id]=Math.round(sc*100)/100;DONE[s.id]=true;if(i<S.length-1){CUR=i+1;R(i);R(i+1);setTimeout(()=>$(S[i+1].id).scrollIntoView({behavior:"smooth",block:"start"}),80)}else{R(i);fin()}upd()}
+const total=()=>Math.round(Object.values(SC).reduce((a,b)=>a+b,0)*100)/100;
+function upd(){$("score").textContent=fmt(total());$("progI").style.width=S.filter(s=>DONE[s.id]).length/S.length*100+"%"}
+/* ---------- здача ---------- */
+let ME={},sent=false,SELF="";
+function fin(){const n=document.createElement("section");n.className="st done";const sc=total();
+  n.innerHTML=`<header><span class="no">★</span><h2>Місію завершено!</h2></header><div class="sb"><div class="row"><span>Результат: <span class="final">${fmt(sc)}</span> / 12</span></div>
+   <span class="lbl">Як ти тепер даєш назви спиртам і знаходиш ізомери?</span><div class="self" id="self"><button type="button" data-v="🟢 Впевнено, можу пояснити">🟢 Впевнено</button><button type="button" data-v="🟡 Інколи плутаю нумерацію чи ізомери">🟡 Інколи плутаю</button><button type="button" data-v="🔴 Потрібна допомога">🔴 Потрібна допомога</button></div>
+   <div class="row"><button class="btn green" type="button" id="submit">Надіслати вчителю</button></div><div id="sendMsg"></div></div>`;
+  $("sts").appendChild(n);n.querySelectorAll("#self button").forEach(b=>b.onclick=()=>{SELF=b.dataset.v;n.querySelectorAll("#self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("submit").onclick=send;setTimeout(()=>n.scrollIntoView({behavior:"smooth",block:"start"}),120)}
+const ans=it=>{const v=U[it.id];if(it.t==="bins")return it.rows.map((r,j)=>`${nm(r.lab)}→${it.opts[v[j]]??"—"}${v[j]===r.k?"":"✗"}`).join(", ");if(it.t==="num")return `${v} (треба ${it.k})`;if(it.t==="tf")return v?"Правда":"Фейк";
+  if(it.t==="ch"&&it.pics)return v===it.k?"правильна структура":"неправильна структура";return v==null?"—":String(it.o[v])+(v===it.k?"":` (треба: ${it.o[it.k]})`)};
+async function send(){const box=$("sendMsg");if(sent)return;if(!SELF){box.className="msg bad";box.textContent="Обери самооцінку.";return}
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";const sc=total();const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
+  const rec={name:ME.name,cls:ME.cls,score:sc,max:12,ts:{".sv":"timestamp"},parts:S.map(s=>SC[s.id]).join(" "),
+    qs:S.map(s=>`${s.title}: `+s.its.map(it=>(WR[it.id]?"✗ ":"✓ ")+ans(it)).join("; ")).join(" | "),
+    self:SELF,away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    sent=true;box.className="msg ok";box.textContent=`✓ Роботу отримано вчителем: ${fmt(sc)} / 12. Молодець!`}
+  catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
+$("startBtn").onclick=()=>{const nm_=$("pname").value.trim(),c=$("pcls").value;if(nm_.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:nm_.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();CUR=0;R(0)};
+S.forEach((s,i)=>R(i));
+</script>
+</body>
+</html>
