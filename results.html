@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"spyrty10",date:"2026-12-04",cls:"10",url:"spyrty10.html",type:"Аркуш",label:"10 кл. · OH-місія: спирти",title:"Картка «OH-місія: спирти» — гідроксильна група, гомологічний ряд, номенклатура, ізомерія, MolView (10 клас)",subject:"Хімія · 10 клас · спирти"},
   {id:"soli8",date:"2026-12-04",cls:"8",url:"soli8.html",type:"Аркуш",label:"8 кл. · Солі (інтерактивна картка)",title:"Інтерактивна картка «Солі» (8 клас, § 17)",subject:"Хімія · 8 клас · солі"},
   {id:"ph9iony",date:"2026-12-04",cls:"9",url:"ph9iony.html",type:"Аркуш",label:"9 кл. · § 14–15 Виявлення йонів",title:"Картка «§ 14–15 крок за кроком» — виявлення йонів, реакції йонного обміну в природі, водопідготовка (9 клас)",subject:"Хімія · 9 клас · йони"},
   {id:"nd8voden",date:"2026-12-04",cls:"8",url:"nd8voden.html",type:"Дослідження",label:"8 кл. · НД №5 Досліджуємо водень",title:"Навчальне дослідження № 5 «Досліджуємо водень» (8 клас)",subject:"Хімія · 8 клас · водень"},
@@ -341,7 +342,7 @@ function render(){
         <div><b>Самооцінка</b>${esc(x.reflection||"—")}</div></div></details></td>
       <td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав роботу. Коли учні натиснуть «Здати роботу», вони з\'являться тут.</td></tr>';
-  } else if(work.id==="nd8voden"||work.id==="soli8"){
+  } else if(work.id==="nd8voden"||work.id==="soli8"||work.id==="spyrty10"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
     const miss={};best.forEach(x=>(x.qs||"").split(" | ").forEach(t=>{const nm=t.split(":")[0];miss[nm]=(miss[nm]||0)+((t.match(/✗/g)||[]).length)}));
@@ -349,7 +350,7 @@ function render(){
     const hm=Object.entries(miss).filter(([n,v])=>v>0).sort((a,b)=>b[1]-a[1]);
     $("hard").innerHTML=hm.length?hm.map(([n,v])=>`<span class="chip">${esc(n)} <small>${v} пом.</small></span>`).join(""):'<span class="muted">Помилок немає 🎉</span>';
     const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>${work.id==="soli8"?"Склад / Формули / Назви / Розчинність / Навколо нас / Висновки":"Ризики / I / II / III / IV / Висновки"}</th><th>Самостійність</th><th>Самооцінка</th><th>Рефлексія</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>${work.id==="spyrty10"?"Місії 1–6":work.id==="soli8"?"Склад / Формули / Назви / Розчинність / Навколо нас / Висновки":"Ризики / I / II / III / IV / Висновки"}</th><th>Самостійність</th><th>Самооцінка</th><th>Рефлексія</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
     $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
       const warn=(x.away||0)>=3||(x.paste||0)>0;
       const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · час: ${mm(x.durSec)}`;
@@ -1094,7 +1095,7 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.m?x.m.mark:"",x.m?x.m.sum:"",x.m?x.m.n:0,...Q.map((q,i)=>x.gr[i]??""),...Q.map((q,i)=>(x.ans||[])[i]||""),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",t(x)]))}
   else if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
-  else if(work.id==="nd8voden"||work.id==="soli8"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
+  else if(work.id==="nd8voden"||work.id==="soli8"||work.id==="spyrty10"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.refl,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="diag7elem"){lines=[["Учень","Клас","Бали (з 12)","Рівні 1–4","Уміння (%) і самооцінка","Збіг самооцінки (з 5)","Час вийшов","Виходів","Поза сторінкою, с","Тривалість, с","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.skills,x.selfMatch,x.timeUp?"так":"ні",x.away||0,x.awaySec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
