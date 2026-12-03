@@ -53,6 +53,7 @@ h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,4.2vw,34px);line-h
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .col{display:flex;flex-direction:column;gap:6px}
 .mi{font:700 16px var(--f-body);border:2px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--ink);text-align:left}
+input.mean{font:600 16px var(--f-body);padding:10px 12px;border-radius:12px;border:2px solid #cbd5e1;width:100%;color:var(--ink);background:#fff}
 .mi.sym{font:800 20px var(--f-body);justify-content:space-between}
 .mi.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--cb)}
 .mi i{font-style:normal;font:800 12px var(--f-mono);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
@@ -237,7 +238,7 @@ const COEFC=[["2Ca(NO3)2","O",12],["3Al2(SO4)3","O",36],["2Fe(OH)3","H",6],["4Mg
 
 /* ---------- персональний варіант ---------- */
 const V={};
-V.mcq=shuf(MCQ).slice(0,6).map(([sk,q,o])=>({sk,q,o,ord:shuf([0,1,2,3])}));
+V.mcq=shuf(MCQ).slice(0,4).map(([sk,q,o])=>({sk,q,o,ord:shuf([0,1,2,3])}));
 V.pairs=shuf(PAIRS).slice(0,6);
 {const rest=PAIRS.filter(p=>!V.pairs.includes(p)),first=new Set(V.pairs.map(p=>p[0][0]));const conf=shuf(rest.filter(p=>first.has(p[0][0])));const other=shuf(rest.filter(p=>!conf.includes(p)));
  V.pairNames=shuf([...V.pairs.map(p=>p[1]),...[...conf,...other].slice(0,3).map(p=>p[1])])}
@@ -249,17 +250,22 @@ V.readOpts=shuf([V.read[1],...V.read[2]]);
 V.model=pick(MODELS);V.desc=pick(DESC);
 V.write=[["за моделлю молекули",V.model[0]],[V.desc[0],V.desc[1]]];
 V.err=shuf(ERR).slice(0,2).map(([sk,q,o])=>({sk,q,o,ord:shuf([0,1,2,3])}));
-V.cw=pick(COEFW);V.cc=pick(COEFC);
-const KEYPOOL=["H","O","C","N","S","Ca","Al","Fe","Na","Cl","P","K","Mg"];
+V.cc=pick(COEFC);
+const MEAN_A=[["5O",["5","п'ять","пять"],["оксиген"],"п'ять атомів Оксигену"],["4Fe",["4","чотири"],["ферум"],"чотири атоми Феруму"],["2H",["2","два","дв"],["гідроген"],"два атоми Гідрогену"],["3S",["3","три"],["сульфур"],"три атоми Сульфуру"],["6C",["6","шість"],["карбон"],"шість атомів Карбону"],["7N",["7","сім"],["нітроген"],"сім атомів Нітрогену"]];
+const MEAN_M=[["3O2",["3","три"],["кисн","o2","о2","оксиген"],"три молекули кисню"],["2H2O",["2","дві","два"],["вод","h2o","н2о"],"дві молекули води"],["6N2",["6","шість"],["азот","n2","нітроген"],"шість молекул азоту"],["4H2",["4","чотири"],["водн","h2","гідроген"],"чотири молекули водню"],["5CO2",["5","п'ять","пять"],["вуглекисл","co2","карбон"],"п'ять молекул вуглекислого газу"]];
+V.mean=shuf([[...pick(MEAN_A),"атом"],[...pick(MEAN_M),"молекул"]]);
+const VOICE=[["аш-два-ес-о-чотири","H2SO4"],["кальцій-це-о-три","CaCO3"],["ен-аш-три","NH3"],["пе-два-о-п'ять","P2O5"],["ферум-два-о-три","Fe2O3"],["алюміній-два-о-три","Al2O3"],["аш-ен-о-три","HNO3"],["купрум-ес-о-чотири","CuSO4"],["калій-ен-о-три","KNO3"],["натрій-два-ес-о-три","Na2SO3"]];
+V.voice=pick(VOICE.filter(v=>v[1]!==V.desc[1]&&v[1]!==V.model[0]));
+const KEYPOOL=["H","O","C","N","S","Ca","Al","Fe","Na","Cl","P","K","Mg","Cu"];
 function keysFor(f){const need=[...new Set(f.match(/[A-Z][a-z]?/g))];return shuf([...need,...shuf(KEYPOOL.filter(k=>!need.includes(k))).slice(0,Math.max(0,7-need.length))])}
-V.keys={w0:keysFor(V.write[0][1]),w1:keysFor(V.write[1][1]),cw:keysFor(V.cw[1])};
+V.keys={w0:keysFor(V.write[0][1]),w1:keysFor(V.write[1][1]),w2:keysFor(V.voice[1])};
 function molSVG(m){const [f,A,B]=m;let s=`<svg viewBox="0 0 200 140" style="width:100%;max-width:300px;height:auto" aria-label="Кулестержнева модель молекули">`;
   B.forEach(([i,j])=>s+=`<line x1="${A[i][1]}" y1="${A[i][2]}" x2="${A[j][1]}" y2="${A[j][2]}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>`);
   A.forEach(([e,x,y])=>{const r=e==="H"?12:e==="Cl"?18:16;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${MOLC[e]}" stroke="#1f2937" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.28}" fill="#fff" opacity=".45"/>`});
   return s+"</svg>"}
 
 /* ---------- стан ---------- */
-const U={mcq:{},match:{},sort:{},atom:{p:0,n:0,e:0},asym:"",rd:{},w0:[],w1:[],err:{},cw:[],cc:""};
+const U={mcq:{},match:{},sort:{},atom:{p:0,n:0,e:0},asym:"",rd:{},w0:[],w1:[],w2:[],err:{},cc:"",mean:{}};
 let SEL={m:null,s:null},TABLE=false,OVER=false,LOCK=false;
 
 /* ---------- рендер ---------- */
@@ -280,32 +286,33 @@ function ptHTML(){const cells=[];const pos=(z)=>{if(z===1)return[1,1];if(z===2)r
   let g=Array.from({length:4},()=>Array(8).fill(null));PTAB.forEach(e=>{const[r,c]=pos(e[0]);g[r-1][c-1]=e});
   return `<div class="pt"><div class="ph"></div>${RN.slice(1).map(r=>`<div class="ph">${r}</div>`).join("")}${g.map((row,i)=>`<div class="ph">${i+1}</div>`+row.map(e=>e?`<div class="pc ${e[4]}"><small>${e[0]} · ${e[3]}</small><b>${e[1]}</b><em>${e[2]}</em></div>`:`<div class="pc e"></div>`).join("")).join("")}</div><p class="hint">Ліворуч — номер періоду, угорі — номер групи.</p><p class="hint">Угорі клітинки: порядковий номер · відносна атомна маса (округлена).</p>`}
 function render(){const y=window.scrollY;
-  const l1=`<div class="task"><span class="tn">Завдання 1 · 6 × 0,5 б.</span><h3>Обери одну правильну відповідь.</h3>${V.mcq.map((m,i)=>`<div class="q"><p>${i+1}. ${esc(m.q)}</p>${opts("mcq",i,m.o,m.ord)}</div>`).join("")}</div>`;
+  const l1=`<div class="task"><span class="tn">Завдання 1 · 4 × 0,5 б.</span><h3>Обери одну правильну відповідь.</h3>${V.mcq.map((m,i)=>`<div class="q"><p>${i+1}. ${esc(m.q)}</p>${opts("mcq",i,m.o,m.ord)}</div>`).join("")}</div>
+   <div class="task"><span class="tn">Завдання 2 · 2 × 0,5 б.</span><h3>Що означає запис? Поясни своїми словами.</h3><p class="hint">Вкажи, скільки частинок, які це частинки (атоми чи молекули) і якого елемента чи речовини.</p>${V.mean.map((m,i)=>`<div class="q"><p>${i+1}) <span class="formula" style="display:inline-block;padding:2px 12px;font-size:24px">${fml(m[0])}</span></p><input type="text" class="mean" data-mean="${i}" maxlength="140" placeholder="Цей запис означає…" value="${esc(U.mean[i]||"")}" ${LOCK?"disabled":""}></div>`).join("")}</div>`;
   const cOf=s=>{const k=Object.keys(U.match).indexOf(s);return k<0?null:PCOL[k]};
   const nameCol=nm=>{const s=Object.keys(U.match).find(k=>U.match[k]===nm);return s?cOf(s):null};
-  const l2=`<div class="task"><span class="tn">Завдання 2 · 6 × 0,25 б.</span><h3>Установи відповідність: символ ↔ назва хімічного елемента.</h3><p class="hint">Натисни на символ, потім на назву. Пара позначиться одним кольором. Три назви — зайві, серед них є схожі!</p>
+  const l2=`<div class="task"><span class="tn">Завдання 3 · 6 × 0,25 б.</span><h3>Установи відповідність: символ ↔ назва хімічного елемента.</h3><p class="hint">Натисни на символ, потім на назву. Пара позначиться одним кольором. Три назви — зайві, серед них є схожі!</p>
    <div class="match"><div class="col">${V.pairs.map(([s])=>{const c=cOf(s);return `<button type="button" class="mi sym ${SEL.m===s?"sel":""}" data-ms="${s}" ${LOCK?"disabled":""}>${s}${c?`<i style="background:${c}">✓</i>`:""}</button>`}).join("")}</div>
    <div class="col">${V.pairNames.map(nm=>{const c=nameCol(nm);return `<button type="button" class="mi" data-mn="${esc(nm)}" ${LOCK?"disabled":""}>${c?`<i style="background:${c}">✓</i>`:`<i style="background:#e5e7eb"></i>`}${esc(nm)}</button>`}).join("")}</div></div></div>
-   <div class="task"><span class="tn">Завдання 3 · 6 × 0,25 б.</span><h3>Розсортуй речовини за їхніми формулами.</h3><p class="hint">Натисни на формулу, потім на потрібний кошик.</p>
+   <div class="task"><span class="tn">Завдання 4 · 6 × 0,25 б.</span><h3>Розсортуй речовини за їхніми формулами.</h3><p class="hint">Натисни на формулу, потім на потрібний кошик.</p>
    <div class="pool">${V.sort.filter(([f])=>!U.sort[f]).map(([f])=>`<button type="button" class="chipf ${SEL.s===f?"sel":""}" data-sf="${f}" ${LOCK?"disabled":""}>${fml(f)}</button>`).join("")||'<span class="hint">Усі формули розкладено ✓</span>'}</div>
    <div class="bins">${Object.entries(BIN).map(([k,t])=>`<div class="bin ${SEL.s?"tgt":""}" data-bin="${k}" role="button" tabindex="0"><b>${t}</b><div class="in">${V.sort.filter(([f])=>U.sort[f]===k).map(([f])=>`<button type="button" class="chipf" data-sf="${f}" ${LOCK?"disabled":""}>${fml(f)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
   const A=U.atom,R=V.read;
-  const l3=`<div class="task"><span class="tn">Завдання 4 · 1,5 б.</span><h3>Хімічний елемент розміщений у <u>${V.atomPos[0]} періоді, ${RN[V.atomPos[1]]} групі</u>. Знайди його в таблиці, обери символ і побудуй модель його атома.</h3><p class="hint">Порядковий номер підкаже кількість протонів і електронів, а відносна атомна маса — кількість нейтронів.</p><span class="ln">Символ елемента: <select class="s" data-asym="1" ${LOCK?"disabled":""}><option value="">— обери —</option>${V.atomOpts.map(o=>`<option ${U.asym===o?"selected":""}>${o}</option>`).join("")}</select></span>
+  const l3=`<div class="task"><span class="tn">Завдання 5 · 1,5 б.</span><h3>Хімічний елемент розміщений у <u>${V.atomPos[0]} періоді, ${RN[V.atomPos[1]]} групі</u>. Знайди його в таблиці, обери символ і побудуй модель його атома.</h3><p class="hint">Порядковий номер підкаже кількість протонів і електронів, а відносна атомна маса — кількість нейтронів.</p><span class="ln">Символ елемента: <select class="s" data-asym="1" ${LOCK?"disabled":""}><option value="">— обери —</option>${V.atomOpts.map(o=>`<option ${U.asym===o?"selected":""}>${o}</option>`).join("")}</select></span>
    <button type="button" class="tbl-t" id="tblT">📋 ${TABLE?"Сховати":"Показати"} періодичну таблицю</button>${TABLE?ptHTML():""}
    <div class="atomw">${atomSVG(A.p,A.n,A.e)}<div class="ctr">${[["p","Протони","#ef4444"],["n","Нейтрони","#94a3b8"],["e","Електрони","#2563eb"]].map(([k,t,c])=>`<div class="cr"><span><span class="dot" style="background:${c}"></span>${t}</span><button type="button" data-at="${k}" data-d="-1" aria-label="${t}: менше" ${LOCK?"disabled":""}>−</button><output>${A[k]}</output><button type="button" data-at="${k}" data-d="1" aria-label="${t}: більше" ${LOCK?"disabled":""}>+</button></div>`).join("")}</div></div></div>
-   <div class="task"><span class="tn">Завдання 5 · 1,5 б.</span><h3>Прочитай формулу та визнач її якісний і кількісний склад.</h3><div class="formula">${fml(R[0])}</div>
+   <div class="task"><span class="tn">Завдання 6 · 1,5 б.</span><h3>Прочитай формулу та визнач її якісний і кількісний склад.</h3><div class="formula">${fml(R[0])}</div>
    <div class="q"><span class="ln">а) Формула читається так: <select class="s" data-rd="r" ${LOCK?"disabled":""}><option value="">— обери —</option>${V.readOpts.map(o=>`<option ${U.rd.r===o?"selected":""}>${esc(o)}</option>`).join("")}</select></span>
     <span class="ln">б) Кількість хімічних елементів у речовині: <input class="v" inputmode="numeric" maxlength="2" data-rd="e" value="${esc(U.rd.e??"")}" ${LOCK?"disabled":""}></span>
     <span class="ln">в) Кількість атомів ${ELN[V.readEl]} в одній молекулі (формульній одиниці): <input class="v" inputmode="numeric" maxlength="2" data-rd="x" value="${esc(U.rd.x??"")}" ${LOCK?"disabled":""}></span>
     <span class="ln">г) Загальна кількість атомів в одній формульній одиниці: <input class="v" inputmode="numeric" maxlength="2" data-rd="t" value="${esc(U.rd.t??"")}" ${LOCK?"disabled":""}></span>
     <span class="ln">ґ) Скільки атомів ${ELN[V.readEl2]} містить запис ${V.readK}${fml(R[0])}? <input class="v" inputmode="numeric" maxlength="2" data-rd="k" value="${esc(U.rd.k??"")}" ${LOCK?"disabled":""}></span></div></div>`;
-  const l4=`<div class="task"><span class="tn">Завдання 6 · 2 × 0,5 б.</span><h3>Склади хімічні формули.</h3>
+  const l4=`<div class="task"><span class="tn">Завдання 7 · 3 × 0,5 б.</span><h3>Склади хімічні формули.</h3>
    <div class="q"><p>1) За кулестержневою моделлю молекули. Колір кульки показує елемент:</p><div class="row" style="justify-content:flex-start;gap:8px">${Object.keys(MOLC).map(e=>`<span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px"><span style="width:16px;height:16px;border-radius:50%;background:${MOLC[e]};border:2px solid #1f2937"></span>${MOLN[e]}</span>`).join("")}</div><div class="row">${molSVG(V.model)}</div>${fbHTML("w0")}</div>
-   <div class="q"><p>2) ${V.desc[0]}.</p>${fbHTML("w1")}</div></div>
-   <div class="task"><span class="tn">Завдання 7 · 2 × 0,5 б.</span><h3>Знайди помилку в міркуваннях учнів.</h3>${V.err.map((m,i)=>`<div class="q"><p>${esc(m.q)} Чи це правильно?</p>${opts("err",i,m.o,m.ord)}</div>`).join("")}</div>
-   <div class="task"><span class="tn">Завдання 8 · 2 × 0,5 б.</span><h3>Коефіцієнти та індекси.</h3>
-   <div class="q"><p>а) Запиши за допомогою символів і формул: <u>${V.cw[0]}</u>.</p>${fbHTML("cw")}</div>
-   <div class="q"><span class="ln">б) Скільки всього атомів ${ELN[V.cc[1]]} містить запис <b class="formula" style="display:inline;padding:2px 8px;font-size:20px">${fml(V.cc[0])}</b>? <input class="v" inputmode="numeric" maxlength="2" data-cc="1" value="${esc(U.cc)}" ${LOCK?"disabled":""}></span></div></div>`;
+   <div class="q"><p>2) ${V.desc[0]}.</p>${fbHTML("w1")}</div>
+   <div class="q"><p>3) За вимовою: <b style="font-size:19px">«${V.voice[0]}»</b>.</p>${fbHTML("w2")}</div></div>
+   <div class="task"><span class="tn">Завдання 8 · 2 × 0,5 б.</span><h3>Знайди помилку в міркуваннях учнів.</h3>${V.err.map((m,i)=>`<div class="q"><p>${esc(m.q)} Чи це правильно?</p>${opts("err",i,m.o,m.ord)}</div>`).join("")}</div>
+   <div class="task"><span class="tn">Завдання 9 · 0,5 б.</span><h3>Коефіцієнти та індекси.</h3>
+   <div class="q"><span class="ln">Скільки всього атомів ${ELN[V.cc[1]]} містить запис <b class="formula" style="display:inline;padding:2px 8px;font-size:20px">${fml(V.cc[0])}</b>? <input class="v" inputmode="numeric" maxlength="2" data-cc="1" value="${esc(U.cc)}" ${LOCK?"disabled":""}></span></div></div>`;
   $("work").innerHTML=lv(1,"Перевіряємо основи: атом, елемент, таблиця","3 б.",l1)+lv(2,"Символи елементів і класифікація речовин","3 б.",l2)+lv(3,"Будова атома та склад речовини","3 б.",l3)+lv(4,"Формули: складаємо, аналізуємо, шукаємо помилки","3 б.",l4);
   wire();prog();window.scrollTo(0,y)}
 function wire(){if(LOCK)return;const W=$("work");
@@ -320,27 +327,31 @@ function wire(){if(LOCK)return;const W=$("work");
   W.querySelectorAll("select[data-asym]").forEach(s=>s.onchange=()=>{U.asym=s.value;prog()});
   W.querySelectorAll("select[data-rd]").forEach(s=>s.onchange=()=>{U.rd.r=s.value||undefined;prog()});
   W.querySelectorAll("input[data-rd]").forEach(s=>s.oninput=()=>{U.rd[s.dataset.rd]=s.value;prog()});
+  W.querySelectorAll("input[data-mean]").forEach(s=>s.oninput=()=>{U.mean[s.dataset.mean]=s.value;prog()});
   W.querySelectorAll("input[data-cc]").forEach(s=>s.oninput=()=>{U.cc=s.value;prog()});
   W.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const id=b.dataset.fb,t=b.dataset.t;if(t==="⌫")U[id].pop();else if(U[id].length<12)U[id].push(t);$("sc_"+id).innerHTML=screenHTML(U[id]);prog()})}
 /* ---------- прогрес ---------- */
 function answered(){const a=[];V.mcq.forEach((m,i)=>a.push(U.mcq[i]!=null));V.pairs.forEach(([s])=>a.push(!!U.match[s]));V.sort.forEach(([f])=>a.push(!!U.sort[f]));
-  a.push(!!U.asym,U.atom.p+U.atom.n+U.atom.e>0);["r","e","x","t","k"].forEach(k=>a.push(String(U.rd[k]??"").trim()!==""));a.push(U.w0.length>0,U.w1.length>0);V.err.forEach((m,i)=>a.push(U.err[i]!=null));a.push(U.cw.length>0,String(U.cc).trim()!=="");return a}
+  a.push(!!U.asym,U.atom.p+U.atom.n+U.atom.e>0);["r","e","x","t","k"].forEach(k=>a.push(String(U.rd[k]??"").trim()!==""));a.push(U.w0.length>0,U.w1.length>0,U.w2.length>0);V.mean.forEach((m,i)=>a.push(String(U.mean[i]||"").trim().length>2));V.err.forEach((m,i)=>a.push(U.err[i]!=null));a.push(String(U.cc).trim()!=="");return a}
 function prog(){const a=answered(),d=a.filter(Boolean).length;$("done").textContent=`${d} / ${a.length}`;$("progI").style.width=d/a.length*100+"%"}
 /* ---------- оцінювання ---------- */
 const nn=s=>{s=String(s??"").trim();return /^\d+$/.test(s)?+s:NaN};
 function grade(){const it=[];const add=(lvl,sk,label,max,ok,ans,key)=>it.push({lvl,sk,label,max,pts:ok?max:0,ok,ans,key});
   V.mcq.forEach((m,i)=>add(1,m.sk,"1."+(i+1)+" "+m.q,.5,U.mcq[i]===0,U.mcq[i]!=null?m.o[U.mcq[i]]:"—",m.o[0]));
-  V.pairs.forEach(([s,n])=>add(2,"elem","2. "+s,.25,U.match[s]===n,U.match[s]||"—",n));
-  V.sort.forEach(([f,k])=>add(2,"subst","3. "+f,.25,U.sort[f]===k,U.sort[f]?BIN[U.sort[f]]:"—",BIN[k]));
+  V.mean.forEach((m,i)=>{const t=String(U.mean[i]||"").toLowerCase().replace(/[’ʼ`]/g,"'"),[e,nums,names,key,kind]=m;
+    const ok=nums.some(n=>new RegExp("(^|[^0-9a-zа-яіїєґ'])"+n.replace("'","'?")).test(t))&&t.includes(kind)&&(kind==="молекул"||!t.includes("молекул"))&&names.some(n=>t.includes(n));
+    add(1,"form","2. що означає "+e+" (автоперевірка — перегляньте)",.5,ok,U.mean[i]||"—",key)});
+  V.pairs.forEach(([s,n])=>add(2,"elem","3. "+s,.25,U.match[s]===n,U.match[s]||"—",n));
+  V.sort.forEach(([f,k])=>add(2,"subst","4. "+f,.25,U.sort[f]===k,U.sort[f]?BIN[U.sort[f]]:"—",BIN[k]));
   const z=V.atom[0],ar=V.atom[3];
-  add(3,"table","4. символ елемента ("+V.atomPos[0]+" період, "+RN[V.atomPos[1]]+" група)",.25,U.asym===V.atom[1],U.asym||"—",V.atom[1]);add(3,"atom","4. протони ("+V.atom[1]+")",.5,U.atom.p===z,U.atom.p,z);add(3,"atom","4. електрони ("+V.atom[1]+")",.25,U.atom.e===z,U.atom.e,z);add(3,"atom","4. нейтрони ("+V.atom[1]+")",.5,U.atom.n===ar-z,U.atom.n,ar-z);
+  add(3,"table","5. символ елемента ("+V.atomPos[0]+" період, "+RN[V.atomPos[1]]+" група)",.25,U.asym===V.atom[1],U.asym||"—",V.atom[1]);add(3,"atom","5. протони ("+V.atom[1]+")",.5,U.atom.p===z,U.atom.p,z);add(3,"atom","5. електрони ("+V.atom[1]+")",.25,U.atom.e===z,U.atom.e,z);add(3,"atom","5. нейтрони ("+V.atom[1]+")",.5,U.atom.n===ar-z,U.atom.n,ar-z);
   const R=V.read,els=Object.keys(R[3]),tot=Object.values(R[3]).reduce((a,b)=>a+b,0);
-  add(3,"form","5а. читання "+R[0],.25,U.rd.r===R[1],U.rd.r||"—",R[1]);add(3,"form","5б. елементів у "+R[0],.25,nn(U.rd.e)===els.length,U.rd.e||"—",els.length);
-  add(3,"form","5в. атомів "+V.readEl+" у "+R[0],.25,nn(U.rd.x)===R[3][V.readEl],U.rd.x||"—",R[3][V.readEl]);add(3,"form","5г. усього атомів у "+R[0],.5,nn(U.rd.t)===tot,U.rd.t||"—",tot);add(3,"form","5ґ. атомів "+V.readEl2+" у "+V.readK+R[0],.25,nn(U.rd.k)===V.readK*R[3][V.readEl2],U.rd.k||"—",V.readK*R[3][V.readEl2]);
-  V.write.forEach((w,i)=>add(4,"form","6. "+(i?w[0]:"модель "+w[1]),.5,U["w"+i].join("")===w[1],U["w"+i].join("")||"—",w[1]));
-  V.err.forEach((m,i)=>add(4,m.sk,"7. "+m.q,.5,U.err[i]===0,U.err[i]!=null?m.o[U.err[i]]:"—",m.o[0]));
-  add(4,"form","8а. "+V.cw[0],.5,U.cw.join("")===V.cw[1],U.cw.join("")||"—",V.cw[1]);
-  const exp=V.cc[2];add(4,"form","8б. атомів "+V.cc[1]+" у "+V.cc[0],.5,nn(U.cc)===exp,U.cc||"—",exp);
+  add(3,"form","6а. читання "+R[0],.25,U.rd.r===R[1],U.rd.r||"—",R[1]);add(3,"form","6б. елементів у "+R[0],.25,nn(U.rd.e)===els.length,U.rd.e||"—",els.length);
+  add(3,"form","6в. атомів "+V.readEl+" у "+R[0],.25,nn(U.rd.x)===R[3][V.readEl],U.rd.x||"—",R[3][V.readEl]);add(3,"form","6г. усього атомів у "+R[0],.5,nn(U.rd.t)===tot,U.rd.t||"—",tot);add(3,"form","6ґ. атомів "+V.readEl2+" у "+V.readK+R[0],.25,nn(U.rd.k)===V.readK*R[3][V.readEl2],U.rd.k||"—",V.readK*R[3][V.readEl2]);
+  V.write.forEach((w,i)=>add(4,"form","7. "+(i?w[0]:"модель "+w[1]),.5,U["w"+i].join("")===w[1],U["w"+i].join("")||"—",w[1]));
+  V.err.forEach((m,i)=>add(4,m.sk,"8. "+m.q,.5,U.err[i]===0,U.err[i]!=null?m.o[U.err[i]]:"—",m.o[0]));
+  add(4,"form","7. за вимовою «"+V.voice[0]+"»",.5,U.w2.join("")===V.voice[1],U.w2.join("")||"—",V.voice[1]);
+  const exp=V.cc[2];add(4,"form","9. атомів "+V.cc[1]+" у "+V.cc[0],.5,nn(U.cc)===exp,U.cc||"—",exp);
   return it}
 /* ---------- таймер ---------- */
 let END=0,TI=null;
