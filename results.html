@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"diag7elem",date:"2026-12-04",cls:"7",url:"diag7.html",type:"Діагностика",label:"7 кл. · Діагностична: від елементів до сполук",title:"Діагностична робота «Від хімічних елементів до хімічних сполук» (7 клас, § 5–10)",subject:"Хімія · 7 клас · діагностика"},
   {id:"ph9kartka",date:"2026-12-01",cls:"9",url:"ph9kartka.html",type:"Аркуш",label:"9 кл. · § 12 крок за кроком",title:"Картка «§ 12 крок за кроком» — кислотність розчинів, pH (9 клас)",subject:"Хімія · 9 клас · pH"},
   {id:"khto8vod",date:"2026-12-01",cls:"8",url:"khto8vod.html",type:"Тест",label:"8 кл. · Хто правий? Водень",title:"Інтерактивний тест «Хто правий?» — Гідроген. Водень: властивості та одержання (8 клас)",subject:"Хімія · 8 клас · водень"},
   {id:"khto7",date:"2026-12-01",cls:"7",url:"khto7.html",type:"Тест",label:"7 кл. · Хто правий?",title:"Інтерактивний тест «Хто правий?» — прості речовини (7 клас)",subject:"Хімія · 7 клас · прості речовини"},
@@ -337,6 +338,24 @@ function render(){
         <div><b>Самооцінка</b>${esc(x.reflection||"—")}</div></div></details></td>
       <td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав роботу. Коли учні натиснуть «Здати роботу», вони з\'являться тут.</td></tr>';
+  } else if(work.id==="diag7elem"){
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
+    $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
+    const sk={};best.forEach(x=>(x.skills||"").split(" | ").forEach(t=>{const m=t.match(/^(.+?): (\d+)%/);if(!m)return;sk[m[1]]=sk[m[1]]||[0,0];sk[m[1]][0]+=+m[2];sk[m[1]][1]++}));
+    $("hardTitle").textContent="Уміння класу (середній % виконання)"; $("hardHint").textContent="Від найслабшого до найсильнішого — що варто повторити першим.";
+    const hs=Object.entries(sk).map(([n,v])=>[n,Math.round(v[0]/v[1])]).sort((a,b)=>a[1]-b[1]);
+    $("hard").innerHTML=hs.length?hs.map(([n,v])=>`<span class="chip">${v<50?"🔴":v<80?"🟡":"🟢"} ${esc(n)} <small>${v}%</small></span>`).join(""):'<span class="muted">Ще немає даних</span>';
+    const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>Рівні 1–4</th><th>Уміння й самооцінка</th><th>Самостійність</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
+      const warn=(x.away||0)>=3||(x.paste||0)>0;
+      const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · час роботи: ${mm(x.durSec)}${x.timeUp?" · ⏰ час вийшов":""}`;
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
+      <td class="mono">${esc(String(x.parts||"").replace(/\./g,","))}</td>
+      <td style="font-size:13px"><details><summary>Збіг самооцінки: ${x.selfMatch??"—"} з 5</summary><div class="work">${(x.skills||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td>
+      <td style="font-size:13px;${warn?"color:#b91c1c;font-weight:700":""}">${esc(ac)}</td>
+      <td><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="8" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="ph9kartka"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
@@ -1055,6 +1074,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.m?x.m.mark:"",x.m?x.m.sum:"",x.m?x.m.n:0,...Q.map((q,i)=>x.gr[i]??""),...Q.map((q,i)=>(x.ans||[])[i]||""),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",t(x)]))}
   else if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
+  else if(work.id==="diag7elem"){lines=[["Учень","Клас","Бали (з 12)","Рівні 1–4","Уміння (%) і самооцінка","Збіг самооцінки (з 5)","Час вийшов","Виходів","Поза сторінкою, с","Тривалість, с","Відповіді","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.skills,x.selfMatch,x.timeUp?"так":"ні",x.away||0,x.awaySec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="ph9kartka"){lines=[["Учень","Клас","Бали (з 12)","12.1 / 12.2 / 12.3 / 12.4","Читання","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.read,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="khto7"||work.id==="khto8vod"){lines=[["Учень","Клас","Бали (з 12)","Бали за ситуації","Спроби","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Ситуації","Дата"]]
