@@ -74,7 +74,7 @@ h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,4.2vw,34px);line-h
 .cr button{font:800 20px var(--f-body);width:40px;height:40px;border-radius:10px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
 .cr output{font:800 22px var(--f-mono);text-align:center}
 .tbl-t{font:800 14px var(--f-body);border:2px solid var(--c);background:#fff;color:var(--c);border-radius:12px;padding:8px 12px;cursor:pointer;align-self:flex-start}
-.pt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.pt{display:grid;grid-template-columns:22px repeat(8,minmax(0,1fr));gap:4px}.pt .ph{font:800 12px var(--f-mono);color:var(--muted);display:grid;place-items:center}
 .pc{border:1.5px solid #cbd5e1;border-radius:8px;padding:3px 2px;text-align:center;background:#fff;line-height:1.1}
 .pc.m{background:#eff6ff}.pc.n{background:#fef9c3}.pc.g{background:#fce7f3}
 .pc small{display:block;font:700 9.5px var(--f-mono);color:var(--muted)}
@@ -186,60 +186,80 @@ const SKILL={atom:"Будова атома",elem:"Хімічні елемент�
 const PTAB=[[1,"H","Гідроген",1,"n"],[2,"He","Гелій",4,"g"],[3,"Li","Літій",7,"m"],[4,"Be","Берилій",9,"m"],[5,"B","Бор",11,"n"],[6,"C","Карбон",12,"n"],[7,"N","Нітроген",14,"n"],[8,"O","Оксиген",16,"n"],[9,"F","Флуор",19,"n"],[10,"Ne","Неон",20,"g"],
  [11,"Na","Натрій",23,"m"],[12,"Mg","Магній",24,"m"],[13,"Al","Алюміній",27,"m"],[14,"Si","Силіцій",28,"n"],[15,"P","Фосфор",31,"n"],[16,"S","Сульфур",32,"n"],[17,"Cl","Хлор","35,5","n"],[18,"Ar","Аргон",40,"g"],[19,"K","Калій",39,"m"],[20,"Ca","Кальцій",40,"m"]];
 const MCQ=[
- ["atom","Атом складається з…",["ядра й електронів","лише протонів і нейтронів","молекул","ядра й молекул"]],
- ["table","Заряд ядра атома дорівнює…",["порядковому номеру елемента","відносній атомній масі","номеру періоду","номеру групи"]],
- ["elem","Хімічний елемент — це…",["вид атомів з однаковим зарядом ядра","найменша частинка речовини","речовина з атомів одного виду","суміш різних атомів"]],
- ["elem","Як читається символ Fe?",["«ферум»","«фе»","«залізо»","«еф-е»"]],
- ["atom","Яка частинка атома не має заряду?",["нейтрон","протон","електрон","ядро"]],
- ["atom","Скільки електронів в атомі Оксигену (порядковий номер 8)?",["8","16","6","2"]],
- ["elem","Який хімічний елемент найпоширеніший у Всесвіті?",["Гідроген","Оксиген","Ферум","Карбон"]],
- ["elem","Який символ має елемент Купрум?",["Cu","K","Co","Kr"]],
- ["table","Горизонтальні ряди періодичної таблиці називають…",["періодами","групами","родинами","стовпцями"]],
- ["form","Що означає запис 2H?",["два атоми Гідрогену","дві молекули водню","одну молекулу з двох атомів","два хімічні елементи"]],
- ["subst","Який із цих елементів — неметалічний?",["Сульфур","Натрій","Ферум","Кальцій"]],
- ["table","Відносна атомна маса Карбону приблизно дорівнює…",["12","6","14","24"]],
- ["subst","Яка з речовин — складна?",["вода H₂O","кисень O₂","озон O₃","залізо Fe"]],
- ["subst","Елемент Аргентум утворює просту речовину…",["срібло","аргон","золото","залізо"]],
- ["atom","Чим відрізняються атоми різних хімічних елементів?",["кількістю протонів у ядрі","кількістю нейтронів","розміром електронів","кольором атомів"]],
- ["elem","Символ якого елемента походить від латинського aurum — «золото»?",["Au","Ag","Al","Ar"]]];
-const PAIRS=[["H","Гідроген"],["O","Оксиген"],["C","Карбон"],["N","Нітроген"],["S","Сульфур"],["Fe","Ферум"],["Cu","Купрум"],["Na","Натрій"],["Ag","Аргентум"],["Au","Аурум"],["Hg","Меркурій"],["Pb","Плюмбум"],["Si","Силіцій"],["P","Фосфор"],["Ca","Кальцій"],["K","Калій"],["Zn","Цинк"],["Al","Алюміній"],["Mg","Магній"],["Cl","Хлор"]];
-const SORT={m:["Fe","Cu","Al","Na","Mg","Zn"],n:["O2","S","N2","P","H2","C"],c:["H2O","CO2","NaCl","H2SO4","CH4","CaCO3"]};
+ ["table","Атом якого елемента містить у ядрі 15 протонів?",["Фосфору","Нітрогену","Сульфуру","Силіцію"]],
+ ["atom","Електронна оболонка атома містить 17 електронів. Скільки протонів у його ядрі?",["17","18","35","34"]],
+ ["atom","У ядрі атома 12 протонів і 12 нейтронів. Що це за елемент і яка його відносна атомна маса?",["Магній, 24","Магній, 12","Карбон, 24","Натрій, 12"]],
+ ["table","Елемент розміщений у 3 періоді, II групі. Це…",["Магній","Берилій","Кальцій","Алюміній"]],
+ ["atom","Скільки нейтронів в атомі Натрію (порядковий номер 11, Ar = 23)?",["12","11","23","34"]],
+ ["table","Відносна атомна маса Сульфуру більша за відносну атомну масу Оксигену приблизно…",["у 2 рази","у 4 рази","у 16 разів","у 1,5 раза"]],
+ ["elem","Яка пара «символ — назва елемента» записана НЕПРАВИЛЬНО?",["S — Силіцій","Sn — Станум","Na — Натрій","Pb — Плюмбум"]],
+ ["elem","У переліку N, Na, Ne, Ni скільки металічних елементів?",["2","1","3","4"]],
+ ["elem","Від латинського слова якого металу походить символ Hg?",["hydrargyrum — «рідке срібло»","hydrogenium — «той, що народжує воду»","argentum — «срібло»","aurum — «золото»"]],
+ ["form","У якому записі позначено три молекули, кожна з яких складається з двох атомів?",["3O₂","2O₃","O₆","6O"]],
+ ["form","Скільки всього атомів у молекулі цукру C₁₂H₂₂O₁₁?",["45","3","33","23"]],
+ ["form","Що позначає запис 4N₂?",["чотири молекули азоту, разом 8 атомів Нітрогену","вісім молекул азоту","чотири атоми Нітрогену","дві молекули азоту по 4 атоми"]],
+ ["subst","Яка група містить ЛИШЕ прості речовини?",["O₃, S₈, Cu","H₂O, O₂, Fe","NaCl, Cl₂, Na","CO, C, O₂"]],
+ ["subst","Яке твердження ХИБНЕ?",["Озон O₃ — складна речовина, бо в його молекулі три атоми","Ртуть — рідкий за звичайних умов метал","Бром — рідкий за звичайних умов неметал","Алмаз і графіт утворені одним елементом"]],
+ ["subst","Газоподібна проста речовина, утворена неметалічним елементом VII групи 2 періоду, — це…",["фтор","хлор","неон","кисень"]],
+ ["table","Який із елементів має найбільшу відносну атомну масу: Al, Si, Mg, Na?",["Si","Al","Mg","Na"]]];
+const PAIRS=[["Mn","Манган"],["Sn","Станум"],["Sb","Стибій"],["Hg","Меркурій"],["Pb","Плюмбум"],["Ag","Аргентум"],["Au","Аурум"],["Si","Силіцій"],["Co","Кобальт"],["Ni","Нікол"],["Cu","Купрум"],["Ca","Кальцій"],["Cr","Хром"],["Ba","Барій"],["Br","Бром"],["Na","Натрій"],["N","Нітроген"],["Ne","Неон"],["S","Сульфур"],["K","Калій"],["P","Фосфор"],["Fe","Ферум"],["Ar","Аргон"],["Al","Алюміній"]];
+const SORT={m:["Hg","Na","Cu","Zn","Mg"],n:["O3","P4","S8","Br2","H2","C"],c:["CO","H2O2","NaOH","NH3","CuSO4","KMnO4"]};
 const BIN={m:"Проста речовина — метал",n:"Проста речовина — неметал",c:"Складна речовина"};
-const ATOMS=[3,4,5,6,7,8,9,10,11,12,13,14,15,16,19,20];
-const READ=[["H2SO4","аш-два-ес-о-чотири",["гідроген-два-сульфур-оксиген-чотири","аш-ес-о-чотири-два"],{H:2,S:1,O:4}],
- ["CaCO3","кальцій-це-о-три",["кальцій-карбон-оксиген-три","ка-це-о-три"],{Ca:1,C:1,O:3}],
- ["Fe2O3","ферум-два-о-три",["фе-два-о-три","залізо-два-кисень-три"],{Fe:2,O:3}],
- ["Al2O3","алюміній-два-о-три",["а-ель-два-о-три","алюміній-о-три-два"],{Al:2,O:3}],
- ["HNO3","аш-ен-о-три",["гідроген-нітроген-оксиген-три","аш-ен-три-о"],{H:1,N:1,O:3}],
- ["Na2SO4","натрій-два-ес-о-чотири",["на-два-ес-о-чотири","натрій-сульфур-два-оксиген-чотири"],{Na:2,S:1,O:4}],
- ["P2O5","пе-два-о-п'ять",["фосфор-два-оксиген-п'ять","пе-о-два-п'ять"],{P:2,O:5}]];
-const ELN={H:"Гідрогену",O:"Оксигену",C:"Карбону",N:"Нітрогену",S:"Сульфуру",Fe:"Феруму",Al:"Алюмінію",Na:"Натрію",Ca:"Кальцію",P:"Фосфору",Cl:"Хлору"};
-const WRITE=[["два атоми Нітрогену та п'ять атомів Оксигену","N2O5"],["один атом Карбону та чотири атоми Гідрогену","CH4"],["два атоми Гідрогену, один атом Сульфуру та чотири атоми Оксигену","H2SO4"],
- ["один атом Кальцію, один атом Карбону та три атоми Оксигену","CaCO3"],["два атоми Алюмінію та три атоми Оксигену","Al2O3"],["один атом Нітрогену та три атоми Гідрогену","NH3"],
- ["два атоми Феруму та три атоми Оксигену","Fe2O3"],["один атом Сульфуру та два атоми Оксигену","SO2"],["два атоми Фосфору та п'ять атомів Оксигену","P2O5"]];
-const ERR=[["form","Учень пише: «Запис 3O₂ означає три атоми Оксигену».",["Ні: це три молекули кисню, у кожній по 2 атоми — разом 6 атомів Оксигену","Так, учень правий","Ні: це два атоми Оксигену","Ні: це три елементи Оксигену"]],
- ["subst","Учениця каже: «H₂O — проста речовина, бо всі її молекули однакові».",["Ні: молекула води містить атоми двох елементів, тому вода — складна речовина","Так, вона права","Ні: вода — це суміш водню й кисню","Ні: вода — метал"]],
- ["atom","Учень каже: «У ядрі атома Натрію 11 електронів».",["Ні: у ядрі 11 протонів, а електрони рухаються навколо ядра","Так, він правий","Ні: у ядрі 23 електрони","Ні: у ядрі немає жодних частинок"]],
- ["subst","Учень каже: «Кисень і озон — один і той самий хімічний елемент і одна речовина».",["Ні: це дві різні прості речовини, утворені одним елементом Оксигеном","Так, він правий","Ні: озон — складна речовина","Ні: кисень — це метал"]]];
-const COEFW=[["п'ять молекул води","5H2O"],["три молекули кисню","3O2"],["чотири атоми Феруму","4Fe"],["дві молекули азоту","2N2"],["шість атомів Карбону","6C"]];
-const COEFC=[["3CO2","O",6],["2H2SO4","O",8],["4H2O","H",8],["5NH3","H",15],["3H2SO4","H",6]];
+const ATOMS=[3,4,5,6,7,8,9,11,12,13,14,15,16,19,20];
+const RN=["","I","II","III","IV","V","VI","VII","VIII"];
+const posOf=z=>z===1?[1,1]:z===2?[1,8]:z<=10?[2,z-2]:z<=18?[3,z-10]:[4,z-18];
+const READ=[["Ca3(PO4)2","кальцій-три-пе-о-чотири-двічі",["кальцій-три-пе-о-чотири-два","ка-три-фосфор-оксиген-чотири-двічі"],{Ca:3,P:2,O:8}],
+ ["Al2(SO4)3","алюміній-два-ес-о-чотири-тричі",["алюміній-два-ес-о-чотири-три","а-ель-два-сульфур-о-чотири-тричі"],{Al:2,S:3,O:12}],
+ ["Fe(OH)3","ферум-о-аш-тричі",["ферум-о-аш-три","фе-оксиген-гідроген-тричі"],{Fe:1,O:3,H:3}],
+ ["Mg(NO3)2","магній-ен-о-три-двічі",["магній-ен-о-три-два","ем-ге-нітроген-о-три-двічі"],{Mg:1,N:2,O:6}],
+ ["Ca(OH)2","кальцій-о-аш-двічі",["кальцій-о-аш-два","ка-оксиген-гідроген-двічі"],{Ca:1,O:2,H:2}],
+ ["Al(NO3)3","алюміній-ен-о-три-тричі",["алюміній-ен-о-три-три","а-ель-нітроген-оксиген-три-тричі"],{Al:1,N:3,O:9}]];
+const ELN={H:"Гідрогену",O:"Оксигену",C:"Карбону",N:"Нітрогену",S:"Сульфуру",Fe:"Феруму",Al:"Алюмінію",Na:"Натрію",Ca:"Кальцію",P:"Фосфору",Cl:"Хлору",Mg:"Магнію"};
+const MOLC={H:"#ffffff",C:"#374151",N:"#3b82f6",O:"#ef4444",S:"#facc15",Cl:"#22c55e"};
+const MOLN={H:"Гідроген",C:"Карбон",N:"Нітроген",O:"Оксиген",S:"Сульфур",Cl:"Хлор"};
+const MODELS=[["CH4",[["C",100,70],["H",100,24],["H",146,70],["H",100,116],["H",54,70]],[[0,1],[0,2],[0,3],[0,4]]],
+ ["NH3",[["N",100,58],["H",58,96],["H",100,114],["H",142,96]],[[0,1],[0,2],[0,3]]],
+ ["CO2",[["C",100,70],["O",52,70],["O",148,70]],[[0,1],[0,2]]],
+ ["SO3",[["S",100,76],["O",100,26],["O",143,101],["O",57,101]],[[0,1],[0,2],[0,3]]],
+ ["H2S",[["S",100,60],["H",62,98],["H",138,98]],[[0,1],[0,2]]],
+ ["CCl4",[["C",100,70],["Cl",100,20],["Cl",150,70],["Cl",100,120],["Cl",50,70]],[[0,1],[0,2],[0,3],[0,4]]],
+ ["C2H6",[["C",80,70],["C",120,70],["H",80,26],["H",38,70],["H",80,114],["H",120,26],["H",162,70],["H",120,114]],[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7]]],
+ ["H2O2",[["O",82,58],["O",118,82],["H",44,84],["H",156,56]],[[0,1],[0,2],[1,3]]]];
+const DESC=[["Сполука Алюмінію із Сульфуром: на 2 атоми Алюмінію припадає 3 атоми Сульфуру","Al2S3"],["Сполука Натрію, Карбону й Оксигену: 2 атоми Натрію, 1 атом Карбону, 3 атоми Оксигену","Na2CO3"],
+ ["Сполука Калію, Сульфуру й Оксигену: 2 атоми Калію, 1 атом Сульфуру, 4 атоми Оксигену","K2SO4"],["Сполука Магнію з Нітрогеном: 3 атоми Магнію і 2 атоми Нітрогену","Mg3N2"],["Сполука Феруму із Сульфуром: 1 атом Феруму і 2 атоми Сульфуру","FeS2"]];
+const ERR=[["form","Учень каже: «У записі 2H₂O стільки ж атомів Гідрогену, скільки в записі 4H».",["Так: 2H₂O містить 2·2 = 4 атоми Гідрогену — як і 4H","Ні: у 2H₂O лише 2 атоми Гідрогену","Ні: у 2H₂O 8 атомів Гідрогену","Ні: ці записи взагалі не можна порівнювати"]],
+ ["atom","Учениця каже: «Атоми Карбону з Ar = 12 і Ar = 14 — це атоми різних елементів, бо в них різна кількість нейтронів».",["Ні: елемент визначає кількість протонів (заряд ядра), а вона в них однакова — 6","Так, вона права","Ні: у них різна кількість протонів","Ні: у таких атомів різна кількість електронів, тому це різні елементи"]],
+ ["subst","Учень каже: «Графіт і алмаз — різні хімічні елементи, бо в них дуже різні властивості».",["Ні: це дві різні прості речовини, утворені одним елементом — Карбоном","Так, він правий","Ні: графіт — складна речовина","Ні: алмаз — метал"]],
+ ["form","Учениця каже: «Формула Ca(OH)₂ показує один атом Оксигену й один атом Гідрогену».",["Ні: індекс 2 за дужкою стосується всього в дужках — 2 атоми Оксигену й 2 атоми Гідрогену","Так, вона права","Ні: там 2 атоми Кальцію","Ні: там 4 атоми Оксигену"]],
+ ["table","Учень каже: «Порядковий номер елемента показує кількість нейтронів у ядрі».",["Ні: порядковий номер дорівнює кількості протонів (заряду ядра) й електронів","Так, він правий","Ні: він показує відносну атомну масу","Ні: він показує кількість атомів у молекулі"]]];
+const COEFW=[["три молекули озону (у молекулі три атоми Оксигену)","3O3"],["чотири молекули білого фосфору (у молекулі чотири атоми Фосфору)","4P4"],["шість окремих атомів Оксигену","6O"],["дві молекули амоніаку (атом Нітрогену й три атоми Гідрогену)","2NH3"],["п'ять молекул вуглекислого газу (атом Карбону й два атоми Оксигену)","5CO2"]];
+const COEFC=[["2Ca(NO3)2","O",12],["3Al2(SO4)3","O",36],["2Fe(OH)3","H",6],["4Mg(OH)2","O",8],["3Ca3(PO4)2","O",24],["2Al(NO3)3","O",18]];
 
 /* ---------- персональний варіант ---------- */
 const V={};
 V.mcq=shuf(MCQ).slice(0,6).map(([sk,q,o])=>({sk,q,o,ord:shuf([0,1,2,3])}));
-V.pairs=shuf(PAIRS).slice(0,6);V.pairNames=shuf([...V.pairs.map(p=>p[1]),...shuf(PAIRS.filter(p=>!V.pairs.includes(p))).slice(0,2).map(p=>p[1])]);
+V.pairs=shuf(PAIRS).slice(0,6);
+{const rest=PAIRS.filter(p=>!V.pairs.includes(p)),first=new Set(V.pairs.map(p=>p[0][0]));const conf=shuf(rest.filter(p=>first.has(p[0][0])));const other=shuf(rest.filter(p=>!conf.includes(p)));
+ V.pairNames=shuf([...V.pairs.map(p=>p[1]),...[...conf,...other].slice(0,3).map(p=>p[1])])}
 V.sort=shuf([...shuf(SORT.m).slice(0,2).map(f=>[f,"m"]),...shuf(SORT.n).slice(0,2).map(f=>[f,"n"]),...shuf(SORT.c).slice(0,2).map(f=>[f,"c"])]);
-V.atom=PTAB[pick(ATOMS)-1];
-V.read=pick(READ);V.readEl=pick(Object.keys(V.read[3]).filter(k=>V.read[3][k]>1));V.readOpts=shuf([V.read[1],...V.read[2]]);
-V.write=shuf(WRITE).slice(0,2);
+V.atom=PTAB[pick(ATOMS)-1];V.atomPos=posOf(V.atom[0]);
+{const z=V.atom[0];const nb=shuf(PTAB.filter(e=>Math.abs(e[0]-z)<=3&&e[0]!==z)).slice(0,3).map(e=>e[1]);V.atomOpts=shuf([V.atom[1],...nb])}
+V.read=pick(READ);{const ks=Object.keys(V.read[3]);V.readEl=pick(ks.filter(k=>V.read[3][k]>1));V.readEl2=pick(ks.filter(k=>k!==V.readEl));V.readK=pick([2,3,4])}
+V.readOpts=shuf([V.read[1],...V.read[2]]);
+V.model=pick(MODELS);V.desc=pick(DESC);
+V.write=[["за моделлю молекули",V.model[0]],[V.desc[0],V.desc[1]]];
 V.err=shuf(ERR).slice(0,2).map(([sk,q,o])=>({sk,q,o,ord:shuf([0,1,2,3])}));
 V.cw=pick(COEFW);V.cc=pick(COEFC);
-const KEYPOOL=["H","O","C","N","S","Ca","Al","Fe","Na","Cl","P","Cu"];
+const KEYPOOL=["H","O","C","N","S","Ca","Al","Fe","Na","Cl","P","K","Mg"];
 function keysFor(f){const need=[...new Set(f.match(/[A-Z][a-z]?/g))];return shuf([...need,...shuf(KEYPOOL.filter(k=>!need.includes(k))).slice(0,Math.max(0,7-need.length))])}
 V.keys={w0:keysFor(V.write[0][1]),w1:keysFor(V.write[1][1]),cw:keysFor(V.cw[1])};
+function molSVG(m){const [f,A,B]=m;let s=`<svg viewBox="0 0 200 140" style="width:100%;max-width:300px;height:auto" aria-label="Кулестержнева модель молекули">`;
+  B.forEach(([i,j])=>s+=`<line x1="${A[i][1]}" y1="${A[i][2]}" x2="${A[j][1]}" y2="${A[j][2]}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>`);
+  A.forEach(([e,x,y])=>{const r=e==="H"?12:e==="Cl"?18:16;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${MOLC[e]}" stroke="#1f2937" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.28}" fill="#fff" opacity=".45"/>`});
+  return s+"</svg>"}
 
 /* ---------- стан ---------- */
-const U={mcq:{},match:{},sort:{},atom:{p:0,n:0,e:0},rd:{},w0:[],w1:[],err:{},cw:[],cc:""};
+const U={mcq:{},match:{},sort:{},atom:{p:0,n:0,e:0},asym:"",rd:{},w0:[],w1:[],err:{},cw:[],cc:""};
 let SEL={m:null,s:null},TABLE=false,OVER=false,LOCK=false;
 
 /* ---------- рендер ---------- */
@@ -258,28 +278,30 @@ function atomSVG(p,n,e){let s=`<svg viewBox="0 0 300 300" aria-label="Модел
   return s+"</svg>"}
 function ptHTML(){const cells=[];const pos=(z)=>{if(z===1)return[1,1];if(z===2)return[1,8];if(z<=10)return[2,z-2];if(z<=18)return[3,z-10];return[4,z-18]};
   let g=Array.from({length:4},()=>Array(8).fill(null));PTAB.forEach(e=>{const[r,c]=pos(e[0]);g[r-1][c-1]=e});
-  return `<div class="pt">${g.flat().map(e=>e?`<div class="pc ${e[4]}"><small>${e[0]} · ${e[3]}</small><b>${e[1]}</b><em>${e[2]}</em></div>`:`<div class="pc e"></div>`).join("")}</div><p class="hint">Угорі клітинки: порядковий номер · відносна атомна маса (округлена).</p>`}
+  return `<div class="pt"><div class="ph"></div>${RN.slice(1).map(r=>`<div class="ph">${r}</div>`).join("")}${g.map((row,i)=>`<div class="ph">${i+1}</div>`+row.map(e=>e?`<div class="pc ${e[4]}"><small>${e[0]} · ${e[3]}</small><b>${e[1]}</b><em>${e[2]}</em></div>`:`<div class="pc e"></div>`).join("")).join("")}</div><p class="hint">Ліворуч — номер періоду, угорі — номер групи.</p><p class="hint">Угорі клітинки: порядковий номер · відносна атомна маса (округлена).</p>`}
 function render(){const y=window.scrollY;
   const l1=`<div class="task"><span class="tn">Завдання 1 · 6 × 0,5 б.</span><h3>Обери одну правильну відповідь.</h3>${V.mcq.map((m,i)=>`<div class="q"><p>${i+1}. ${esc(m.q)}</p>${opts("mcq",i,m.o,m.ord)}</div>`).join("")}</div>`;
   const cOf=s=>{const k=Object.keys(U.match).indexOf(s);return k<0?null:PCOL[k]};
   const nameCol=nm=>{const s=Object.keys(U.match).find(k=>U.match[k]===nm);return s?cOf(s):null};
-  const l2=`<div class="task"><span class="tn">Завдання 2 · 6 × 0,25 б.</span><h3>Установи відповідність: символ ↔ назва хімічного елемента.</h3><p class="hint">Натисни на символ, потім на назву. Пара позначиться одним кольором. Дві назви — зайві.</p>
+  const l2=`<div class="task"><span class="tn">Завдання 2 · 6 × 0,25 б.</span><h3>Установи відповідність: символ ↔ назва хімічного елемента.</h3><p class="hint">Натисни на символ, потім на назву. Пара позначиться одним кольором. Три назви — зайві, серед них є схожі!</p>
    <div class="match"><div class="col">${V.pairs.map(([s])=>{const c=cOf(s);return `<button type="button" class="mi sym ${SEL.m===s?"sel":""}" data-ms="${s}" ${LOCK?"disabled":""}>${s}${c?`<i style="background:${c}">✓</i>`:""}</button>`}).join("")}</div>
    <div class="col">${V.pairNames.map(nm=>{const c=nameCol(nm);return `<button type="button" class="mi" data-mn="${esc(nm)}" ${LOCK?"disabled":""}>${c?`<i style="background:${c}">✓</i>`:`<i style="background:#e5e7eb"></i>`}${esc(nm)}</button>`}).join("")}</div></div></div>
    <div class="task"><span class="tn">Завдання 3 · 6 × 0,25 б.</span><h3>Розсортуй речовини за їхніми формулами.</h3><p class="hint">Натисни на формулу, потім на потрібний кошик.</p>
    <div class="pool">${V.sort.filter(([f])=>!U.sort[f]).map(([f])=>`<button type="button" class="chipf ${SEL.s===f?"sel":""}" data-sf="${f}" ${LOCK?"disabled":""}>${fml(f)}</button>`).join("")||'<span class="hint">Усі формули розкладено ✓</span>'}</div>
    <div class="bins">${Object.entries(BIN).map(([k,t])=>`<div class="bin ${SEL.s?"tgt":""}" data-bin="${k}" role="button" tabindex="0"><b>${t}</b><div class="in">${V.sort.filter(([f])=>U.sort[f]===k).map(([f])=>`<button type="button" class="chipf" data-sf="${f}" ${LOCK?"disabled":""}>${fml(f)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
   const A=U.atom,R=V.read;
-  const l3=`<div class="task"><span class="tn">Завдання 4 · 1,5 б.</span><h3>Побудуй модель атома елемента <u>${V.atom[2]}</u>.</h3><p class="hint">Знайди елемент у періодичній таблиці: порядковий номер підкаже кількість протонів і електронів, а відносна атомна маса — кількість нейтронів.</p>
+  const l3=`<div class="task"><span class="tn">Завдання 4 · 1,5 б.</span><h3>Хімічний елемент розміщений у <u>${V.atomPos[0]} періоді, ${RN[V.atomPos[1]]} групі</u>. Знайди його в таблиці, обери символ і побудуй модель його атома.</h3><p class="hint">Порядковий номер підкаже кількість протонів і електронів, а відносна атомна маса — кількість нейтронів.</p><span class="ln">Символ елемента: <select class="s" data-asym="1" ${LOCK?"disabled":""}><option value="">— обери —</option>${V.atomOpts.map(o=>`<option ${U.asym===o?"selected":""}>${o}</option>`).join("")}</select></span>
    <button type="button" class="tbl-t" id="tblT">📋 ${TABLE?"Сховати":"Показати"} періодичну таблицю</button>${TABLE?ptHTML():""}
    <div class="atomw">${atomSVG(A.p,A.n,A.e)}<div class="ctr">${[["p","Протони","#ef4444"],["n","Нейтрони","#94a3b8"],["e","Електрони","#2563eb"]].map(([k,t,c])=>`<div class="cr"><span><span class="dot" style="background:${c}"></span>${t}</span><button type="button" data-at="${k}" data-d="-1" aria-label="${t}: менше" ${LOCK?"disabled":""}>−</button><output>${A[k]}</output><button type="button" data-at="${k}" data-d="1" aria-label="${t}: більше" ${LOCK?"disabled":""}>+</button></div>`).join("")}</div></div></div>
    <div class="task"><span class="tn">Завдання 5 · 1,5 б.</span><h3>Прочитай формулу та визнач її якісний і кількісний склад.</h3><div class="formula">${fml(R[0])}</div>
    <div class="q"><span class="ln">а) Формула читається так: <select class="s" data-rd="r" ${LOCK?"disabled":""}><option value="">— обери —</option>${V.readOpts.map(o=>`<option ${U.rd.r===o?"selected":""}>${esc(o)}</option>`).join("")}</select></span>
     <span class="ln">б) Кількість хімічних елементів у речовині: <input class="v" inputmode="numeric" maxlength="2" data-rd="e" value="${esc(U.rd.e??"")}" ${LOCK?"disabled":""}></span>
     <span class="ln">в) Кількість атомів ${ELN[V.readEl]} в одній молекулі (формульній одиниці): <input class="v" inputmode="numeric" maxlength="2" data-rd="x" value="${esc(U.rd.x??"")}" ${LOCK?"disabled":""}></span>
-    <span class="ln">г) Загальна кількість атомів: <input class="v" inputmode="numeric" maxlength="2" data-rd="t" value="${esc(U.rd.t??"")}" ${LOCK?"disabled":""}></span></div></div>`;
-  const l4=`<div class="task"><span class="tn">Завдання 6 · 2 × 0,5 б.</span><h3>Склади хімічні формули за описом складу молекули.</h3>
-   ${V.write.map((w,i)=>`<div class="q"><p>${i+1}) Молекула складається з: ${w[0]}.</p>${fbHTML("w"+i)}</div>`).join("")}</div>
+    <span class="ln">г) Загальна кількість атомів в одній формульній одиниці: <input class="v" inputmode="numeric" maxlength="2" data-rd="t" value="${esc(U.rd.t??"")}" ${LOCK?"disabled":""}></span>
+    <span class="ln">ґ) Скільки атомів ${ELN[V.readEl2]} містить запис ${V.readK}${fml(R[0])}? <input class="v" inputmode="numeric" maxlength="2" data-rd="k" value="${esc(U.rd.k??"")}" ${LOCK?"disabled":""}></span></div></div>`;
+  const l4=`<div class="task"><span class="tn">Завдання 6 · 2 × 0,5 б.</span><h3>Склади хімічні формули.</h3>
+   <div class="q"><p>1) За кулестержневою моделлю молекули. Колір кульки показує елемент:</p><div class="row" style="justify-content:flex-start;gap:8px">${Object.keys(MOLC).map(e=>`<span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px"><span style="width:16px;height:16px;border-radius:50%;background:${MOLC[e]};border:2px solid #1f2937"></span>${MOLN[e]}</span>`).join("")}</div><div class="row">${molSVG(V.model)}</div>${fbHTML("w0")}</div>
+   <div class="q"><p>2) ${V.desc[0]}.</p>${fbHTML("w1")}</div></div>
    <div class="task"><span class="tn">Завдання 7 · 2 × 0,5 б.</span><h3>Знайди помилку в міркуваннях учнів.</h3>${V.err.map((m,i)=>`<div class="q"><p>${esc(m.q)} Чи це правильно?</p>${opts("err",i,m.o,m.ord)}</div>`).join("")}</div>
    <div class="task"><span class="tn">Завдання 8 · 2 × 0,5 б.</span><h3>Коефіцієнти та індекси.</h3>
    <div class="q"><p>а) Запиши за допомогою символів і формул: <u>${V.cw[0]}</u>.</p>${fbHTML("cw")}</div>
@@ -295,13 +317,14 @@ function wire(){if(LOCK)return;const W=$("work");
   W.querySelectorAll("[data-bin]").forEach(b=>{const go=()=>{if(!SEL.s){toast("Спершу обери формулу");return}U.sort[SEL.s]=b.dataset.bin;SEL.s=null;render()};b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
   W.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{const k=b.dataset.at;U.atom[k]=Math.max(0,Math.min(30,U.atom[k]+(+b.dataset.d)));render()});
   $("tblT").onclick=()=>{TABLE=!TABLE;render()};
+  W.querySelectorAll("select[data-asym]").forEach(s=>s.onchange=()=>{U.asym=s.value;prog()});
   W.querySelectorAll("select[data-rd]").forEach(s=>s.onchange=()=>{U.rd.r=s.value||undefined;prog()});
   W.querySelectorAll("input[data-rd]").forEach(s=>s.oninput=()=>{U.rd[s.dataset.rd]=s.value;prog()});
   W.querySelectorAll("input[data-cc]").forEach(s=>s.oninput=()=>{U.cc=s.value;prog()});
   W.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const id=b.dataset.fb,t=b.dataset.t;if(t==="⌫")U[id].pop();else if(U[id].length<12)U[id].push(t);$("sc_"+id).innerHTML=screenHTML(U[id]);prog()})}
 /* ---------- прогрес ---------- */
 function answered(){const a=[];V.mcq.forEach((m,i)=>a.push(U.mcq[i]!=null));V.pairs.forEach(([s])=>a.push(!!U.match[s]));V.sort.forEach(([f])=>a.push(!!U.sort[f]));
-  a.push(U.atom.p+U.atom.n+U.atom.e>0);["r","e","x","t"].forEach(k=>a.push(String(U.rd[k]??"").trim()!==""));a.push(U.w0.length>0,U.w1.length>0);V.err.forEach((m,i)=>a.push(U.err[i]!=null));a.push(U.cw.length>0,String(U.cc).trim()!=="");return a}
+  a.push(!!U.asym,U.atom.p+U.atom.n+U.atom.e>0);["r","e","x","t","k"].forEach(k=>a.push(String(U.rd[k]??"").trim()!==""));a.push(U.w0.length>0,U.w1.length>0);V.err.forEach((m,i)=>a.push(U.err[i]!=null));a.push(U.cw.length>0,String(U.cc).trim()!=="");return a}
 function prog(){const a=answered(),d=a.filter(Boolean).length;$("done").textContent=`${d} / ${a.length}`;$("progI").style.width=d/a.length*100+"%"}
 /* ---------- оцінювання ---------- */
 const nn=s=>{s=String(s??"").trim();return /^\d+$/.test(s)?+s:NaN};
@@ -310,11 +333,11 @@ function grade(){const it=[];const add=(lvl,sk,label,max,ok,ans,key)=>it.push({l
   V.pairs.forEach(([s,n])=>add(2,"elem","2. "+s,.25,U.match[s]===n,U.match[s]||"—",n));
   V.sort.forEach(([f,k])=>add(2,"subst","3. "+f,.25,U.sort[f]===k,U.sort[f]?BIN[U.sort[f]]:"—",BIN[k]));
   const z=V.atom[0],ar=V.atom[3];
-  add(3,"table","4. протони ("+V.atom[2]+")",.5,U.atom.p===z,U.atom.p,z);add(3,"atom","4. електрони ("+V.atom[2]+")",.5,U.atom.e===z,U.atom.e,z);add(3,"atom","4. нейтрони ("+V.atom[2]+")",.5,U.atom.n===ar-z,U.atom.n,ar-z);
+  add(3,"table","4. символ елемента ("+V.atomPos[0]+" період, "+RN[V.atomPos[1]]+" група)",.25,U.asym===V.atom[1],U.asym||"—",V.atom[1]);add(3,"atom","4. протони ("+V.atom[1]+")",.5,U.atom.p===z,U.atom.p,z);add(3,"atom","4. електрони ("+V.atom[1]+")",.25,U.atom.e===z,U.atom.e,z);add(3,"atom","4. нейтрони ("+V.atom[1]+")",.5,U.atom.n===ar-z,U.atom.n,ar-z);
   const R=V.read,els=Object.keys(R[3]),tot=Object.values(R[3]).reduce((a,b)=>a+b,0);
-  add(3,"form","5а. читання "+R[0],.5,U.rd.r===R[1],U.rd.r||"—",R[1]);add(3,"form","5б. елементів у "+R[0],.25,nn(U.rd.e)===els.length,U.rd.e||"—",els.length);
-  add(3,"form","5в. атомів "+V.readEl+" у "+R[0],.25,nn(U.rd.x)===R[3][V.readEl],U.rd.x||"—",R[3][V.readEl]);add(3,"form","5г. усього атомів у "+R[0],.5,nn(U.rd.t)===tot,U.rd.t||"—",tot);
-  V.write.forEach((w,i)=>add(4,"form","6. "+w[0],.5,U["w"+i].join("")===w[1],U["w"+i].join("")||"—",w[1]));
+  add(3,"form","5а. читання "+R[0],.25,U.rd.r===R[1],U.rd.r||"—",R[1]);add(3,"form","5б. елементів у "+R[0],.25,nn(U.rd.e)===els.length,U.rd.e||"—",els.length);
+  add(3,"form","5в. атомів "+V.readEl+" у "+R[0],.25,nn(U.rd.x)===R[3][V.readEl],U.rd.x||"—",R[3][V.readEl]);add(3,"form","5г. усього атомів у "+R[0],.5,nn(U.rd.t)===tot,U.rd.t||"—",tot);add(3,"form","5ґ. атомів "+V.readEl2+" у "+V.readK+R[0],.25,nn(U.rd.k)===V.readK*R[3][V.readEl2],U.rd.k||"—",V.readK*R[3][V.readEl2]);
+  V.write.forEach((w,i)=>add(4,"form","6. "+(i?w[0]:"модель "+w[1]),.5,U["w"+i].join("")===w[1],U["w"+i].join("")||"—",w[1]));
   V.err.forEach((m,i)=>add(4,m.sk,"7. "+m.q,.5,U.err[i]===0,U.err[i]!=null?m.o[U.err[i]]:"—",m.o[0]));
   add(4,"form","8а. "+V.cw[0],.5,U.cw.join("")===V.cw[1],U.cw.join("")||"—",V.cw[1]);
   const exp=V.cc[2];add(4,"form","8б. атомів "+V.cc[1]+" у "+V.cc[0],.5,nn(U.cc)===exp,U.cc||"—",exp);
