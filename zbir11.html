@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Збери гальванічний елемент</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* VOICE: спокійна шкільна лабораторія, як у справжньому кабінеті хімії
+   IDEA: лабораторний стіл із двома склянками, сольовим містком і вольтметром — учень збирає все сам
+   PICTURE: великий SVG-стіл: склянки з розчинами, електроди, U-подібний місток, темно-синій вольтметр
+   COLOUR and TYPE: білий і світло-блакитний стіл, темно-синій прилад, мідь і лимонний акцент; Unbounded + Golos Text
+   LAYOUT: реактиви зліва, стіл по центру, журнал і результат справа; на телефоні стовпчиком */
+:root{color-scheme:light;--bg:#eef3fb;--card:#fff;--ink:#14213d;--muted:#5d6b85;--line:#d7e0ef;--navy:#16295a;--blue:#2f6bff;--ok:#11834b;--bad:#c62828;--amber:#f2b705;
+  --fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Golos Text",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:16px max(12px,3vw) 48px;display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header h1{margin:0;font-family:var(--fd);font-size:clamp(24px,3.6vw,38px);line-height:1.1}
+header p{margin:6px 0 0;color:var(--muted);max-width:80ch}
+.taskcard{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--navy);color:#fff;border-radius:16px;padding:14px 18px}
+.taskcard b{color:var(--amber)}
+.taskcard .who{margin-left:auto;color:#b9c6e4;font-size:15px}
+</style>
+<header>
+  <h1>Збери гальванічний елемент</h1>
+  <p>Оберіть потрібні електроди й розчини, з’єднайте склянки сольовим містком, під’єднайте вольтметр і виміряйте напругу. Результат автоматично надійде вчителю; напругу й код запишіть також у Google Форму.</p>
+</header>
+<div class="taskcard" id="taskcard" hidden><span>Ваше завдання: зберіть гальванічний елемент <b id="tpair"></b>. Концентрації розчинів у вашому наборі вказано на пляшках.</span><span class="who" id="who"></span></div>
+
+<style>
+.lab{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media(max-width:1150px){.lab{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h3{margin:14px 0 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.panel h3:first-child{margin-top:0}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:1150px){.pal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;text-align:center;line-height:1.2}
+.it svg{width:34px;height:40px}
+.it small{font-weight:500;color:var(--muted);font-size:13px}
+.it.on{border-color:var(--blue);background:#eaf0ff;box-shadow:0 0 0 2px #2f6bff33}
+.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:10px;text-align:left}
+.wide i{width:14px;height:14px;border-radius:4px;flex:none}
+</style>
+<main class="lab" id="lab">
+<aside class="panel">
+  <h3>Електроди</h3><div class="pal" id="pEl"></div>
+  <h3>Розчини</h3><div class="pal" id="pSol"></div>
+  <h3>З’єднання</h3><div class="pal" id="pLink"></div>
+</aside>
+
+<style>
+.bench{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:#f7f9fe}
+.bar span{font-size:14px;color:var(--muted);font-weight:600}
+.seg.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar .sp{flex:1}
+.stage{position:relative;aspect-ratio:1000/600;background:linear-gradient(#f4f7fd,#e9eef8)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.hit{cursor:pointer}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}
+.note b{display:block}
+.note p{margin:2px 0 0;color:var(--muted)}
+#rec{margin:0 14px 14px;width:calc(100% - 28px);background:var(--blue);color:#fff;border:0;font-size:17px;min-height:52px}
+</style>
+<section class="bench">
+  <div class="bar" id="bar"><span>Режим вольтметра:</span></div>
+  <div class="stage"><svg id="sv" viewBox="0 0 1000 600" role="img" aria-label="Лабораторний стіл з двома склянками і вольтметром"></svg></div>
+  <div class="note"><div><b id="nTitle">Почніть збирати елемент</b><p id="nText">Оберіть ліворуч електрод і натисніть на склянку.</p></div></div>
+  <button id="rec">Записати вимір</button>
+</section>
+
+<style>
+.meter{background:var(--navy);color:#fff;border-radius:16px;padding:16px}
+.meter small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9c6e4;font-weight:800}
+.meter .v{font:800 clamp(34px,4vw,48px) var(--fm);margin:4px 0}
+.meter p{margin:0;color:#b9c6e4;font-size:14px}
+.res{margin-top:12px;border-radius:14px;padding:14px;background:#eafaf1;border:1.5px solid var(--ok)}
+.res .code{font:800 30px var(--fm);letter-spacing:.1em;text-align:center;margin:6px 0}
+.res table{width:100%;border-collapse:collapse}.res td{padding:3px 0}.res td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.msg{font-weight:600;padding:8px 10px;border-radius:10px;margin-top:8px;font-size:15px}
+.msg.ok{background:#dff6e8;color:var(--ok)}.msg.bad{background:#fde7e7;color:var(--bad)}.msg.info{background:#e8eefc;color:var(--navy)}
+.log{margin-top:6px;max-height:280px;overflow:auto;font-size:14px}
+.log div{padding:7px 0;border-bottom:1px solid var(--line)}
+.log em{font-style:normal;color:var(--muted)}.log .y{color:var(--ok);font-weight:700}
+.btnline{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.btnline button{flex:1}
+</style>
+<aside class="panel">
+  <div class="meter"><small>Показ вольтметра</small><div class="v" id="mv">—</div><p id="mvt">Вольтметр вимкнено.</p></div>
+  <div id="res"></div>
+  <h3>Спроби</h3>
+  <div class="log" id="log"><em>Поки що порожньо.</em></div>
+</aside>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(10,20,45,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--card);border-radius:20px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-family:var(--fd);font-size:22px}
+.card p{margin:0;color:var(--muted)}
+.card label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.card input,.card select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:8px 12px;background:#fff}
+.go{background:var(--blue);color:#fff;border:0;min-height:50px}
+.teach summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.teach form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.teach label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.teach input{min-height:44px;border-radius:10px;border:1.5px solid var(--line);padding:6px 10px}
+#tout table{border-collapse:collapse;margin-top:10px}#tout td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line)}#tout td:last-child{font-weight:800}
+</style>
+<details class="panel teach">
+  <summary>Для вчителя: очікуваний результат учня</summary>
+  <p style="color:var(--muted);margin:0 0 8px">Завдання й концентрації залежать від прізвища та імені. Введіть їх так, як їх записав учень.</p>
+  <form id="tform"><label>Прізвище та ім’я<input id="tname"></label><button type="submit">Показати</button></form>
+  <div id="tout"></div>
+</details>
+</div>
+
+<div class="overlay" id="start">
+  <div class="card">
+    <h2>Вхід у лабораторію</h2>
+    <p>Від вашого прізвища залежить завдання і концентрації розчинів, тож у кожного учня свій результат.</p>
+    <label>Прізвище та ім’я<input id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></label>
+    <label>Клас<select id="pcls"><option value="">— оберіть —</option><option>11-А</option><option>11-Б</option><option>11 (сімейна форма)</option><option>Інший</option></select></label>
+    <p class="msg bad" id="startErr" hidden>Впишіть прізвище, ім’я та оберіть клас.</p>
+    <button class="go" id="startBtn" type="button">Увійти в лабораторію</button>
+  </div>
+</div>
+
+<script>
+{
+/* Налаштування. GFORM — попередньо заповнене посилання на Google Форму, де замість відповідей стоять слова NAME, CLASS, TASK, VOLT, CODE. Порожньо — кнопка форми не показується. */
+const GFORM="";
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="zbir11";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const EL={Zn:{n:"Цинк",E:-0.76,z:2,c:"#9aa6b6"},Cu:{n:"Мідь",E:0.34,z:2,c:"#c8692e"},Fe:{n:"Залізо",E:-0.44,z:2,c:"#5e646c"},Ag:{n:"Срібло",E:0.80,z:1,c:"#d9dee5"},Pt:{n:"Платина",inert:1,c:"#b9c0c8",sub:"інертний"},C:{n:"Графіт",inert:1,c:"#2b2f36",sub:"інертний"}};
+const SOL={Zn:{f:"Zn(NO₃)₂",ion:"Zn²⁺",col:"#e7eef6"},Cu:{f:"Cu(NO₃)₂",ion:"Cu²⁺",col:"#5aa0ff"},Fe:{f:"Fe(NO₃)₂",ion:"Fe²⁺",col:"#c8ecc9"},Ag:{f:"AgNO₃",ion:"Ag⁺",col:"#eef1f5"}};
+const PAIRS=[["Zn","Cu"],["Zn","Ag"],["Fe","Cu"],["Fe","Ag"],["Zn","Fe"]];
+const CS=[0.01,0.1,1];
+const norm=s=>s.toLowerCase().replace(/[’ʼ`´]/g,"'").replace(/\s+/g," ").trim();
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0};
+const fc=c=>c.toFixed(2).replace(".",",");
+const fv=v=>(v>0?"+":"")+v.toFixed(3);
+
+function variant(name){const h=hash(norm(name)),p=PAIRS[h%PAIRS.length],conc={};
+  ["Zn","Cu","Fe","Ag"].forEach((k,i)=>conc[k]=CS[Math.floor(h/(5*3**i))%3]);
+  const half=m=>EL[m].E+0.0592/EL[m].z*Math.log10(conc[m]);
+  let an=p[0],cat=p[1];if(half(an)>half(cat))[an,cat]=[cat,an];
+  const v=(half(cat)-half(an)).toFixed(3);
+  const task=`${an} | ${SOL[an].ion} (${fc(conc[an])} M) || ${SOL[cat].ion} (${fc(conc[cat])} M) | ${cat}`;
+  const code=hash([norm(name),p.join(""),v].join("|")).toString(36).toUpperCase().padStart(7,"0").slice(-6);
+  return{pair:p,conc,an,cat,v,task,code}}
+
+const S={name:"",cls:"",vr:null,L:{el:null,sol:null},R:{el:null,sol:null},bridge:false,red:null,black:null,mode:"off",tool:null,tries:0,mistakes:[],log:[],done:null,sent:false};
+
+/* ---------- фізика ---------- */
+function half(side){const h=S[side];if(!h.el||!h.sol)return null;const e=EL[h.el];
+  if(e.inert)return{p:0.25,bad:"inert"};
+  if(h.el!==h.sol)return{p:e.E,bad:"mix"};
+  return{p:e.E+0.0592/e.z*Math.log10(S.vr.conc[h.sol]),bad:null}}
+function reading(){if(S.mode==="off")return{t:"—",s:"Вольтметр вимкнено."};
+  if(S.mode==="ac")return{t:"0.000",s:"Режим V~ вимірює змінну напругу, а гальванічний елемент дає постійну.",w:1};
+  if(S.mode==="a")return{t:"Err",s:"Це режим амперметра: він вимірює силу струму, а не напругу.",w:1};
+  if(S.mode==="ohm")return{t:"OL",s:"Опір джерела струму так не вимірюють.",w:1};
+  if(!S.red||!S.black)return{t:"0.000",s:"Під’єднайте обидва щупи до електродів.",w:1};
+  if(S.red===S.black)return{t:"0.000",s:"Обидва щупи на одному електроді — різниці потенціалів немає.",w:1};
+  const a=half(S.red),b=half(S.black);
+  if(!a||!b)return{t:"0.000",s:"В одній зі склянок немає електрода або розчину.",w:1};
+  if(!S.bridge)return{t:"0.000",s:"Коло розімкнене: між склянками немає сольового містка.",w:1};
+  let v=a.p-b.p;const bad=a.bad||b.bad;
+  if(bad){v+=(Math.random()-.5)*0.04;return{v,t:fv(v),s:bad==="inert"?"Показ «стрибає»: інертний електрод не утворює напівелемент з розчином солі металу.":"Показ «стрибає»: на електроді осідає інший метал. Метал має стояти в розчині власної солі.",w:1,bad}}
+  return{v,t:fv(v),s:v<0?"Мінус на табло: щупи під’єднано навпаки.":"Напругу виміряно. Вольтметр майже не пропускає струм, тому це ЕРС елемента."}}
+
+function judge(){const r=reading();
+  if(S.mode!=="dc")return"Вольтметр у неправильному режимі.";
+  if(!S.L.el||!S.R.el||!S.L.sol||!S.R.sol)return"Елемент ще не зібрано: потрібні два електроди і два розчини.";
+  if(EL[S.L.el].inert||EL[S.R.el].inert)return"Інертний електрод не підходить для цього завдання.";
+  if(S.L.el!==S.L.sol||S.R.el!==S.R.sol)return"Метал занурено в розчин солі іншого металу.";
+  if([S.L.el,S.R.el].sort().join()!==[...S.vr.pair].sort().join())return"Цей елемент не відповідає вашому завданню.";
+  if(!S.bridge)return"Немає сольового містка — коло розімкнене.";
+  if(!S.red||!S.black||S.red===S.black)return"Під’єднайте червоний і чорний щупи до різних електродів.";
+  if(r.v<=0)return"На табло мінус: подумайте, який електрод є позитивним полюсом.";
+  return null}
+
+/* ---------- малювання ---------- */
+const CX={L:250,R:750};
+function elSvg(m,x){const e=EL[m];return`<rect x="${x-15}" y="218" width="30" height="262" rx="4" fill="${e.c}" stroke="#0003"/><rect x="${x-15}" y="218" width="9" height="262" rx="3" fill="#fff" opacity=".25"/><text x="${x}" y="252" text-anchor="middle" font-family="Golos Text" font-weight="800" font-size="18" fill="${m==="C"||m==="Fe"?"#fff":"#14213d"}">${m}</text>`}
+function beaker(side){const x=CX[side],h=S[side];let s="";
+  if(h.sol)s+=`<path d="M${x-106},352 V512 Q${x-106},526 ${x-92},526 H${x+92} Q${x+106},526 ${x+106},512 V352 Z" fill="${SOL[h.sol].col}" opacity=".8"/><path d="M${x-106},352 H${x+106}" stroke="#ffffffaa" stroke-width="3"/>`;
+  if(h.el)s+=elSvg(h.el,x);
+  s+=`<path d="M${x-112},285 V512 Q${x-112},532 ${x-92},532 H${x+92} Q${x+112},532 ${x+112},512 V285" fill="#dbe8f7" fill-opacity=".28" stroke="#8fa9c9" stroke-width="3"/>`;
+  [400,450,500].forEach((y,i)=>s+=`<line x1="${x+80}" y1="${y}" x2="${x+104}" y2="${y}" stroke="#8fa9c9"/><text x="${x+76}" y="${y+5}" text-anchor="end" font-size="12" fill="#7d93b3">${150-i*50}</text>`);
+  const lbl=h.el||h.sol?`${h.el||"?"} | ${h.sol?SOL[h.sol].f+" "+fc(S.vr.conc[h.sol])+" M":"?"}`:"порожня склянка";
+  s+=`<rect x="${x-110}" y="545" width="220" height="34" rx="10" fill="#fff" stroke="#d7e0ef"/><text x="${x}" y="568" text-anchor="middle" font-size="16" font-weight="700" fill="#14213d">${lbl}</text>`;
+  if(!h.el&&!h.sol)s+=`<text x="${x}" y="430" text-anchor="middle" font-size="17" fill="#7d93b3">натисніть, щоб додати</text>`;
+  return s+`<rect class="hit" data-k="b" data-s="${side}" x="${x-125}" y="200" width="250" height="385" fill="transparent"/>`}
+function bridgeSvg(){const d="M335,440 V262 Q335,232 365,232 H635 Q665,232 665,262 V440";
+  if(S.bridge)return`<path d="${d}" fill="none" stroke="#9fb6d4" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3f7fc" stroke-width="20" stroke-linecap="round"/><rect x="455" y="218" width="90" height="28" rx="8" fill="#fff" stroke="#9fb6d4"/><text x="500" y="238" text-anchor="middle" font-size="15" font-weight="700" fill="#14213d">KNO₃</text><rect class="hit" data-k="br" x="320" y="212" width="360" height="45" fill="transparent"/>`;
+  return`<path d="${d}" fill="none" stroke="#9fb6d4" stroke-width="3" stroke-dasharray="8 7"/><rect class="hit" data-k="br" x="400" y="214" width="200" height="36" rx="10" fill="#fff" stroke="#9fb6d4" stroke-dasharray="5 4"/><text x="500" y="238" pointer-events="none" text-anchor="middle" font-size="15" fill="#5d6b85">+ сольовий місток</text>`}
+function lead(side,col,jx){const x=CX[side];return`<path d="M${jx},150 C${jx},230 ${x},110 ${x},212" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/><path d="M${x-10},204 h20 l-4,14 h-12 z" fill="${col}"/>`}
+function draw(){const r=reading();let h="";
+  h+=`<rect x="0" y="470" width="1000" height="130" fill="#dfe6f2"/><rect x="0" y="466" width="1000" height="6" fill="#c9d4e6"/>`;
+  h+=beaker("L")+beaker("R")+bridgeSvg();
+  h+=`<rect x="400" y="18" width="200" height="148" rx="16" fill="#16295a"/><text x="500" y="40" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="2" fill="#b9c6e4">ЦИФРОВИЙ ВОЛЬТМЕТР</text>
+  <rect x="418" y="50" width="164" height="62" rx="8" fill="#cfe0b8"/><text x="572" y="96" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="34" font-weight="800" fill="#1d2a19">${r.t==="—"?"":r.t}</text>
+  <text x="424" y="64" font-size="11" fill="#4a5a35">${{off:"",dc:"DC V",ac:"AC V",a:"A",ohm:"Ω"}[S.mode]}</text>
+  <circle cx="460" cy="142" r="11" fill="#111" stroke="#fff4" stroke-width="2"/><circle cx="540" cy="142" r="11" fill="#d42a2a" stroke="#fff4" stroke-width="2"/>
+  <text x="478" y="147" font-size="12" fill="#b9c6e4">COM</text><text x="512" y="147" font-size="12" fill="#b9c6e4">V</text>`;
+  if(S.black)h+=lead(S.black,"#1b1b1b",460);if(S.red)h+=lead(S.red,"#d42a2a",540);
+  $("sv").innerHTML=h;
+  $("mv").textContent=r.t==="—"?"—":r.t+(r.v!=null?" V":"");$("mvt").textContent=r.s;
+  $("nTitle").textContent=r.w?"Перевірте установку":r.v!=null?"Напругу виміряно":"Вольтметр вимкнено";$("nText").textContent=r.s}
+
+function drawTools(){
+  $("pEl").innerHTML=Object.entries(EL).map(([k,e])=>`<button class="it ${S.tool==="e"+k?"on":""}" data-t="e${k}"><svg viewBox="0 0 34 40"><rect x="10" y="2" width="14" height="36" rx="3" fill="${e.c}" stroke="#0003"/></svg>${e.n}${e.sub?`<small>${e.sub}</small>`:""}</button>`).join("");
+  $("pSol").innerHTML=Object.entries(SOL).map(([k,s])=>`<button class="it ${S.tool==="s"+k?"on":""}" data-t="s${k}"><svg viewBox="0 0 34 40"><rect x="12" y="2" width="10" height="7" fill="#16295a"/><rect x="6" y="9" width="22" height="29" rx="5" fill="#f4f7fd" stroke="#8fa9c9"/><rect x="7" y="20" width="20" height="17" rx="4" fill="${s.col}" stroke="#8fa9c9" stroke-width=".5"/></svg>${s.f}<small>${fc(S.vr?S.vr.conc[k]:1)} моль/л</small></button>`).join("");
+  $("pLink").innerHTML=[["br","#9fb6d4","Сольовий місток KNO₃"],["red","#d42a2a","Червоний щуп (V)"],["black","#1b1b1b","Чорний щуп (COM)"],["er","#fff","Гумка (прибрати)"]].map(([k,c,t])=>`<button class="it wide ${S.tool===k?"on":""}" data-t="${k}"><i style="background:${c};border:1px solid #0003"></i>${t}</button>`).join("");
+  $("bar").innerHTML=`<span>Режим вольтметра:</span>`+[["off","Вимк."],["dc","V⎓"],["ac","V~"],["a","A"],["ohm","Ω"]].map(([k,t])=>`<button class="seg ${S.mode===k?"on":""}" data-m="${k}">${t}</button>`).join("")+`<span class="sp"></span><button id="swap">⇄ Поміняти щупи</button><button id="clear">Розібрати все</button>`}
+
+function note(t,x){$("nTitle").textContent=t;$("nText").textContent=x||""}
+
+/* ---------- дії ---------- */
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-t],[data-m],#swap,#clear");if(!b)return;
+  if(b.dataset.t){S.tool=S.tool===b.dataset.t?null:b.dataset.t;const t=S.tool;
+    note("Інструмент обрано",!t?"":t==="er"?"Натисніть на склянку або місток, щоб прибрати.":t==="br"?"Натисніть на місце між склянками.":t==="red"||t==="black"?"Натисніть на склянку з електродом.":t[0]==="e"?"Натисніть на склянку, щоб поставити електрод.":"Натисніть на склянку, щоб налити розчин.")}
+  if(b.dataset.m)S.mode=b.dataset.m;
+  if(b.id==="swap"){[S.red,S.black]=[S.black,S.red]}
+  if(b.id==="clear"){S.L={el:null,sol:null};S.R={el:null,sol:null};S.bridge=false;S.red=S.black=null;S.mode="off"}
+  drawTools();draw()});
+$("sv").addEventListener("click",ev=>{const t=ev.target.closest("[data-k]");if(!t)return;const tool=S.tool||"";
+  if(t.dataset.k==="br"){if(tool==="br")S.bridge=true;else if(tool==="er")S.bridge=false;else{note("Сольовий місток","Оберіть ліворуч «Сольовий місток KNO₃».");return}}
+  else{const side=t.dataset.s,h=S[side];
+    if(tool[0]==="e"&&EL[tool.slice(1)])h.el=tool.slice(1);
+    else if(tool[0]==="s"&&SOL[tool.slice(1)])h.sol=tool.slice(1);
+    else if(tool==="red"||tool==="black"){if(!h.el){note("Немає електрода","Спершу поставте в цю склянку електрод.");return}S[tool]=side}
+    else if(tool==="er"){S[side]={el:null,sol:null};if(S.red===side)S.red=null;if(S.black===side)S.black=null}
+    else if(tool==="br"){note("Сольовий місток","Натисніть на місце між склянками, а не на склянку.");return}
+    else{note("Оберіть інструмент","Ліворуч оберіть електрод, розчин або щуп.");return}}
+  draw()});
+setInterval(()=>{if(S.mode==="dc"){const r=reading();if(r.bad)draw()}},450);
+
+function drawSide(){$("log").innerHTML=S.log.length?S.log.map(l=>`<div><b>${esc(l.val)}</b> · ${esc(l.conf)}<br><em class="${l.ok?"y":""}">${esc(l.msg)}</em></div>`).join(""):"<em>Поки що порожньо.</em>";
+  if(!S.done){$("res").innerHTML="";return}
+  const v=S.vr,score=S.done.score;
+  $("res").innerHTML=`<div class="res"><b>Елемент зібрано правильно!</b><div style="font:700 14px var(--fm);margin:6px 0;overflow-wrap:anywhere">${esc(v.task)}</div><table><tr><td>Напруга</td><td>${fv(+v.v)} В</td></tr><tr><td>Бали</td><td>${score} / 12</td></tr></table>
+  <div style="margin-top:6px">Код перевірки:</div><div class="code">${v.code}</div><p style="margin:0;font-size:14px">Запишіть напругу і код у Google Форму.</p>
+  <div class="btnline">${GFORM?`<button id="gf">Відкрити Google Форму</button>`:""}<button id="cp">Скопіювати</button></div><div class="msg info" id="sendMsg">Надсилаю результат учителю…</div></div>`;
+  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(`${S.name}, ${S.cls}\n${v.task}\nНапруга: ${fv(+v.v)} В\nКод: ${v.code}`);$("cp").textContent="Скопійовано"}catch(e){$("cp").textContent="Скопіюйте вручну"}};
+  if($("gf"))$("gf").onclick=()=>{const u=GFORM.replace("NAME",encodeURIComponent(S.name)).replace("CLASS",encodeURIComponent(S.cls)).replace("TASK",encodeURIComponent(v.task)).replace("VOLT",encodeURIComponent(fv(+v.v).replace(".",","))).replace("CODE",v.code);window.open(u,"_blank")};
+  send()}
+
+async function send(){const box=$("sendMsg");if(S.sent){box.className="msg ok";box.textContent="✓ Результат отримано вчителем.";return}
+  const v=S.vr,rec={name:S.name,cls:S.cls,score:S.done.score,max:12,ts:{".sv":"timestamp"},task:v.task,volt:fv(+v.v),code:v.code,tries:S.tries,mistakes:S.mistakes.join("; ")};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    S.sent=true;box.className="msg ok";box.textContent="✓ Результат отримано вчителем."}
+  catch(e){box.className="msg bad";box.innerHTML='Не вдалося надіслати. Перевірте інтернет. <button id="again" style="min-height:36px">Ще раз</button>';$("again").onclick=send}}
+
+$("rec").onclick=()=>{if(S.done){note("Готово","Результат уже записано. Перенесіть його в Google Форму.");return}
+  const r=reading(),err=judge();S.tries++;
+  const conf=["L","R"].map(s=>`${S[s].el||"?"}|${S[s].sol?SOL[S[s].sol].f:"?"}`).join(" ‖ ")+(S.bridge?"":" (без містка)");
+  if(err){S.mistakes.push(err);S.log.unshift({val:r.t,conf,msg:err});note("Не зараховано",err)}
+  else{const score=Math.max(6,12-S.mistakes.length);S.done={score};S.log.unshift({val:r.t+" В",conf,msg:"Зараховано",ok:1});note("Зараховано!","Перенесіть напругу і код у Google Форму.")}
+  drawSide()};
+
+$("startBtn").onclick=()=>{const n=$("pname").value.trim(),c=$("pcls").value;if(n.length<3||!c){$("startErr").hidden=false;return}
+  S.name=n.slice(0,60);S.cls=c;S.vr=variant(S.name);$("start").hidden=true;$("taskcard").hidden=false;
+  $("tpair").textContent=`${EL[S.vr.pair[0]].n.toLowerCase()} – ${EL[S.vr.pair[1]].n.toLowerCase()} (${S.vr.pair.join("–")})`;$("who").textContent=`${S.name} · ${S.cls}`;drawTools();draw()};
+$("tform").onsubmit=e=>{e.preventDefault();const n=$("tname").value.trim();if(n.length<3)return;const v=variant(n);
+  $("tout").innerHTML=`<table>${[["Пара металів",v.pair.join("–")],["Анод",v.an],["Катод",v.cat],["Схема",v.task],["Напруга",fv(+v.v)+" В"],["Код",v.code]].map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>`};
+drawTools();draw();
+}
+</script>
+</body>
+</html>

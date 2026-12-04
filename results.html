@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"zbir11",date:"2026-12-04",cls:"11",url:"zbir11.html",type:"Віртуальна лабораторія",label:"11 кл. · Збери гальванічний елемент",title:"Віртуальна лабораторія «Збери гальванічний елемент» — вимірювання ЕРС (11 клас)",subject:"Хімія · 11 клас · гальванічний елемент"},
   {id:"spyrty10",date:"2026-12-04",cls:"10",url:"spyrty10.html",type:"Аркуш",label:"10 кл. · OH-місія: спирти",title:"Картка «OH-місія: спирти» — гідроксильна група, гомологічний ряд, номенклатура, ізомерія, MolView (10 клас)",subject:"Хімія · 10 клас · спирти"},
   {id:"soli8",date:"2026-12-04",cls:"8",url:"soli8.html",type:"Аркуш",label:"8 кл. · Солі (інтерактивна картка)",title:"Інтерактивна картка «Солі» (8 клас, § 17)",subject:"Хімія · 8 клас · солі"},
   {id:"ph9iony",date:"2026-12-04",cls:"9",url:"ph9iony.html",type:"Аркуш",label:"9 кл. · § 14–15 Виявлення йонів",title:"Картка «§ 14–15 крок за кроком» — виявлення йонів, реакції йонного обміну в природі, водопідготовка (9 клас)",subject:"Хімія · 9 клас · йони"},
@@ -732,6 +733,18 @@ function render(){
       return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
       <td class="mono">${esc((x.parts||"").replace(/\./g,","))}</td><td style="font-size:13px">${x.wrongLabels?"Схема: "+esc(x.wrongLabels)+"<br>":""}${x.wrongQ?"Запитання №: "+esc(x.wrongQ):""}${!x.wrongLabels&&!x.wrongQ?"—":""}</td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="6" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="zbir11"){
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
+    $("kTop").textContent=best.filter(x=>x.score>=10).length; $("kTopT").textContent="учнів з балом 10–12";
+    const cnt={};best.forEach(x=>(x.mistakes||"").split("; ").filter(Boolean).forEach(n=>cnt[n]=(cnt[n]||0)+1));const hard=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+    $("hardTitle").textContent="Найчастіші помилки під час збирання"; $("hardHint").textContent="Скільки учнів хоч раз зробили таку помилку.";
+    $("hard").innerHTML=hard.length?hard.map(([n,k])=>`<span class="chip">${esc(n)} <small>${k} уч.</small></span>`).join(""):'<span class="muted">Поки немає помилок</span>';
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>Напруга</th><th>Код</th><th>Схема і помилки</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${x.score} / 12</span></td>
+      <td class="mono">${esc((x.volt||"").replace(".",","))} В</td><td class="mono">${esc(x.code||"")}</td>
+      <td><details><summary>Відкрити</summary><div class="work"><div><b>Схема елемента</b>${esc(x.task||"—")}</div><div><b>Спроб</b>${esc(x.tries)}</div><div><b>Помилки</b>${esc(x.mistakes||"—")}</div></div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="7" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="galvan11"){
     const NM=["Дослідження Zn–Cu","Мої гальванічні елементи","Джерела струму навколо нас"],MX=[3,6,3];
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
@@ -1166,6 +1179,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.self,x.formulas,x.table,x.balloons,x.tasks,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="batar11"){lines=[["Учень","Клас","Бали (з 12)","Німа схема (з 4)","Запитання (з 6)","Порівняння (з 2)","Помилки в схемі","Помилкові запитання","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.wrongLabels,x.wrongQ,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="zbir11"){lines=[["Учень","Клас","Бали (з 12)","Напруга, В","Код","Схема","Спроб","Помилки","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.score,x.volt,x.code,x.task,x.tries,x.mistakes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="galvan11"){lines=[["Учень","Клас","Бали (з 12)","Ч.1 (з 3)","Ч.2 (з 6)","Ч.3 (з 3)","Zn–Cu, В","Пари учня","Виміряні пари","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.zncu,x.pairs,x.measured,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="metro10"){lines=[["Учень","Клас","Бали (з 12)","Квиток 1","Квиток 2","Квиток 3","Квиток 4","Помилкові перегони","Маршрути","Перегони","Дата"]]
