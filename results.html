@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"gidrogen11",date:"2026-12-07",cls:"11",url:"gidrogen11.html",type:"Робочий аркуш",label:"11 кл. · Сполуки неметалів з Гідрогеном",title:"Робочий аркуш «Сполуки неметалічних елементів з Гідрогеном. Особливості водних розчинів» (11 клас)",subject:"Хімія · 11 клас · неметали"},
   {id:"kr9arkush",date:"2026-12-06",cls:"9",url:"kr9arkush.html",type:"Контрольна робота",label:"9 кл. · КР «Реакції в розчинах»: письмові відповіді",title:"Контрольна робота «Хімічні реакції в розчинах» — аркуш письмових відповідей (9 клас)",subject:"Хімія · 9 клас · хімічні реакції в розчинах"},
   {id:"zbir11",date:"2026-12-04",cls:"11",url:"zbir11.html",type:"Віртуальна лабораторія",label:"11 кл. · Збери гальванічний елемент",title:"Віртуальна лабораторія «Збери гальванічний елемент» — вимірювання ЕРС (11 клас)",subject:"Хімія · 11 клас · гальванічний елемент"},
   {id:"spyrty10",date:"2026-12-04",cls:"10",url:"spyrty10.html",type:"Аркуш",label:"10 кл. · OH-місія: спирти",title:"Картка «OH-місія: спирти» — гідроксильна група, гомологічний ряд, номенклатура, ізомерія, MolView (10 клас)",subject:"Хімія · 10 клас · спирти"},
@@ -734,6 +735,21 @@ function render(){
       return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
       <td class="mono">${esc((x.parts||"").replace(/\./g,","))}</td><td style="font-size:13px">${x.wrongLabels?"Схема: "+esc(x.wrongLabels)+"<br>":""}${x.wrongQ?"Запитання №: "+esc(x.wrongQ):""}${!x.wrongLabels&&!x.wrongQ?"—":""}</td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="6" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="gidrogen11"){
+    const NM={t1:"Формули сполук з Гідрогеном",t2:"Ступені окиснення",t3:"Сила галогеноводневих кислот",t4:"Середовище розчинів",t5:"Водневий зв'язок",t6:"Амоніак",t7:"Виявлення газів",t8:"Аміачний фонтан",t9:"Задача (4,48 л)"},PT={t1:2,t2:1,t3:1,t4:1,t5:1,t6:1,t7:1,t8:1,t9:1};
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+(x.score||0),0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній автобал (з 10)";
+    $("kTop").textContent=best.filter(x=>x.score>=8).length; $("kTopT").textContent="учнів з автобалом 8–10";
+    const miss={};best.forEach(x=>Object.entries(x.tasks||{}).forEach(([k,v])=>{if((v.s||0)<PT[k])miss[k]=(miss[k]||0)+1}));
+    $("hardTitle").textContent="Завдання, у яких втрачали бали"; $("hardHint").textContent="Скільки учнів не отримали повний бал за завдання. Завдання 10 (рівняння, 2 б.) оцінюєте ви.";
+    $("hard").innerHTML=Object.keys(miss).length?Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="chip">${esc(NM[k]||k)} <small>${n} уч.</small></span>`).join(""):'<span class="muted">Поки всі завдання виконано без втрат</span>';
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Автобал</th><th>По завданнях</th><th>Виходи / вставки</th><th>Рівняння (завд. 10)</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=8?"g":x.score>=5?"m":"b",tk=x.tasks||{},w=x.written||{};
+      const per=Object.keys(NM).map((k,i)=>`<span title="${esc(NM[k])}" class="mono">${i+1}:${tk[k]?esc(tk[k].s):"—"}</span>`).join(" ");
+      const img=Object.entries(x.drawings||{}).filter(([k,u])=>/^data:image\/(webp|jpeg|png);base64,/.test(u)).map(([k,u])=>`<div><b>Від руки (${k==="t9"?"задача":"рівняння"})</b><img src="${u}" alt="Запис від руки" style="max-width:100%;border:1px solid #ccd;border-radius:8px;background:#fff"></div>`).join("");
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${esc(x.score)} / 10</span></td><td style="font-size:13px">${per}</td>
+      <td class="mono">${esc(x.away||0)} / ${esc(x.paste||0)}</td>
+      <td><details><summary>Відкрити</summary><div class="work"><div><b>а) NH₃ + H₂O</b><span style="white-space:pre-wrap">${esc(w.w1||"—")}</span></div><div><b>б) Одержання HCl</b><span style="white-space:pre-wrap">${esc(w.w2||"—")}</span></div><div><b>в) H₂S + Pb(NO₃)₂</b><span style="white-space:pre-wrap">${esc(w.w3||"—")}</span></div>${img}<div><b>Ключ</b>а) NH₃ + H₂O ⇄ NH₃·H₂O ⇄ NH₄⁺ + OH⁻; б) NaCl(тв) + H₂SO₄(конц) = NaHSO₄ + HCl↑ (або 2NaCl + H₂SO₄ = Na₂SO₄ + 2HCl↑ при сильному нагріванні); в) H₂S + Pb(NO₃)₂ = PbS↓ + 2HNO₃; H₂S + Pb²⁺ = PbS↓ + 2H⁺</div></div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="7" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="kr9arkush"){
     const LB={d1:"1. Дисоціація (а)",d2:"1. Дисоціація (б)",d3:"1. Дисоціація (в)",d4:"1. Дисоціація (г)",i1:"2а. Йонні рівняння",i2:"2б. Йонні рівняння",r1:"3. За скороченим рівнянням",z1:"4. Дано",z2:"4. Рівняння",z3:"4. Розв'язання",z4:"4. Відповідь",e1:"5. Експериментальна задача",x1:"6. Пояснення"};
     const KEY={1:"1) H₂SO₄ → 2H⁺ + SO₄²⁻; Ba(OH)₂ → Ba²⁺ + 2OH⁻; Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻; Na₃PO₄ → 3Na⁺ + PO₄³⁻. 2) Ba²⁺ + SO₄²⁻ = BaSO₄↓; CO₃²⁻ + 2H⁺ = H₂O + CO₂↑. 3) напр. CuSO₄ + 2NaOH = Cu(OH)₂↓ + Na₂SO₄. 4) 530 г. 5) HCl → газ (Na₂CO₃); BaCl₂ → білий осад (Na₂SO₄); AgNO₃ → білий сирнистий осад (NaCl). 6) у дистильованій воді йонів майже немає, у водопровідній є розчинені солі (йони).",
@@ -1194,6 +1210,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.self,x.formulas,x.table,x.balloons,x.tasks,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="batar11"){lines=[["Учень","Клас","Бали (з 12)","Німа схема (з 4)","Запитання (з 6)","Порівняння (з 2)","Помилки в схемі","Помилкові запитання","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.wrongLabels,x.wrongQ,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="gidrogen11"){const K=["t1","t2","t3","t4","t5","t6","t7","t8","t9"];lines=[["Учень","Клас","Автобал (з 10)","1","2","3","4","5","6","7","8","9","10а","10б","10в","Виходів","Вставок","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.score,...K.map(k=>(x.tasks||{})[k]?x.tasks[k].s:""),(x.written||{}).w1||"",(x.written||{}).w2||"",(x.written||{}).w3||"",x.away,x.paste,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Записи від руки (завд.)","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.variant,x.numOk?"так":"ні",x.code,x.away,x.paste,...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).map(k=>k.slice(1)).join(", "),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="zbir11"){lines=[["Учень","Клас","Бали (з 12)","Напруга, В","Код","Схема","Спроб","Помилки","Дата"]]
