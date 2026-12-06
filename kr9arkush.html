@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аркуш письмових відповідей — 9 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap">
+<style>
+/* VOICE: спокійний контрольний аркуш, як справжній бланк письмової роботи
+   IDEA: зошит у клітинку: кожне завдання — окрема картка з полями для рівнянь і задачі
+   PICTURE: картки завдань із полями-рядками і панеллю хімічних символів під рукою
+   COLOUR and TYPE: білий папір, темно-синє чорнило, бірюзовий акцент; Unbounded + Golos Text, формули моноширинним
+   LAYOUT: одна колонка карток, липка панель символів знизу на телефоні */
+:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#16233b;--muted:#5c6a82;--line:#d6dfeb;--acc:#0f8b8d;--navy:#1d2f5c;--ok:#11834b;--bad:#c62828;--amber:#f2b705;
+  --fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Golos Text",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:18px max(12px,3vw) 120px;display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header h1{margin:0;font-family:var(--fd);font-size:clamp(22px,3.4vw,34px);line-height:1.12;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted)}
+.who{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--navy);color:#fff;border-radius:14px;padding:12px 16px}
+.who b{color:var(--amber)}
+</style>
+<header>
+  <h1>Контрольна робота «Хімічні реакції в розчинах»: письмові відповіді</h1>
+  <p>9 клас. Тут ви записуєте рівняння, розв’язання задач і пояснення. Тестову частину виконуйте в Google Формі.</p>
+</header>
+<div class="who" id="who" hidden></div>
+
+<style>
+.help{background:#e6f4f4;border:1px solid #b9e0e0;border-radius:14px;padding:12px 16px;font-size:15px}
+.help ul{margin:6px 0 0;padding-left:1.2em}
+.help code{font-family:var(--fm);background:#fff;border-radius:6px;padding:1px 6px}
+</style>
+<section class="help" id="help" hidden>
+  <b>Як записувати формули</b>
+  <ul>
+    <li>Пишіть як звичайно: <code>H2SO4</code> → поле саме перетворить на <code>H₂SO₄</code>.</li>
+    <li>Заряд йона — через знак <code>^</code>: <code>SO4^2-</code> → <code>SO₄²⁻</code>, <code>Na^+</code> → <code>Na⁺</code>.</li>
+    <li>Стрілки й осад — кнопками на панелі знизу або так: <code>-></code> → «→», <code><-></code> → «⇄».</li>
+    <li>Вставляти скопійований текст не можна, а вихід зі сторінки фіксується.</li>
+  </ul>
+</section>
+
+<style>
+#tasks{display:flex;flex-direction:column;gap:14px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.task h2{margin:0;font-size:18px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.task h2 .no{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--navy);color:#fff;font:800 15px var(--fm)}
+.task h2 .pts{margin-left:auto;font:700 13px var(--fm);color:var(--acc);background:#e6f4f4;border-radius:99px;padding:3px 10px}
+.task p{margin:0}
+.task .q{color:var(--muted);font-size:15px}
+.fld{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:8px;align-items:center}
+.fld label{font:700 15px var(--fm);white-space:nowrap}
+.fld.col{grid-template-columns:minmax(0,1fr)}
+.fld.col label{font:600 14px var(--fb);color:var(--muted);white-space:normal}
+input.f,textarea.f{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--fm);font-size:16px;background:repeating-linear-gradient(#fff 0 31px,#eef3f8 31px 32px)}
+textarea.f{min-height:120px;resize:vertical;line-height:32px;padding-top:0}
+input.f.empty,textarea.f.empty{border-color:#f0b4b4}
+</style>
+<main id="tasks"></main>
+
+<style>
+.send{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.go{background:var(--acc);color:#fff;border:0;min-height:52px;font-size:17px}
+.msg{font-weight:600;padding:10px 12px;border-radius:10px}
+.msg.ok{background:#dff6e8;color:var(--ok)}.msg.bad{background:#fde7e7;color:var(--bad)}.msg.info{background:#e8eefc;color:var(--navy)}
+.code{font:800 30px var(--fm);letter-spacing:.1em;text-align:center}
+</style>
+<section class="send" id="send" hidden>
+  <b>Перевірте відповіді і здайте аркуш</b>
+  <p style="margin:0;color:var(--muted)">Після здачі змінити відповіді не можна. Ви отримаєте код — запишіть його в Google Форму.</p>
+  <button class="go" id="submit">Здати аркуш учителю</button>
+  <div id="sendMsg"></div>
+</section>
+</div>
+
+<style>
+.kb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1d2f5ce6;backdrop-filter:blur(6px);padding:8px max(8px,2vw);display:flex;gap:6px;overflow-x:auto}
+.kb button{flex:none;min-width:44px;background:#fff;border:0;font:700 17px var(--fm)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:40;background:var(--bad);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(15,25,50,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-family:var(--fd);font-size:21px}
+.card p{margin:0;color:var(--muted)}
+.card label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.card input,.card select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:8px 12px;background:#fff}
+</style>
+<div class="kb" id="kb" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<div class="overlay" id="start">
+  <div class="card">
+    <h2>Аркуш письмових відповідей</h2>
+    <p>Оберіть той самий варіант, що й у Google Формі.</p>
+    <label>Прізвище та ім’я<input id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></label>
+    <label>Клас<select id="pcls"><option value="">— оберіть —</option><option>9-А</option><option>9-Б</option><option>9 (сімейна форма)</option><option>Інший</option></select></label>
+    <label>Варіант<select id="pvar"><option value="">— оберіть —</option><option value="1">Варіант 1</option><option value="2">Варіант 2</option></select></label>
+    <p class="msg bad" id="startErr" hidden>Впишіть прізвище, ім’я, оберіть клас і варіант.</p>
+    <button class="go" id="startBtn" type="button">Почати</button>
+  </div>
+</div>
+
+<script>
+{
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="kr9arkush";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Завдання. f: поля [id, підпис, тип(line|area)] */
+const V={
+ 1:[
+  {t:"Рівняння електролітичної дисоціації",p:2,q:"Запишіть рівняння дисоціації речовин.",f:[["d1","H₂SO₄"],["d2","Ba(OH)₂"],["d3","Al₂(SO₄)₃"],["d4","Na₃PO₄"]]},
+  {t:"Реакції йонного обміну",p:3,q:"Для кожної реакції запишіть молекулярне, повне і скорочене йонно-молекулярні рівняння.",f:[["i1","а) BaCl₂ + Na₂SO₄","area"],["i2","б) Na₂CO₃ + HCl","area"]]},
+  {t:"Від скороченого рівняння до молекулярного",p:1,q:"Складіть молекулярне рівняння, що відповідає скороченому: Cu²⁺ + 2OH⁻ = Cu(OH)₂↓",f:[["r1","Молекулярне рівняння"]]},
+  {t:"Задача «Водопідготовка»",p:3,q:"Вода містить 0,2 г йонів Кальцію в 1 л. Яка маса соди Na₂CO₃ потрібна, щоб повністю осадити йони Кальцію з 1 м³ такої води?",f:[["z1","Дано","area"],["z2","Рівняння реакції (молекулярне і скорочене йонне)","area"],["z3","Розв’язання","area"],["z4","Відповідь (г)"]],num:["z4",530]},
+  {t:"Експериментальна задача",p:2,q:"У трьох пробірках без етикеток — розчини NaCl, Na₂SO₄ і Na₂CO₃. Опишіть, у якому порядку і якими реактивами ви їх розпізнаєте і що при цьому спостерігатимете.",f:[["e1","План і спостереження","area"]]},
+  {t:"Поясніть",p:1,q:"Чому дистильована вода не проводить електричний струм, а вода з-під крану проводить?",f:[["x1","Пояснення","area"]]}],
+ 2:[
+  {t:"Рівняння електролітичної дисоціації",p:2,q:"Запишіть рівняння дисоціації речовин.",f:[["d1","HNO₃"],["d2","KOH"],["d3","Fe₂(SO₄)₃"],["d4","Ca(NO₃)₂"]]},
+  {t:"Реакції йонного обміну",p:3,q:"Для кожної реакції запишіть молекулярне, повне і скорочене йонно-молекулярні рівняння.",f:[["i1","а) FeCl₃ + NaOH","area"],["i2","б) CaCO₃ + HCl","area"]]},
+  {t:"Від скороченого рівняння до молекулярного",p:1,q:"Складіть молекулярне рівняння, що відповідає скороченому: Ba²⁺ + SO₄²⁻ = BaSO₄↓",f:[["r1","Молекулярне рівняння"]]},
+  {t:"Задача «Вапнування ґрунту»",p:3,q:"Щоб зменшити кислотність ґрунту, фермер вносить вапняк CaCO₃. Яка маса вапняку потрібна, щоб нейтралізувати хлоридну кислоту, що містить 7,3 г гідроген хлориду?",f:[["z1","Дано","area"],["z2","Рівняння реакції (молекулярне і скорочене йонне)","area"],["z3","Розв’язання","area"],["z4","Відповідь (г)"]],num:["z4",10]},
+  {t:"Експериментальна задача",p:2,q:"У трьох пробірках без етикеток — хлоридна кислота, розчини NaOH і Na₂SO₄. Опишіть, у якому порядку і якими реактивами ви їх розпізнаєте і що при цьому спостерігатимете.",f:[["e1","План і спостереження","area"]]},
+  {t:"Поясніть",p:1,q:"Чому розчин гідроген хлориду у воді проводить електричний струм, а розчин гідроген хлориду в бензині — ні?",f:[["x1","Пояснення","area"]]}]};
+
+const S={name:"",cls:"",v:0,sent:false,t0:0,away:0,awayMs:0,leftAt:0,paste:0};
+let lastField=null;
+
+/* перетворення набраного тексту в хімічний запис */
+const SUB={"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"},SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻"};
+function chem(s){return s.replace(/<->|<=>/g,"⇄").replace(/->/g,"→")
+  .replace(/\^([0-9]*[+-])/g,(m,c)=>[...c].map(ch=>SUP[ch]).join(""))
+  .replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+[...d].map(ch=>SUB[ch]).join(""))}
+
+function build(){const T=V[S.v];
+  $("tasks").innerHTML=T.map((t,i)=>`<section class="task"><h2><span class="no">${i+1}</span>${t.t}<span class="pts">${t.p} б.</span></h2><p class="q">${t.q}</p>
+   ${t.f.map(([id,l,ty])=>`<div class="fld ${ty==="area"||l.length>14?"col":""}"><label for="${id}">${l}</label>${ty==="area"?`<textarea class="f" id="${id}" spellcheck="false"></textarea>`:`<input class="f" id="${id}" autocomplete="off" spellcheck="false">`}</div>`).join("")}</section>`).join("");
+  document.querySelectorAll(".f").forEach(el=>{
+    el.addEventListener("focus",()=>lastField=el);
+    el.addEventListener("input",()=>{const p=el.selectionStart,before=el.value,after=chem(before);if(after!==before){const d=before.length-after.length;el.value=after;try{el.setSelectionRange(p-d,p-d)}catch(e){}}el.classList.remove("empty")})})}
+
+$("kb").innerHTML=["→","⇄","↓","↑","=","+","⁺","⁻","²⁺","³⁺","²⁻","³⁻","₂","₃","₄"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
+$("kb").addEventListener("mousedown",e=>e.preventDefault());
+$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||!lastField)return;const el=lastField,p=el.selectionStart??el.value.length,c=b.dataset.c;
+  el.value=el.value.slice(0,p)+c+el.value.slice(el.selectionEnd??p);el.focus();el.setSelectionRange(p+c.length,p+c.length);el.classList.remove("empty")});
+
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2500)}
+document.addEventListener("paste",e=>{if(!S.t0)return;e.preventDefault();S.paste++;toast("Вставлення вимкнено. Спробу зафіксовано.")});
+document.addEventListener("drop",e=>{if(S.t0)e.preventDefault()});
+document.addEventListener("visibilitychange",()=>{if(!S.t0||S.sent)return;if(document.hidden){S.leftAt=Date.now();S.away++}else if(S.leftAt){S.awayMs+=Date.now()-S.leftAt;S.leftAt=0}});
+
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0};
+
+$("startBtn").onclick=()=>{const n=$("pname").value.trim(),c=$("pcls").value,v=+$("pvar").value;
+  if(n.length<3||!c||!v){$("startErr").hidden=false;return}
+  S.name=n.slice(0,60);S.cls=c;S.v=v;S.t0=Date.now();$("start").hidden=true;
+  $("who").hidden=false;$("who").innerHTML=`<span>${esc(S.name)} · ${esc(S.cls)}</span><span>Варіант <b>${v}</b></span>`;
+  $("help").hidden=false;$("kb").hidden=false;$("send").hidden=false;build()};
+
+$("submit").onclick=async()=>{if(S.sent)return;const box=$("sendMsg");const T=V[S.v],ans={},empty=[];
+  T.forEach((t,i)=>t.f.forEach(([id,l])=>{const el=$(id),v=el.value.trim();ans[id]=v;if(!v){empty.push(i+1);el.classList.add("empty")}}));
+  if(empty.length&&!$("submit").dataset.warned){$("submit").dataset.warned=1;box.className="msg bad";box.textContent=`Є порожні поля в завданнях № ${[...new Set(empty)].join(", ")}. Заповніть їх або натисніть «Здати» ще раз, щоб здати так.`;$("submit").textContent="Здати все одно";return}
+  const t=T.find(x=>x.num),got=parseFloat(String(ans[t.num[0]]).replace(",",".").replace(/[^\d.]/g,"")),numOk=Math.abs(got-t.num[1])<0.01*t.num[1]+1e-9;
+  const code=hash([S.name.toLowerCase(),S.v,JSON.stringify(ans)].join("|")).toString(36).toUpperCase().padStart(7,"0").slice(-6);
+  if(S.leftAt){S.awayMs+=Date.now()-S.leftAt;S.leftAt=0}
+  const rec={name:S.name,cls:S.cls,variant:S.v,score:numOk?1:0,ts:{".sv":"timestamp"},code,numOk,answers:ans,away:S.away,awaySec:Math.round(S.awayMs/1000),paste:S.paste,durSec:Math.round((Date.now()-S.t0)/1000)};
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    S.sent=true;document.querySelectorAll(".f").forEach(el=>el.readOnly=true);$("kb").hidden=true;
+    box.className="msg ok";box.innerHTML=`✓ Аркуш отримано вчителем. Запишіть цей код у Google Форму:<div class="code">${code}</div>`}
+  catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевірте інтернет і натисніть ще раз."}};
+}
+</script>
+</body>
+</html>

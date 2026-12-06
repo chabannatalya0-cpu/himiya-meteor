@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"kr9arkush",date:"2026-12-06",cls:"9",url:"kr9arkush.html",type:"Контрольна робота",label:"9 кл. · КР «Реакції в розчинах»: письмові відповіді",title:"Контрольна робота «Хімічні реакції в розчинах» — аркуш письмових відповідей (9 клас)",subject:"Хімія · 9 клас · хімічні реакції в розчинах"},
   {id:"zbir11",date:"2026-12-04",cls:"11",url:"zbir11.html",type:"Віртуальна лабораторія",label:"11 кл. · Збери гальванічний елемент",title:"Віртуальна лабораторія «Збери гальванічний елемент» — вимірювання ЕРС (11 клас)",subject:"Хімія · 11 клас · гальванічний елемент"},
   {id:"spyrty10",date:"2026-12-04",cls:"10",url:"spyrty10.html",type:"Аркуш",label:"10 кл. · OH-місія: спирти",title:"Картка «OH-місія: спирти» — гідроксильна група, гомологічний ряд, номенклатура, ізомерія, MolView (10 клас)",subject:"Хімія · 10 клас · спирти"},
   {id:"soli8",date:"2026-12-04",cls:"8",url:"soli8.html",type:"Аркуш",label:"8 кл. · Солі (інтерактивна картка)",title:"Інтерактивна картка «Солі» (8 клас, § 17)",subject:"Хімія · 8 клас · солі"},
@@ -733,6 +734,20 @@ function render(){
       return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
       <td class="mono">${esc((x.parts||"").replace(/\./g,","))}</td><td style="font-size:13px">${x.wrongLabels?"Схема: "+esc(x.wrongLabels)+"<br>":""}${x.wrongQ?"Запитання №: "+esc(x.wrongQ):""}${!x.wrongLabels&&!x.wrongQ?"—":""}</td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="6" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="kr9arkush"){
+    const LB={d1:"1. Дисоціація (а)",d2:"1. Дисоціація (б)",d3:"1. Дисоціація (в)",d4:"1. Дисоціація (г)",i1:"2а. Йонні рівняння",i2:"2б. Йонні рівняння",r1:"3. За скороченим рівнянням",z1:"4. Дано",z2:"4. Рівняння",z3:"4. Розв'язання",z4:"4. Відповідь",e1:"5. Експериментальна задача",x1:"6. Пояснення"};
+    const KEY={1:"1) H₂SO₄ → 2H⁺ + SO₄²⁻; Ba(OH)₂ → Ba²⁺ + 2OH⁻; Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻; Na₃PO₄ → 3Na⁺ + PO₄³⁻. 2) Ba²⁺ + SO₄²⁻ = BaSO₄↓; CO₃²⁻ + 2H⁺ = H₂O + CO₂↑. 3) напр. CuSO₄ + 2NaOH = Cu(OH)₂↓ + Na₂SO₄. 4) 530 г. 5) HCl → газ (Na₂CO₃); BaCl₂ → білий осад (Na₂SO₄); AgNO₃ → білий сирнистий осад (NaCl). 6) у дистильованій воді йонів майже немає, у водопровідній є розчинені солі (йони).",
+      2:"1) HNO₃ → H⁺ + NO₃⁻; KOH → K⁺ + OH⁻; Fe₂(SO₄)₃ → 2Fe³⁺ + 3SO₄²⁻; Ca(NO₃)₂ → Ca²⁺ + 2NO₃⁻. 2) Fe³⁺ + 3OH⁻ = Fe(OH)₃↓; CaCO₃ + 2H⁺ = Ca²⁺ + H₂O + CO₂↑. 3) напр. BaCl₂ + Na₂SO₄ = BaSO₄↓ + 2NaCl. 4) 10 г. 5) фенолфталеїн → рожевий (NaOH); Na₂CO₃ → газ (HCl); BaCl₂ → білий осад (Na₂SO₄). 6) у воді HCl дисоціює на йони під дією полярних молекул води, у бензині — ні."};
+    $("kAvg").textContent=best.filter(x=>x.numOk).length; $("kAvgT").textContent="правильна відповідь у задачі (завд. 4)";
+    $("kTop").textContent=best.filter(x=>(x.paste||0)>0||(x.away||0)>2).length; $("kTopT").textContent="виходили зі сторінки >2 разів або вставляли текст";
+    $("hardTitle").textContent="Ключ відповідей"; $("hardHint").textContent="Письмові відповіді перевіряє вчитель. Бали за аркуш (з 12) поставте в Google Формі або журналі.";
+    $("hard").innerHTML=`<div class="work" style="font-size:14px"><div><b>Варіант 1</b>${esc(KEY[1])}</div><div><b>Варіант 2</b>${esc(KEY[2])}</div></div>`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="variant">Варіант</th><th>Задача</th><th>Код</th><th>Виходи / вставки</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const a=x.answers||{};
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td class="mono">${esc(x.variant)}</td><td>${x.numOk?'<span class="pill g">✓</span>':'<span class="pill b">✗</span>'}</td><td class="mono">${esc(x.code||"")}</td>
+      <td class="mono">${esc(x.away||0)} / ${esc(x.paste||0)}</td>
+      <td><details><summary>Відкрити</summary><div class="work">${Object.keys(LB).filter(k=>k in a).map(k=>`<div><b>${LB[k]}</b><span style="white-space:pre-wrap">${esc(a[k]||"—")}</span></div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="8" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="zbir11"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>x.score>=10).length; $("kTopT").textContent="учнів з балом 10–12";
@@ -1179,6 +1194,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.self,x.formulas,x.table,x.balloons,x.tasks,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="batar11"){lines=[["Учень","Клас","Бали (з 12)","Німа схема (з 4)","Запитання (з 6)","Порівняння (з 2)","Помилки в схемі","Помилкові запитання","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.wrongLabels,x.wrongQ,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.variant,x.numOk?"так":"ні",x.code,x.away,x.paste,...K.map(k=>(x.answers||{})[k]||""),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="zbir11"){lines=[["Учень","Клас","Бали (з 12)","Напруга, В","Код","Схема","Спроб","Помилки","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.volt,x.code,x.task,x.tries,x.mistakes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="galvan11"){lines=[["Учень","Клас","Бали (з 12)","Ч.1 (з 3)","Ч.2 (з 6)","Ч.3 (з 3)","Zn–Cu, В","Пари учня","Виміряні пари","Дата"]]
