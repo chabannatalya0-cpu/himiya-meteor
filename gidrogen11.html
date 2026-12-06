@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сполуки неметалів з Гідрогеном — робочий аркуш</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap">
+<style>
+/* VOICE: живий робочий аркуш уроку: коротко, по ділу, з підказками після помилки
+   IDEA: аркуш у клітинку, де кожне завдання — картка з кнопкою «Перевірити», як у зошиті з самоперевіркою
+   PICTURE: таблиця гідрогенних сполук у фрагменті періодичної системи на початку роботи
+   COLOUR and TYPE: білий папір, глибокий фіолетовий (гази в колбах), аміачно-бірюзовий акцент; Unbounded + Golos Text, формули моноширинним
+   LAYOUT: одна колонка карток, внизу здача; на телефоні так само, панель символів знизу */
+:root{color-scheme:light;--bg:#f1eff8;--card:#fff;--ink:#1d1a33;--muted:#5f5b78;--line:#dcd8ea;--vio:#3b2a7a;--acc:#0f8b8d;--ok:#11834b;--bad:#c62828;--amber:#f2b705;
+  --fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Golos Text",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:18px max(12px,3vw) 120px;display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header h1{margin:0;font-family:var(--fd);font-size:clamp(22px,3.4vw,34px);line-height:1.12;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted)}
+.who{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--vio);color:#fff;border-radius:14px;padding:12px 16px}
+.who b{color:var(--amber)}.who .sp{flex:1}
+</style>
+<header>
+  <h1>Сполуки неметалічних елементів з Гідрогеном. Особливості водних розчинів</h1>
+  <p>Робочий аркуш · 11 клас. Виконуйте завдання по черзі. Кожне можна перевірити двічі; після помилки з’явиться підказка.</p>
+</header>
+<div class="who" id="who" hidden></div>
+
+<style>
+#tasks{display:flex;flex-direction:column;gap:14px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.task h2{margin:0;font-size:18px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;line-height:1.3}
+.task h2 .no{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--vio);color:#fff;font:800 15px var(--fm)}
+.task h2 .pts{margin-left:auto;font:700 13px var(--fm);color:var(--vio);background:#ece8fb;border-radius:99px;padding:3px 10px}
+.task .q{margin:0;color:var(--muted)}
+.grid{display:grid;gap:8px}
+.ptab{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center}
+.ptab .hd{font:700 13px var(--fm);color:var(--muted);text-align:center}
+.ptab .el{font:800 15px var(--fm);text-align:center;background:#ece8fb;border-radius:8px;padding:4px}
+.ptab .el small{display:block;font:600 11px var(--fb);color:var(--muted)}
+input.f,textarea.f,select.f{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--fm);font-size:16px;background:#fff}
+textarea.f{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
+.row>span{font-family:var(--fm);font-weight:700}
+.f.good{border-color:var(--ok);background:#effaf3}.f.wrong{border-color:var(--bad);background:#fff3f3}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:2px;flex:none}
+.opt.good{border-color:var(--ok);background:#effaf3}.opt.wrong{border-color:var(--bad);background:#fff3f3}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--fm);font-weight:800}
+.chip.used{opacity:.35;pointer-events:none}
+.seq{min-height:52px;border:1.5px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seq b{font-family:var(--fm);background:#ece8fb;border-radius:8px;padding:6px 10px}
+.seq i{color:var(--muted);font-style:normal}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{background:var(--vio);color:#fff;border-color:var(--vio)}
+.fb{font-weight:600;padding:8px 12px;border-radius:10px;font-size:15px}
+.fb.ok{background:#dff6e8;color:var(--ok)}.fb.bad{background:#fde7e7;color:var(--bad)}.fb.info{background:#ece8fb;color:var(--vio)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.ptab{grid-template-columns:auto repeat(4,minmax(0,1fr));font-size:14px}}
+.padbtn{align-self:flex-start;background:var(--acc);border-color:var(--acc);color:#fff}
+.pad{display:flex;flex-direction:column;gap:8px}
+.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ptools button{min-width:44px;padding:6px 10px}
+.ptools button.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+.ptools .dot{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.ptools .sp{flex:1}
+.sheet{position:relative;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(#e3dff0 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#e3dff0 1px,transparent 1px) 0 0/24px 24px,#fff}
+.sheet canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+</style>
+<main id="tasks"></main>
+
+<style>
+.send{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.go{background:var(--acc);color:#fff;border:0;min-height:52px;font-size:17px}
+.msg{font-weight:600;padding:10px 12px;border-radius:10px}
+.msg.ok{background:#dff6e8;color:var(--ok)}.msg.bad{background:#fde7e7;color:var(--bad)}.msg.info{background:#ece8fb;color:var(--vio)}
+</style>
+<section class="send" id="send" hidden>
+  <b>Здайте аркуш учителю</b>
+  <p style="margin:0;color:var(--muted)">Завдання 1–9 перевіряються автоматично (10 балів), завдання 10 перевіряє вчитель (2 бали). Після здачі змінити відповіді не можна.</p>
+  <button class="go" id="submit">Здати аркуш</button>
+  <div id="sendMsg"></div>
+</section>
+</div>
+
+<style>
+.kb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#3b2a7ae6;backdrop-filter:blur(6px);padding:8px max(8px,2vw);display:flex;gap:6px;overflow-x:auto}
+.kb button{flex:none;min-width:44px;background:#fff;border:0;font:700 17px var(--fm)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:40;background:var(--bad);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(25,18,55,.74);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-family:var(--fd);font-size:21px}
+.card p{margin:0;color:var(--muted)}
+.card label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.card input,.card select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:8px 12px;background:#fff}
+</style>
+<div class="kb" id="kb" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<div class="overlay" id="start">
+  <div class="card">
+    <h2>Робочий аркуш</h2>
+    <p>Сполуки неметалічних елементів з Гідрогеном. Особливості водних розчинів. 11 клас.</p>
+    <label>Прізвище та ім’я<input id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></label>
+    <label>Клас<select id="pcls"><option value="">— оберіть —</option><option>11-А</option><option>11-Б</option><option>11 (сімейна форма)</option><option>Інший</option></select></label>
+    <p class="msg bad" id="startErr" hidden>Впишіть прізвище, ім’я та оберіть клас.</p>
+    <button class="go" id="startBtn" type="button">Почати</button>
+  </div>
+</div>
+
+<script>
+{
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="gidrogen11";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={name:"",cls:"",sent:false,t0:0,away:0,awayMs:0,leftAt:0,paste:0};
+let lastField=null;
+
+const SUB={"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"},SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻"};
+function chem(s){return s.replace(/<->|<=>/g,"⇄").replace(/->/g,"→").replace(/\^([0-9]*[+-])/g,(m,c)=>[...c].map(ch=>SUP[ch]).join("")).replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+[...d].map(ch=>SUB[ch]).join(""))}
+const plain=s=>String(s).replace(/[₀-₉]/g,c=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)]).replace(/\s+/g,"");
+
+/* ---------- завдання ---------- */
+const T=[
+ {id:"t1",type:"table",p:2,t:"Формули летких сполук з Гідрогеном",q:"Запишіть формули сполук неметалічних елементів 2-го і 3-го періодів з Гідрогеном. Цифри пишіть звичайно — вони самі стануть індексами.",
+  cols:["IV група","V група","VI група","VII група"],rows:[["2-й період",["C","N","O","F"]],["3-й період",["Si","P","S","Cl"]]],
+  key:{C:"CH4",N:"NH3",O:"H2O",F:"HF",Si:"SiH4",P:"PH3",S:"H2S",Cl:"HCl"},hint:"Загальні формули: RH₄ (IV група), RH₃ (V), H₂R (VI), HR (VII)."},
+ {id:"t2",type:"match",p:1,t:"Ступінь окиснення неметалічного елемента",q:"Який ступінь окиснення має неметалічний елемент у сполуці з Гідрогеном?",
+  rows:[["CH₄","-4"],["NH₃","-3"],["H₂S","-2"],["HCl","-1"]],opts:["+4","-4","-3","-2","-1","+1"],hint:"Нижчий ступінь окиснення = номер групи − 8."},
+ {id:"t3",type:"order",p:1,t:"Сила галогеноводневих кислот",q:"Натискайте формули в порядку посилення кислотних властивостей їхніх водних розчинів (від найслабшої кислоти до найсильнішої).",
+  items:["HI","HF","HBr","HCl"],key:["HF","HCl","HBr","HI"],hint:"У групі зверху вниз радіус атома галогену зростає, зв’язок H–Hal стає довшим і слабшим, тому легше відщеплюється H⁺."},
+ {id:"t4",type:"match",p:1,t:"Середовище водного розчину",q:"Яке середовище має водний розчин (або що відбувається з речовиною у воді)?",
+  rows:[["NH₃","лужне"],["HCl","кислотне"],["H₂S","кислотне"],["CH₄","практично не розчиняється"]],opts:["кислотне","лужне","нейтральне","практично не розчиняється"],hint:"Амоніак приєднує H⁺ від води (утворюються йони OH⁻), галогеноводні та сірководень віддають H⁺, метан з водою не взаємодіє."},
+ {id:"t5",type:"one",p:1,t:"Чому вода — рідина?",q:"H₂O за н. у. — рідина, а H₂S, що має більшу молярну масу, — газ. Чому?",
+  opts:["Між молекулами води утворюються водневі зв’язки","Молекула води важча за молекулу H₂S","Сірка — метал, тому H₂S леткий","У H₂S йонний зв’язок"],key:0,hint:"Згадайте, між якими атомами утворюється водневий зв’язок: H та сильно електронегативні F, O, N."},
+ {id:"t6",type:"many",p:1,t:"Амоніак",q:"Оберіть усі правильні твердження про амоніак NH₃.",
+  opts:["Дуже добре розчиняється у воді","Водний розчин має лужне середовище","З гідроген хлоридом утворює білий «дим» NH₄Cl","Має запах тухлих яєць","Важчий за повітря"],key:[0,1,2],hint:"M(NH₃) = 17 г/моль, а середня молярна маса повітря — 29 г/моль. Запах тухлих яєць — у сірководню."},
+ {id:"t7",type:"match",p:1,t:"Як виявити газ",q:"Доберіть до кожного газу спосіб його виявлення.",
+  rows:[["NH₃","вологий червоний лакмус синіє"],["HCl","з розчином AgNO₃ — білий сирнистий осад"],["H₂S","з розчином Pb(NO₃)₂ — чорний осад"]],
+  opts:["вологий червоний лакмус синіє","з розчином AgNO₃ — білий сирнистий осад","з розчином Pb(NO₃)₂ — чорний осад","вапняна вода каламутніє"],hint:"Якісні реакції: Ag⁺ + Cl⁻ = AgCl↓; Pb²⁺ + S²⁻ = PbS↓ (чорний)."},
+ {id:"t8",type:"one",p:1,t:"Дослід «Аміачний фонтан»",q:"Колбу з амоніаком перевернули й занурили отвором у воду з фенолфталеїном. Вода фонтаном ринула в колбу й стала малиновою. Чому?",
+  opts:["Амоніак дуже добре розчиняється, тиск у колбі різко падає; розчин має лужне середовище","Амоніак реагує з фенолфталеїном з виділенням газу","Вода нагрівається і розширюється","Амоніак не розчиняється, а витісняє воду"],key:0,hint:"В 1 об’ємі води розчиняється приблизно 700 об’ємів амоніаку."},
+ {id:"t9",type:"num",p:1,t:"Задача",q:"Який об’єм амоніаку (л, н. у.) утвориться під час нагрівання 10,7 г амоній хлориду з надлишком кальцій гідроксиду? Запишіть лише число. Розв’язання можна написати від руки.",
+  key:4.48,tol:0.02,hint:"2NH₄Cl + Ca(OH)₂ = CaCl₂ + 2NH₃↑ + 2H₂O; M(NH₄Cl) = 53,5 г/моль; Vm = 22,4 л/моль.",pad:1},
+ {id:"t10",type:"write",p:2,t:"Рівняння реакцій",q:"Запишіть рівняння: а) взаємодії амоніаку з водою; б) лабораторного одержання гідроген хлориду з кухонної солі й концентрованої сульфатної кислоти; в) реакції сірководню з розчином плюмбум(II) нітрату (молекулярне і скорочене йонне).",
+  fields:[["w1","а) NH₃ + H₂O"],["w2","б) Одержання HCl"],["w3","в) H₂S + Pb(NO₃)₂"]],pad:1}];
+
+const ST={};T.forEach(t=>ST[t.id]={att:0,s:0,done:false,ans:null});
+
+function head(t,i){return`<h2><span class="no">${i+1}</span>${t.t}<span class="pts">${t.p} б.</span></h2><p class="q">${t.q}</p>`}
+function body(t){
+  if(t.type==="table")return`<div class="ptab"><span></span>${t.cols.map(c=>`<span class="hd">${c}</span>`).join("")}${t.rows.map(([r,els])=>`<span class="hd">${r}</span>${els.map(e=>`<label class="el">${e}<input class="f" data-k="${e}" aria-label="Сполука ${e} з Гідрогеном" autocomplete="off"></label>`).join("")}`).join("")}</div>`;
+  if(t.type==="match")return`<div class="grid">${t.rows.map(([r],k)=>`<div class="row"><span>${r}</span><select class="f" data-k="${k}"><option value="">— оберіть —</option>${t.opts.map(o=>`<option>${o}</option>`).join("")}</select></div>`).join("")}</div>`;
+  if(t.type==="one"||t.type==="many")return`<div class="grid">${t.opts.map((o,k)=>`<label class="opt"><input type="${t.type==="one"?"radio":"checkbox"}" name="${t.id}" value="${k}"><span>${o}</span></label>`).join("")}</div>`;
+  if(t.type==="order")return`<div class="chips">${t.items.map(x=>`<button type="button" class="chip" data-x="${x}">${x}</button>`).join("")}</div><div class="seq" data-seq><i>Натисніть формули по черзі…</i></div><div><button type="button" data-reset>Скинути порядок</button></div>`;
+  if(t.type==="num")return`<div class="row"><span>Відповідь, л</span><input class="f" data-k="v" inputmode="decimal" autocomplete="off"></div>`;
+  if(t.type==="write")return t.fields.map(([id,l])=>`<label style="display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--muted)">${l}<textarea class="f" id="${id}" spellcheck="false"></textarea></label>`).join("");
+  return""}
+function build(){$("tasks").innerHTML=T.map((t,i)=>`<section class="task" id="${t.id}">${head(t,i)}${body(t)}
+  ${t.pad?`<button type="button" class="padbtn" data-pad="${t.id}">✏️ Писати від руки (олівець і гумка)</button><div class="pad" id="pad_${t.id}" hidden></div>`:""}
+  ${t.type!=="write"?`<div class="act"><button type="button" class="chk" data-chk="${t.id}">Перевірити</button><span class="fb" data-fb hidden></span></div>`:`<p class="fb info" style="margin:0">Це завдання перевірить учитель.</p>`}</section>`).join("");
+  document.querySelectorAll("input.f,textarea.f").forEach(el=>{el.addEventListener("focus",()=>lastField=el);
+    el.addEventListener("input",()=>{if(el.inputMode==="decimal")return;const p=el.selectionStart,b=el.value,a=chem(b);if(a!==b){el.value=a;const d=b.length-a.length;try{el.setSelectionRange(p-d,p-d)}catch(e){}}})});
+  document.querySelectorAll(".task").forEach(sec=>{const t=T.find(x=>x.id===sec.id);if(t.type!=="order")return;const seq=[];sec._seq=seq;
+    const draw=()=>{sec.querySelector("[data-seq]").innerHTML=seq.length?seq.map(x=>`<b>${x}</b>`).join("<i>→</i>"):"<i>Натисніть формули по черзі…</i>";sec.querySelectorAll(".chip").forEach(c=>c.classList.toggle("used",seq.includes(c.dataset.x)))};
+    sec.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{if(ST[t.id].done)return;seq.push(c.dataset.x);draw()});
+    sec.querySelector("[data-reset]").onclick=()=>{if(ST[t.id].done)return;seq.length=0;draw()}});
+  document.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>check(b.dataset.chk));
+  document.querySelectorAll("[data-pad]").forEach(b=>b.onclick=()=>{const id=b.dataset.pad,box=$("pad_"+id);if(!PADS[id])PADS[id]=makePad(box,id==="t9"?640:760);box.hidden=!box.hidden;b.textContent=box.hidden?"✏️ Писати від руки (олівець і гумка)":"Сховати аркуш для письма"})}
+
+/* ---------- перевірка ---------- */
+function collect(t,sec){
+  if(t.type==="table"){const a={};sec.querySelectorAll("input.f").forEach(i=>a[i.dataset.k]=i.value.trim());return a}
+  if(t.type==="match")return[...sec.querySelectorAll("select.f")].map(s=>s.value);
+  if(t.type==="one"){const c=sec.querySelector("input:checked");return c?+c.value:null}
+  if(t.type==="many")return[...sec.querySelectorAll("input:checked")].map(c=>+c.value);
+  if(t.type==="order")return sec._seq.slice();
+  if(t.type==="num")return sec.querySelector("input.f").value.trim()}
+function grade(t,a,sec){let ok=0,all=1;
+  if(t.type==="table"){const ks=Object.keys(t.key);all=ks.length;sec.querySelectorAll("input.f").forEach(i=>{const g=plain(i.value)===t.key[i.dataset.k];if(g)ok++;i.classList.toggle("good",g);i.classList.toggle("wrong",!g)})}
+  else if(t.type==="match"){all=t.rows.length;sec.querySelectorAll("select.f").forEach((s,k)=>{const g=s.value===t.rows[k][1];if(g)ok++;s.classList.toggle("good",g);s.classList.toggle("wrong",!g)})}
+  else if(t.type==="one"){ok=a===t.key?1:0;sec.querySelectorAll(".opt").forEach((o,k)=>{o.classList.toggle("good",k===a&&ok);o.classList.toggle("wrong",k===a&&!ok)})}
+  else if(t.type==="many"){const set=new Set(a);ok=t.key.length===a.length&&t.key.every(k=>set.has(k))?1:0;sec.querySelectorAll(".opt").forEach((o,k)=>{o.classList.toggle("good",set.has(k)&&t.key.includes(k));o.classList.toggle("wrong",set.has(k)!==t.key.includes(k)&&(set.has(k)||ok===0&&false))})}
+  else if(t.type==="order")ok=a.join()===t.key.join()?1:0;
+  else if(t.type==="num"){const v=parseFloat(a.replace(",","."));ok=Math.abs(v-t.key)<=t.tol?1:0;const i=sec.querySelector("input.f");i.classList.toggle("good",!!ok);i.classList.toggle("wrong",!ok)}
+  return ok/all}
+function reveal(t,sec){let txt="";
+  if(t.type==="table")txt=Object.entries(t.key).map(([k,v])=>chem(v)).join(", ");
+  else if(t.type==="match")txt=t.rows.map(r=>`${r[0]} — ${r[1]}`).join("; ");
+  else if(t.type==="one")txt=t.opts[t.key];
+  else if(t.type==="many")txt=t.key.map(k=>t.opts[k]).join("; ");
+  else if(t.type==="order")txt=t.key.join(" < ");
+  else if(t.type==="num")txt=String(t.key).replace(".",",")+" л";
+  return"Правильна відповідь: "+txt}
+function check(id){const t=T.find(x=>x.id===id),st=ST[id],sec=$(id);if(st.done||S.sent)return;const a=collect(t,sec);
+  const fb=sec.querySelector("[data-fb]");fb.hidden=false;
+  const empty=a==null||(Array.isArray(a)?!a.length||a.some(x=>x===""):typeof a==="object"?Object.values(a).some(x=>!x):typeof a==="number"?false:!a);
+  if(empty||(t.type==="order"&&a.length<t.items.length)){fb.className="fb info";fb.textContent="Спершу виконайте завдання повністю.";return}
+  st.att++;const fr=grade(t,a,sec);st.ans=a;
+  if(fr===1||st.att>=2){st.done=true;st.s=Math.round(t.p*fr*(st.att===1?1:.5)*2)/2;
+    sec.querySelectorAll("input,select,.chip,[data-reset]").forEach(x=>{if(!x.closest(".pad"))x.disabled=true});sec.querySelector("[data-chk]").disabled=true;
+    fb.className="fb "+(fr===1?"ok":"bad");fb.textContent=(fr===1?(st.att===1?"Чудово! ":"Правильно з другої спроби. "):"Не вийшло. "+reveal(t,sec)+". ")+`Бали: ${st.s} з ${t.p}.`}
+  else{fb.className="fb bad";fb.textContent=(fr>0?`Частково правильно (${Math.round(fr*100)} %). `:"Неправильно. ")+"Підказка: "+t.hint+" Залишилась одна спроба."}}
+
+/* аркуш для письма від руки: олівець, гумка, скасувати, очистити */
+const PADS={};
+function makePad(box,H){const W=1200;
+  box.innerHTML=`<div class="ptools"><button type="button" class="on" data-m="pen" title="Олівець">✏️ Олівець</button>
+   <button type="button" data-m="er" title="Гумка">🧽 Гумка</button>
+   <button type="button" data-col="#3b2a7a" class="on" title="Синій"><span class="dot" style="background:#3b2a7a"></span></button>
+   <button type="button" data-col="#16233b" title="Чорний"><span class="dot" style="background:#16233b"></span></button>
+   <button type="button" data-col="#c62828" title="Червоний"><span class="dot" style="background:#c62828"></span></button>
+   <button type="button" data-w="3" class="on" title="Тонко">тонко</button><button type="button" data-w="6" title="Товсто">товсто</button>
+   <span class="sp"></span><button type="button" data-a="undo" title="Скасувати">↶ Скасувати</button><button type="button" data-a="clear" title="Очистити">Очистити все</button></div>
+   <div class="sheet"><canvas width="${W}" height="${H}"></canvas></div>`;
+  const cv=box.querySelector("canvas"),ctx=cv.getContext("2d"),sheet=box.querySelector(".sheet");
+  const P={strokes:[],mode:"pen",col:"#3b2a7a",w:3,cur:null};
+  function seg(s){ctx.save();ctx.globalCompositeOperation=s.m==="er"?"destination-out":"source-over";ctx.strokeStyle=s.c;ctx.lineWidth=s.m==="er"?s.w*7:s.w;ctx.lineCap=ctx.lineJoin="round";
+    ctx.beginPath();s.p.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));if(s.p.length===1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke();ctx.restore()}
+  function redraw(){ctx.clearRect(0,0,W,H);P.strokes.forEach(seg)}
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+  cv.addEventListener("pointerdown",e=>{if(S.sent)return;cv.setPointerCapture(e.pointerId);P.cur={m:P.mode,c:P.col,w:P.w*(e.pointerType==="pen"&&e.pressure?Math.max(.6,e.pressure*1.6):1),p:[pt(e)]};P.strokes.push(P.cur);seg(P.cur)});
+  cv.addEventListener("pointermove",e=>{if(!P.cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(ev=>P.cur.p.push(pt(ev)));redraw()});
+  const end=()=>{P.cur=null};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("pointerleave",end);
+  box.querySelector(".ptools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||S.sent)return;
+    if(b.dataset.m){P.mode=b.dataset.m;box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));sheet.classList.toggle("er",P.mode==="er")}
+    if(b.dataset.col){P.col=b.dataset.col;P.mode="pen";box.querySelectorAll("[data-col]").forEach(x=>x.classList.toggle("on",x===b));box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x.dataset.m==="pen"));sheet.classList.remove("er")}
+    if(b.dataset.w){P.w=+b.dataset.w;box.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===b))}
+    if(b.dataset.a==="undo"){P.strokes.pop();redraw()}
+    if(b.dataset.a==="clear"&&P.strokes.length){if(b.dataset.sure){P.strokes=[];redraw();delete b.dataset.sure;b.textContent="Очистити все"}else{b.dataset.sure=1;b.textContent="Точно очистити?";setTimeout(()=>{delete b.dataset.sure;b.textContent="Очистити все"},2500)}}});
+  return{has:()=>P.strokes.some(s=>s.m==="pen"),
+    image(){const o=document.createElement("canvas"),k=900/W;o.width=900;o.height=Math.round(H*k);const c=o.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0,o.width,o.height);
+      let u=o.toDataURL("image/webp",.7);if(!u.startsWith("data:image/webp"))u=o.toDataURL("image/jpeg",.75);return u}}}
+
+
+
+$("kb").innerHTML=["→","⇄","↓","↑","=","+","⁺","⁻","²⁺","²⁻","₂","₃","₄"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
+$("kb").addEventListener("mousedown",e=>e.preventDefault());
+$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||!lastField||lastField.disabled)return;const el=lastField,p=el.selectionStart??el.value.length,c=b.dataset.c;
+  el.value=el.value.slice(0,p)+c+el.value.slice(el.selectionEnd??p);el.focus();el.setSelectionRange(p+c.length,p+c.length)});
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2500)}
+document.addEventListener("paste",e=>{if(!S.t0)return;e.preventDefault();S.paste++;toast("Вставлення вимкнено. Спробу зафіксовано.")});
+document.addEventListener("visibilitychange",()=>{if(!S.t0||S.sent)return;if(document.hidden){S.leftAt=Date.now();S.away++}else if(S.leftAt){S.awayMs+=Date.now()-S.leftAt;S.leftAt=0}});
+
+$("startBtn").onclick=()=>{const n=$("pname").value.trim(),c=$("pcls").value;if(n.length<3||!c){$("startErr").hidden=false;return}
+  S.name=n.slice(0,60);S.cls=c;S.t0=Date.now();$("start").hidden=true;$("who").hidden=false;$("kb").hidden=false;$("send").hidden=false;
+  $("who").innerHTML=`<span>${esc(S.name)} · ${esc(S.cls)}</span><span class="sp"></span><span>Бали: <b id="sc">0</b> з 10 (автоперевірка)</span>`;build();
+  setInterval(()=>{if($("sc"))$("sc").textContent=T.reduce((s,t)=>s+ST[t.id].s,0)},500)};
+
+$("submit").onclick=async()=>{if(S.sent)return;const box=$("sendMsg");
+  const left=T.filter(t=>t.type!=="write"&&!ST[t.id].done).map(t=>T.indexOf(t)+1);
+  if(left.length&&!$("submit").dataset.warned){$("submit").dataset.warned=1;box.className="msg bad";box.textContent=`Не перевірено завдання № ${left.join(", ")}. Перевірте їх або натисніть ще раз, щоб здати так.`;$("submit").textContent="Здати все одно";return}
+  const drawings={};Object.entries(PADS).forEach(([id,p])=>{if(p.has())drawings[id]=p.image()});
+  const score=T.reduce((s,t)=>s+ST[t.id].s,0),tasks={};T.forEach(t=>{if(t.type!=="write")tasks[t.id]={s:ST[t.id].s,att:ST[t.id].att,ans:ST[t.id].ans}});
+  const written={};T.find(t=>t.type==="write").fields.forEach(([id])=>written[id]=$(id).value.trim());
+  if(S.leftAt){S.awayMs+=Date.now()-S.leftAt;S.leftAt=0}
+  const rec={name:S.name,cls:S.cls,score,max:10,ts:{".sv":"timestamp"},tasks,written,drawings,away:S.away,awaySec:Math.round(S.awayMs/1000),paste:S.paste,durSec:Math.round((Date.now()-S.t0)/1000)};
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    S.sent=true;document.querySelectorAll("input,select,textarea,.chip,[data-chk]").forEach(x=>x.disabled=true);$("kb").hidden=true;
+    box.className="msg ok";box.textContent=`✓ Аркуш отримано вчителем. Автоматичні бали: ${score} з 10; завдання 10 (2 бали) оцінить учитель.`}
+  catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевірте інтернет і натисніть ще раз."}};
+}
+</script>
+</body>
+</html>
