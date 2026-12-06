@@ -50,6 +50,7 @@ header p{margin:6px 0 0;color:var(--muted)}
     <li>Пишіть як звичайно: <code>H2SO4</code> → поле саме перетворить на <code>H₂SO₄</code>.</li>
     <li>Заряд йона — через знак <code>^</code>: <code>SO4^2-</code> → <code>SO₄²⁻</code>, <code>Na^+</code> → <code>Na⁺</code>.</li>
     <li>Стрілки й осад — кнопками на панелі знизу або так: <code>-></code> → «→», <code><-></code> → «⇄».</li>
+    <li>Зручніше писати рукою? Натисніть «✏️ Писати від руки» під завданням: там є олівець, гумка, «Скасувати» й «Очистити». Пишіть мишкою, пальцем або стилусом — учитель побачить ваш запис.</li>
     <li>Вставляти скопійований текст не можна, а вихід зі сторінки фіксується.</li>
   </ul>
 </section>
@@ -69,6 +70,16 @@ header p{margin:6px 0 0;color:var(--muted)}
 input.f,textarea.f{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--fm);font-size:16px;background:repeating-linear-gradient(#fff 0 31px,#eef3f8 31px 32px)}
 textarea.f{min-height:120px;resize:vertical;line-height:32px;padding-top:0}
 input.f.empty,textarea.f.empty{border-color:#f0b4b4}
+.padbtn{align-self:flex-start;background:#e6f4f4;border-color:#b9e0e0;color:var(--acc)}
+.pad{display:flex;flex-direction:column;gap:8px}
+.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ptools button{min-width:44px;padding:6px 10px}
+.ptools button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ptools .dot{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.ptools .sp{flex:1}
+.sheet{position:relative;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(#dce6f2 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#dce6f2 1px,transparent 1px) 0 0/24px 24px,#fff}
+.sheet canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.sheet.er canvas{cursor:cell}
 </style>
 <main id="tasks"></main>
 
@@ -148,10 +159,43 @@ function chem(s){return s.replace(/<->|<=>/g,"⇄").replace(/->/g,"→")
 
 function build(){const T=V[S.v];
   $("tasks").innerHTML=T.map((t,i)=>`<section class="task"><h2><span class="no">${i+1}</span>${t.t}<span class="pts">${t.p} б.</span></h2><p class="q">${t.q}</p>
-   ${t.f.map(([id,l,ty])=>`<div class="fld ${ty==="area"||l.length>14?"col":""}"><label for="${id}">${l}</label>${ty==="area"?`<textarea class="f" id="${id}" spellcheck="false"></textarea>`:`<input class="f" id="${id}" autocomplete="off" spellcheck="false">`}</div>`).join("")}</section>`).join("");
+   ${t.f.map(([id,l,ty])=>`<div class="fld ${ty==="area"||l.length>14?"col":""}"><label for="${id}">${l}</label>${ty==="area"?`<textarea class="f" id="${id}" spellcheck="false"></textarea>`:`<input class="f" id="${id}" autocomplete="off" spellcheck="false">`}</div>`).join("")}
+   <button type="button" class="padbtn" data-pad="${i}">✏️ Писати від руки</button><div class="pad" id="pad${i}" hidden></div></section>`).join("");
+  document.querySelectorAll("[data-pad]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pad,box=$("pad"+i);
+    if(!PADS[i])PADS[i]=makePad(box,i===3?760:520);box.hidden=!box.hidden;b.textContent=box.hidden?"✏️ Писати від руки":"Сховати аркуш для письма"});
   document.querySelectorAll(".f").forEach(el=>{
     el.addEventListener("focus",()=>lastField=el);
     el.addEventListener("input",()=>{const p=el.selectionStart,before=el.value,after=chem(before);if(after!==before){const d=before.length-after.length;el.value=after;try{el.setSelectionRange(p-d,p-d)}catch(e){}}el.classList.remove("empty")})})}
+
+/* аркуш для письма від руки: олівець, гумка, скасувати, очистити */
+const PADS={};
+function makePad(box,H){const W=1200;
+  box.innerHTML=`<div class="ptools"><button type="button" class="on" data-m="pen" title="Олівець">✏️ Олівець</button>
+   <button type="button" data-m="er" title="Гумка">🧽 Гумка</button>
+   <button type="button" data-col="#1d3fa8" class="on" title="Синій"><span class="dot" style="background:#1d3fa8"></span></button>
+   <button type="button" data-col="#16233b" title="Чорний"><span class="dot" style="background:#16233b"></span></button>
+   <button type="button" data-col="#c62828" title="Червоний"><span class="dot" style="background:#c62828"></span></button>
+   <button type="button" data-w="3" class="on" title="Тонко">тонко</button><button type="button" data-w="6" title="Товсто">товсто</button>
+   <span class="sp"></span><button type="button" data-a="undo" title="Скасувати">↶ Скасувати</button><button type="button" data-a="clear" title="Очистити">Очистити все</button></div>
+   <div class="sheet"><canvas width="${W}" height="${H}"></canvas></div>`;
+  const cv=box.querySelector("canvas"),ctx=cv.getContext("2d"),sheet=box.querySelector(".sheet");
+  const P={strokes:[],mode:"pen",col:"#1d3fa8",w:3,cur:null};
+  function seg(s){ctx.save();ctx.globalCompositeOperation=s.m==="er"?"destination-out":"source-over";ctx.strokeStyle=s.c;ctx.lineWidth=s.m==="er"?s.w*7:s.w;ctx.lineCap=ctx.lineJoin="round";
+    ctx.beginPath();s.p.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));if(s.p.length===1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke();ctx.restore()}
+  function redraw(){ctx.clearRect(0,0,W,H);P.strokes.forEach(seg)}
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+  cv.addEventListener("pointerdown",e=>{if(S.sent)return;cv.setPointerCapture(e.pointerId);P.cur={m:P.mode,c:P.col,w:P.w*(e.pointerType==="pen"&&e.pressure?Math.max(.6,e.pressure*1.6):1),p:[pt(e)]};P.strokes.push(P.cur);seg(P.cur)});
+  cv.addEventListener("pointermove",e=>{if(!P.cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(ev=>P.cur.p.push(pt(ev)));redraw()});
+  const end=()=>{P.cur=null};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("pointerleave",end);
+  box.querySelector(".ptools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||S.sent)return;
+    if(b.dataset.m){P.mode=b.dataset.m;box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));sheet.classList.toggle("er",P.mode==="er")}
+    if(b.dataset.col){P.col=b.dataset.col;P.mode="pen";box.querySelectorAll("[data-col]").forEach(x=>x.classList.toggle("on",x===b));box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x.dataset.m==="pen"));sheet.classList.remove("er")}
+    if(b.dataset.w){P.w=+b.dataset.w;box.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===b))}
+    if(b.dataset.a==="undo"){P.strokes.pop();redraw()}
+    if(b.dataset.a==="clear"&&P.strokes.length){if(b.dataset.sure){P.strokes=[];redraw();delete b.dataset.sure;b.textContent="Очистити все"}else{b.dataset.sure=1;b.textContent="Точно очистити?";setTimeout(()=>{delete b.dataset.sure;b.textContent="Очистити все"},2500)}}});
+  return{has:()=>P.strokes.some(s=>s.m==="pen"),
+    image(){const o=document.createElement("canvas"),k=900/W;o.width=900;o.height=Math.round(H*k);const c=o.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0,o.width,o.height);
+      let u=o.toDataURL("image/webp",.7);if(!u.startsWith("data:image/webp"))u=o.toDataURL("image/jpeg",.75);return u}}}
 
 $("kb").innerHTML=["→","⇄","↓","↑","=","+","⁺","⁻","²⁺","³⁺","²⁻","³⁻","₂","₃","₄"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
 $("kb").addEventListener("mousedown",e=>e.preventDefault());
@@ -172,12 +216,13 @@ $("startBtn").onclick=()=>{const n=$("pname").value.trim(),c=$("pcls").value,v=+
   $("help").hidden=false;$("kb").hidden=false;$("send").hidden=false;build()};
 
 $("submit").onclick=async()=>{if(S.sent)return;const box=$("sendMsg");const T=V[S.v],ans={},empty=[];
-  T.forEach((t,i)=>t.f.forEach(([id,l])=>{const el=$(id),v=el.value.trim();ans[id]=v;if(!v){empty.push(i+1);el.classList.add("empty")}}));
+  const drawings={};Object.entries(PADS).forEach(([i,p])=>{if(p.has())drawings["t"+(+i+1)]=p.image()});
+  T.forEach((t,i)=>t.f.forEach(([id,l])=>{const el=$(id),v=el.value.trim();ans[id]=v;if(!v&&!drawings["t"+(i+1)]){empty.push(i+1);el.classList.add("empty")}}));
   if(empty.length&&!$("submit").dataset.warned){$("submit").dataset.warned=1;box.className="msg bad";box.textContent=`Є порожні поля в завданнях № ${[...new Set(empty)].join(", ")}. Заповніть їх або натисніть «Здати» ще раз, щоб здати так.`;$("submit").textContent="Здати все одно";return}
   const t=T.find(x=>x.num),got=parseFloat(String(ans[t.num[0]]).replace(",",".").replace(/[^\d.]/g,"")),numOk=Math.abs(got-t.num[1])<0.01*t.num[1]+1e-9;
   const code=hash([S.name.toLowerCase(),S.v,JSON.stringify(ans)].join("|")).toString(36).toUpperCase().padStart(7,"0").slice(-6);
   if(S.leftAt){S.awayMs+=Date.now()-S.leftAt;S.leftAt=0}
-  const rec={name:S.name,cls:S.cls,variant:S.v,score:numOk?1:0,ts:{".sv":"timestamp"},code,numOk,answers:ans,away:S.away,awaySec:Math.round(S.awayMs/1000),paste:S.paste,durSec:Math.round((Date.now()-S.t0)/1000)};
+  const rec={name:S.name,cls:S.cls,variant:S.v,score:numOk?1:0,ts:{".sv":"timestamp"},code,numOk,answers:ans,drawings,away:S.away,awaySec:Math.round(S.awayMs/1000),paste:S.paste,durSec:Math.round((Date.now()-S.t0)/1000)};
   $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";
   try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
     S.sent=true;document.querySelectorAll(".f").forEach(el=>el.readOnly=true);$("kb").hidden=true;

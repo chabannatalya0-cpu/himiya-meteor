@@ -746,7 +746,7 @@ function render(){
     $("tb").innerHTML=out.length?out.map(x=>{const a=x.answers||{};
       return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td class="mono">${esc(x.variant)}</td><td>${x.numOk?'<span class="pill g">✓</span>':'<span class="pill b">✗</span>'}</td><td class="mono">${esc(x.code||"")}</td>
       <td class="mono">${esc(x.away||0)} / ${esc(x.paste||0)}</td>
-      <td><details><summary>Відкрити</summary><div class="work">${Object.keys(LB).filter(k=>k in a).map(k=>`<div><b>${LB[k]}</b><span style="white-space:pre-wrap">${esc(a[k]||"—")}</span></div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      <td><details><summary>Відкрити</summary><div class="work">${Object.keys(LB).filter(k=>k in a).map(k=>`<div><b>${LB[k]}</b><span style="white-space:pre-wrap">${esc(a[k]||"—")}</span></div>`).join("")}${Object.entries(x.drawings||{}).filter(([k,u])=>/^data:image\/(webp|jpeg|png);base64,/.test(u)).map(([k,u])=>`<div><b>Завдання ${esc(k.slice(1))}: від руки</b><img src="${u}" alt="Запис від руки" style="max-width:100%;border:1px solid #ccd;border-radius:8px;background:#fff"></div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="8" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="zbir11"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
@@ -1194,8 +1194,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.self,x.formulas,x.table,x.balloons,x.tasks,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="batar11"){lines=[["Учень","Клас","Бали (з 12)","Німа схема (з 4)","Запитання (з 6)","Порівняння (з 2)","Помилки в схемі","Помилкові запитання","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.wrongLabels,x.wrongQ,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
-  else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Дата"]]
-    .concat(out.map(x=>[x.name,x.cls,x.variant,x.numOk?"так":"ні",x.code,x.away,x.paste,...K.map(k=>(x.answers||{})[k]||""),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Записи від руки (завд.)","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.variant,x.numOk?"так":"ні",x.code,x.away,x.paste,...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).map(k=>k.slice(1)).join(", "),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="zbir11"){lines=[["Учень","Клас","Бали (з 12)","Напруга, В","Код","Схема","Спроб","Помилки","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.volt,x.code,x.task,x.tries,x.mistakes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="galvan11"){lines=[["Учень","Клас","Бали (з 12)","Ч.1 (з 3)","Ч.2 (з 6)","Ч.3 (з 3)","Zn–Cu, В","Пари учня","Виміряні пари","Дата"]]
