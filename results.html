@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"adsorb11",date:"2026-12-07",cls:"11",url:"adsorbtsiya.html",type:"Віртуальна лабораторія",label:"Адсорбція · симуляція",title:"Віртуальна лабораторія «Адсорбція»",subject:"Хімія · адсорбція, активоване вугілля"},
   {id:"gidrogen11",date:"2026-12-07",cls:"11",url:"gidrogen11.html",type:"Робочий аркуш",label:"11 кл. · Сполуки неметалів з Гідрогеном",title:"Робочий аркуш «Сполуки неметалічних елементів з Гідрогеном. Особливості водних розчинів» (11 клас)",subject:"Хімія · 11 клас · неметали"},
   {id:"kr9arkush",date:"2026-12-06",cls:"9",url:"kr9arkush.html",type:"Контрольна робота",label:"9 кл. · КР «Реакції в розчинах»: письмові відповіді",title:"Контрольна робота «Хімічні реакції в розчинах» — аркуш письмових відповідей (9 клас)",subject:"Хімія · 9 клас · хімічні реакції в розчинах"},
   {id:"zbir11",date:"2026-12-04",cls:"11",url:"zbir11.html",type:"Віртуальна лабораторія",label:"11 кл. · Збери гальванічний елемент",title:"Віртуальна лабораторія «Збери гальванічний елемент» — вимірювання ЕРС (11 клас)",subject:"Хімія · 11 клас · гальванічний елемент"},
@@ -735,6 +736,19 @@ function render(){
       return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 12</span></td>
       <td class="mono">${esc((x.parts||"").replace(/\./g,","))}</td><td style="font-size:13px">${x.wrongLabels?"Схема: "+esc(x.wrongLabels)+"<br>":""}${x.wrongQ?"Запитання №: "+esc(x.wrongQ):""}${!x.wrongLabels&&!x.wrongQ?"—":""}</td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="6" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="adsorb11"){
+    const QN=["Знебарвлення фуксину","Таблетки чи подрібнене","Кількість адсорбента","Вплив температури","Активоване чи деревне","Що не поглинається"];
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+(x.score||0),0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 6)";
+    $("kTop").textContent=best.filter(x=>x.score>=5).length; $("kTopT").textContent="учнів з балом 5–6";
+    const miss={};best.forEach(x=>(x.answers||[]).forEach((a,i)=>{if((a.s||0)<1)miss[i]=(miss[i]||0)+1}));
+    $("hardTitle").textContent="Запитання, у яких помилялися"; $("hardHint").textContent="Скільки учнів не отримали повний бал за запитання.";
+    $("hard").innerHTML=Object.keys(miss).length?Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="chip">${esc(QN[k])} <small>${n} уч.</small></span>`).join(""):'<span class="muted">Поки без помилок</span>';
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>По запитаннях</th><th>Поставлені досліди</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=5?"g":x.score>=3?"m":"b";
+      const per=(x.answers||[]).map((a,i)=>`<span class="mono" title="${esc(QN[i])}">${i+1}:${esc(a.s)}</span>`).join(" ");
+      const runs=(x.runs||[]).map(r=>`<div>${esc(r.label)} → <b>${esc(r.final)} %</b></div>`).join("")||"—";
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${esc(x.score)} / 6</span></td><td style="font-size:13px">${per}</td><td><details><summary>${(x.runs||[]).length} дослід(и)</summary><div class="work" style="font-size:14px">${runs}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="6" class="muted">Ще ніхто не надіслав.</td></tr>';
   } else if(work.id==="gidrogen11"){
     const NM={t1:"Формули сполук з Гідрогеном",t2:"Ступені окиснення",t3:"Сила галогеноводневих кислот",t4:"Середовище розчинів",t5:"Водневий зв'язок",t6:"Амоніак",t7:"Виявлення газів",t8:"Аміачний фонтан",t9:"Задача (4,48 л)"},PT={t1:2,t2:1,t3:1,t4:1,t5:1,t6:1,t7:1,t8:1,t9:1};
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+(x.score||0),0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній автобал (з 10)";
@@ -1210,6 +1224,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.self,x.formulas,x.table,x.balloons,x.tasks,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="batar11"){lines=[["Учень","Клас","Бали (з 12)","Німа схема (з 4)","Запитання (з 6)","Порівняння (з 2)","Помилки в схемі","Помилкові запитання","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...(x.parts||"").split(" "),x.wrongLabels,x.wrongQ,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="adsorb11"){lines=[["Учень","Клас","Бали (з 6)","1","2","3","4","5","6","Досліди","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.score,...[0,1,2,3,4,5].map(i=>((x.answers||[])[i]||{}).s??""),(x.runs||[]).map(r=>r.label+" → "+r.final+" %").join("; "),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="gidrogen11"){const K=["t1","t2","t3","t4","t5","t6","t7","t8","t9"];lines=[["Учень","Клас","Автобал (з 10)","1","2","3","4","5","6","7","8","9","10а","10б","10в","Виходів","Вставок","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...K.map(k=>(x.tasks||{})[k]?x.tasks[k].s:""),(x.written||{}).w1||"",(x.written||{}).w2||"",(x.written||{}).w3||"",x.away,x.paste,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Записи від руки (завд.)","Дата"]]
