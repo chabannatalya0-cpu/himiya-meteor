@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Розв’язування експериментальних задач</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Lab notebook on white: airy sky-blue accents for hydrogen, glassware drawn in clean lines, each experiment a numbered "station" that unlocks after the previous one is checked. */
+:root{color-scheme:light;--ink:#14213d;--muted:#5b6478;--line:#e3e8f2;--h:#0ea5e9;--h2:#0369a1;--hb:#f0f9ff;--acid:#a7f3d0;--ok:#16a34a;--bad:#dc2626;--warn:#f97316;--vio:#7c3aed;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.45;-webkit-user-select:none;user-select:none;min-height:100vh;
+  background-image:radial-gradient(circle at 100% 0,#e0f2fe 0,transparent 32%),radial-gradient(circle at 0 60%,#ecfeff 0,transparent 30%);background-attachment:fixed}
+input,textarea{-webkit-user-select:text;user-select:text}
+.wrap{max-width:900px;margin:0 auto;padding-block:14px 60px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.hero{border-radius:26px;padding:20px;background:linear-gradient(140deg,#7c3aed,#4338ca);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"Ag⁺";position:absolute;right:-10px;top:-30px;font:800 160px/1 var(--f-display);opacity:.12}
+.eyebrow{font:800 11.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+h1{margin:6px 0 4px;font-family:var(--f-display);font-size:clamp(24px,4.6vw,36px);line-height:1.1}
+.hero p{margin:0;opacity:.95;max-width:640px}
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 14px rgba(20,33,61,.08)}
+.bar b{font:800 20px var(--f-display);color:var(--h2)}
+.prog{flex:1;min-width:90px;max-width:300px;height:10px;border-radius:99px;background:#eef2f7;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#0369a1);transition:width .3s}
+.honest{font-size:13.5px;color:var(--muted);text-align:center;margin:0}
+.st{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(20,33,61,.06)}
+.st.lock{opacity:.6}.st.done{border-color:#86efac}
+.st>header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--hb);border-bottom:2px solid var(--line)}
+.st.done>header{background:#f0fdf4}
+.st>header .no{flex:none;font:800 14px var(--f-mono);background:var(--h2);color:#fff;border-radius:10px;padding:6px 10px}
+.st.done>header .no{background:var(--ok)}
+.st>header h2{margin:0;font-size:clamp(16px,2.6vw,19px);flex:1;line-height:1.25}
+.st>header .pts{font:800 12px var(--f-mono);color:var(--h2);white-space:nowrap}
+.sb{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.lockmsg{padding:12px 16px;color:var(--muted);font-weight:700}
+.info{background:#f8fafc;border-left:5px solid var(--h);border-radius:12px;padding:10px 12px}
+.info p{margin:0}.info p+p{margin-top:6px}
+.think{background:#faf5ff;border:2px dashed #c4b5fd;border-radius:14px;padding:10px 12px;font-weight:700}
+.think::before{content:"⚙️ Поміркуйте: ";color:var(--vio)}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:560px){.kit{grid-template-columns:1fr}}
+.kit div{background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.kit b{display:block;font:800 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--h2);margin-bottom:4px}
+.video{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lab{background:#f8fbff;border:2px solid #dbeafe;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.lab svg{width:100%;max-width:460px;height:auto}
+.status{font-weight:800;text-align:center;border-radius:12px;padding:8px 12px;background:#fff;border:2px solid var(--line);min-height:42px;width:100%}
+.req{font-size:14px;color:var(--muted);text-align:center;margin:0}
+.req b.ok{color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.btn{font-family:var(--f-display);font-size:13.5px;border:0;border-radius:14px;padding:11px 16px;cursor:pointer;color:#fff;background:var(--h2);box-shadow:0 4px 0 #0c4a6e}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c4a6e}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.fire{background:var(--warn);box-shadow:0 4px 0 #9a3412}.btn.green{background:var(--ok);box-shadow:0 4px 0 #14532d}
+.btn[aria-pressed="true"]{outline:3px solid var(--h);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* soap */
+.soap{position:relative;width:100%;max-width:440px;height:300px;overflow:hidden}
+.soap .bk{position:absolute;left:50%;bottom:8px;width:170px;height:150px;transform:translateX(-50%);border:4px solid #475569;border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(#fff 0 22%,#e9d5ff 22%)}
+.soap .tube{position:absolute;left:50%;bottom:30px;width:10px;height:270px;transform:translateX(-50%);background:#94a3b8;border-radius:4px}
+.soap .lbl{position:absolute;left:8px;top:6px;font-weight:800;color:var(--muted);font-size:14px}
+.bub{position:absolute;left:50%;bottom:34px;border-radius:50%;border:2px solid rgba(124,58,237,.55);background:radial-gradient(circle at 30% 30%,#fff 0 20%,rgba(196,181,253,.35) 60%,rgba(125,211,252,.35));pointer-events:none}
+.bub.h{animation:flyH 3.2s ease-in forwards}
+.bub.a{animation:flyA 3s ease-out forwards}
+@keyframes flyH{0%{transform:translate(-50%,0) scale(.5)}35%{transform:translate(calc(-50% + var(--dx)),-110px) scale(1)}100%{transform:translate(calc(-50% + var(--dx)*2),-330px) scale(1.1);opacity:.2}}
+@keyframes flyA{0%{transform:translate(-50%,0) scale(.5)}45%{transform:translate(calc(-50% + var(--dx)),-92px) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-92px + var(--dy)*.5)) scale(1)}}
+/* tasks */
+.tasks{display:flex;flex-direction:column;gap:10px}
+.tt{font:800 11.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--vio)}
+.it{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.it p{margin:0;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.op{font:600 15px var(--f-body);text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;color:var(--ink)}
+.op[aria-pressed="true"]{border-color:var(--h2);background:var(--hb)}
+.op.ok{border-color:var(--ok);background:#dcfce7}.op.no{border-color:var(--bad);background:#fee2e2}.op.miss{border-color:var(--ok);border-style:dashed}
+.op[disabled]{cursor:default}
+.ln{line-height:2.2;font-weight:600}
+select.s{font:700 15px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:4px 6px;background:#fefce8;color:var(--ink);max-width:100%}
+.ok-f{border-color:var(--ok)!important;background:#dcfce7!important}.no-f{border-color:var(--bad)!important;background:#fee2e2!important}
+.fix{font:800 13px var(--f-body);color:var(--ok)}
+textarea{font:inherit;font-size:15.5px;padding:9px 11px;border-radius:12px;border:2px solid #cbd5e1;width:100%;min-height:70px;resize:vertical}
+.fb{font-weight:800;border-radius:12px;padding:9px 12px}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.bad{background:#fee2e2;color:#7f1d1d}.fb.info{background:#e0f2fe;color:#075985}
+.final{font:800 40px var(--f-display);color:var(--ok)}
+.self{display:flex;gap:8px;flex-wrap:wrap}
+.self button{font:inherit;font-size:15px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.self button[aria-pressed="true"]{background:#fef08a}
+.msg{font-weight:700;padding:10px 13px;border-radius:12px;margin:0}
+.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}.msg.info{background:#e0f2fe;color:#075985}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(20,33,61,.5);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.ovc{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px;margin:auto}
+.ovc h2{margin:0;font-family:var(--f-display);font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text],select.full{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #cbd5e1;width:100%;background:#fff;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.boom{font:800 34px var(--f-display);fill:#ea580c}
+@media (prefers-reduced-motion:reduce){.bub.h,.bub.a{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<style>
+.rack{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rack button{font:700 15px var(--f-body);border:2px solid var(--line);border-radius:12px;padding:7px 11px;background:#fff;cursor:pointer;color:var(--ink)}
+.rack button.sel{border-color:var(--vio);background:#f5f3ff;box-shadow:0 0 0 3px #ddd6fe}
+.rack button[disabled]{opacity:.4;cursor:default}
+.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tg button{font:700 15px var(--f-body);border:2px solid var(--line);border-radius:12px;padding:7px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.tg button.on{border-color:var(--ink);background:#fef9c3}
+.tg button.ok{border-color:var(--ok);background:#dcfce7}
+.target{font:800 clamp(18px,3vw,22px) var(--f-body);text-align:center;background:#fff;border:2px dashed var(--vio);border-radius:14px;padding:8px 12px;width:100%}
+.mix{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800}
+.mix .slot{min-width:110px;min-height:40px;border:2px dashed #cbd5e1;border-radius:12px;display:grid;place-items:center;padding:4px 10px;background:#fff}
+.tubesr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tcell{display:flex;flex-direction:column;align-items:center;gap:4px;width:104px}
+.tcell svg{width:70px;height:150px}
+.tcell .lg{font-size:12px;font-weight:700;color:var(--muted);text-align:center;min-height:30px}
+.tcell button{font:800 14px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:5px 10px;background:#fff;cursor:pointer;color:var(--ink)}
+.bb{animation:rise 1.4s linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.big svg{width:96px;height:200px}
+input.f{width:100%;min-height:44px;border:2px solid #cbd5e1;border-radius:10px;padding:6px 12px;font:600 17px var(--f-body);color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
+input.f:focus{border-color:var(--vio);outline:none}
+.how{background:#f5f3ff;border:2px solid #ddd6fe;border-radius:14px;padding:8px 12px;font-size:14px}
+.how code{font-family:var(--f-mono);background:#fff;border-radius:6px;padding:1px 6px}
+#kb{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:35;background:#0f172a;border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:calc(100% - 16px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#kb button{font:800 17px var(--f-body);min-width:38px;height:38px;border-radius:9px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+@media (max-width:600px){#kb{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#kb button{flex:none}}
+body.kbon .wrap{padding-bottom:110px}
+</style>
+<div class="wrap">
+  <section class="hero"><span class="eyebrow">Хімія · 9 клас · Навчальне дослідження № 10</span><h1>Розв'язування експериментальних задач</h1>
+    <p>Інструктивна картка: переглянь відео, добери реактиви у віртуальній лабораторії, опиши спостереження й запиши рівняння реакцій. Етапи відкриваються по черзі. Разом 12 балів.</p></section>
+  <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span>Бали: <b id="score">0</b> / 12</span></div>
+  <p class="honest">🔒 Копіювання й вставлення вимкнено, вихід зі сторінки фіксується в журналі вчителя. Розміщення речовин у пробірках у кожного своє.</p>
+  <div id="sts" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<div id="kb" hidden></div>
+<div class="overlay" id="start"><div class="ovc"><h2>🧪 Експериментальні задачі</h2>
+  <p style="margin:0">Тобі знадобиться таблиця розчинності. Рівняння записуєш з клавіатури: <b>H2SO4</b> стане H₂SO₄, <b>-></b> — стрілкою, заряд — через <b>^</b> (Ag^+ → Ag⁺).</p>
+  <div class="grid2"><div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+   <div><label class="lbl" for="pcls">Клас</label><select class="full" id="pcls"><option value="">— обери —</option><option>9-А</option><option>9-Б</option><option>Інший</option></select></div></div>
+  <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та обери клас.</p>
+  <div class="row"><button class="btn" id="startBtn" type="button">Почати дослідження</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="nd10exp9";
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();if(AC.t0)AC.paste++;toast("Вставлення вимкнено")});
+document.addEventListener("drop",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+
+/* ---------- запис формул ---------- */
+const SUBD={"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"},SUPD={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻"};
+function chem(s){return s.replace(/<->|<=>/g,"⇄").replace(/->/g,"→").replace(/\^([0-9]*[+-])/g,(m,c)=>[...c].map(ch=>SUPD[ch]).join("")).replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+[...d].map(ch=>SUBD[ch]).join(""))}
+const CYR={"А":"A","В":"B","С":"C","Е":"E","Н":"H","К":"K","М":"M","О":"O","Р":"P","Т":"T","Х":"X","а":"a","с":"c","е":"e","о":"o","р":"p","х":"x","і":"i","І":"I"};
+const SUBS="₀₁₂₃₄₅₆₇₈₉",SUPS="⁰¹²³⁴⁵⁶⁷⁸⁹";
+function normEq(s){s=String(s||"").replace(/[А-яІі]/g,c=>CYR[c]||c).replace(/[₀-₉]/g,c=>SUBS.indexOf(c));
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,m=>"^"+[...m].map(c=>c==="⁺"?"p":c==="⁻"?"m":SUPS.indexOf(c)).join(""));
+  s=s.replace(/\^(\d*)\+/g,"^$1p").replace(/\^(\d*)-(?!>)/g,"^$1m").replace(/[↓↑\s]/g,"").replace(/⟶|→|⇄|->|=+/g,"=");
+  const sides=s.split("=").filter(Boolean);if(sides.length!==2)return "#"+s;
+  return sides.map(x=>x.split("+").filter(Boolean).map(t=>t.replace(/^1(?=[A-Z(])/,"")).sort().join("+")).join("=")}
+const eqOk=(v,keys)=>keys.some(k=>normEq(v)===normEq(k));
+
+/* ---------- реактиви та ефекти ---------- */
+const R={HCl:"HCl",H2SO4:"H₂SO₄",NaOH:"NaOH",CaOH2:"Ca(OH)₂",FeSO4:"FeSO₄",Na2SO3:"Na₂SO₃",Na2SiO3:"Na₂SiO₃",AgNO3:"AgNO₃",NaCl:"NaCl",MgNO32:"Mg(NO₃)₂",Na2SO4:"Na₂SO₄",lak:"лакмус",CaCO3:"CaCO₃ (порошок)"};
+const ACID=["HCl","H2SO4"],ALK=["NaOH","CaOH2","Na2SiO3","Na2SO3"];
+const E={"HCl|NaOH":{},"H2SO4|NaOH":{},"CaOH2|HCl":{},"CaOH2|H2SO4":{cloudy:1},"FeSO4|NaOH":{ppt:"#9cb39b"},"CaOH2|FeSO4":{ppt:"#9cb39b"},
+ "CaCO3|HCl":{gas:1},"CaCO3|H2SO4":{gas:1,weak:1,powder:1},"HCl|Na2SO3":{gas:1,smell:1},"H2SO4|Na2SO3":{gas:1,smell:1},"HCl|Na2SiO3":{gel:1},"H2SO4|Na2SiO3":{gel:1},
+ "CaOH2|Na2SiO3":{ppt:"#ffffff"},"AgNO3|HCl":{ppt:"#ffffff",curd:1},"AgNO3|NaCl":{ppt:"#ffffff",curd:1},"AgNO3|NaOH":{ppt:"#5b4636"},"AgNO3|CaOH2":{ppt:"#5b4636"},"AgNO3|Na2SO3":{ppt:"#ffffff"},"AgNO3|Na2SiO3":{ppt:"#fde68a"},
+ "MgNO32|NaOH":{ppt:"#ffffff"},"CaOH2|MgNO32":{ppt:"#ffffff"}};
+function eff(a,b){if(a==="lak"||b==="lak"){const o=a==="lak"?b:a;return {ind:ACID.includes(o)?"#ef4444":ALK.includes(o)?"#3b82f6":"#a78bfa"}}
+  const k=[a,b].sort().join("|");return {...(E[k]||{}),powder:(a==="CaCO3"||b==="CaCO3")&&!(E[k]&&E[k].gas&&!E[k].weak)?1:0}}
+const baseCol=a=>a==="FeSO4"?"#ecfccb":"#eef6ff";
+function tubeSVG(st,lbl){const liq=st.ind||(st.cloudy?"#f1f5f9":st.base||"#eef6ff");let s=`<svg viewBox="0 0 70 150" aria-hidden="true"><path d="M17 10v108a18 18 0 0 0 36 0v-108" fill="#fff" stroke="#64748b" stroke-width="3"/>`;
+  if(st.filled!==false)s+=`<path d="M20 60v58a15 15 0 0 0 30 0v-58z" fill="${liq}" opacity="${st.cloudy?.95:.9}"/>`;
+  if(st.ppt)s+=`<path d="M21 112q14 ${st.curd?-14:-8} 28 0v6a14 14 0 0 1-28 0z" fill="${st.ppt}" stroke="#94a3b8" stroke-width="1"/>${st.curd?`<circle cx="28" cy="104" r="4" fill="#fff" stroke="#94a3b8"/><circle cx="40" cy="100" r="5" fill="#fff" stroke="#94a3b8"/>`:""}`;
+  if(st.gel)s+=`<path d="M21 85h28v33a14 14 0 0 1-28 0z" fill="#f8fafc" opacity=".85" stroke="#cbd5e1"/>`;
+  if(st.powder)s+=`<ellipse cx="35" cy="128" rx="11" ry="4" fill="#f5f5f4" stroke="#a8a29e"/>`;
+  if(st.gas)for(let i=0;i<(st.weak?3:7);i++)s+=`<circle class="bb" style="animation-delay:${(i*.21).toFixed(2)}s" cx="${26+(i*7)%20}" cy="118" r="${2+(i%3)}" fill="#fff" stroke="#94a3b8"/>`;
+  if(st.smell)s+=`<text x="54" y="22" font-size="16">👃</text>`;
+  if(lbl)s+=`<text x="35" y="146" text-anchor="middle" font-size="13" font-weight="800" font-family="Golos Text,sans-serif" fill="#14213d">${lbl}</text>`;
+  return s+"</svg>"}
+
+/* ---------- задача 1 ---------- */
+const T1=[{l:"а",e:"H⁺ + OH⁻ = H₂O",ok:["HCl|NaOH","H2SO4|NaOH","CaOH2|HCl"],obs:0},{l:"б",e:"Fe²⁺ + 2OH⁻ = Fe(OH)₂↓",ok:["FeSO4|NaOH"],obs:1},{l:"в",e:"CaCO₃ + 2H⁺ = Ca²⁺ + CO₂↑ + H₂O",ok:["CaCO3|HCl"],obs:2},
+ {l:"г",e:"SO₃²⁻ + 2H⁺ = SO₂↑ + H₂O",ok:["HCl|Na2SO3","H2SO4|Na2SO3"],obs:3},{l:"д",e:"Ca(OH)₂ + SiO₃²⁻ = CaSiO₃↓ + 2OH⁻",ok:["CaOH2|Na2SiO3"],obs:4}];
+const EQK={"HCl|NaOH":"HCl + NaOH = NaCl + H2O","H2SO4|NaOH":"H2SO4 + 2NaOH = Na2SO4 + 2H2O","CaOH2|HCl":"2HCl + Ca(OH)2 = CaCl2 + 2H2O","FeSO4|NaOH":"FeSO4 + 2NaOH = Fe(OH)2 + Na2SO4",
+ "CaCO3|HCl":"CaCO3 + 2HCl = CaCl2 + CO2 + H2O","HCl|Na2SO3":"Na2SO3 + 2HCl = 2NaCl + SO2 + H2O","H2SO4|Na2SO3":"Na2SO3 + H2SO4 = Na2SO4 + SO2 + H2O","CaOH2|Na2SiO3":"Ca(OH)2 + Na2SiO3 = CaSiO3 + 2NaOH"};
+const OBS1=["видимих змін немає — реакцію видно лише за зміною забарвлення індикатора","утворюється сіро-зелений (білувато-зелений) осад","порошок розчиняється, виділяється газ без кольору й запаху","виділяється газ із різким запахом","утворюється білий осад","утворюється синій осад","утворюється білий сирнистий осад"];
+const RACK1=["HCl","H2SO4","NaOH","CaOH2","FeSO4","Na2SO3","Na2SiO3","CaCO3","AgNO3","Mg(NO3)2"].map(x=>x==="Mg(NO3)2"?"MgNO32":x);
+const L1={t:0,sel:[],found:{},tries:0,last:null,lastOk:null};
+function lab1HTML(){const t=T1[L1.t],st=L1.last?{...L1.last}:{filled:false};
+  return `<div class="tg">${T1.map((x,i)=>`<button type="button" data-tg="${i}" class="${L1.found[i]?"ok":""} ${i===L1.t?"on":""}">${L1.found[i]?"✓ ":""}${x.l})</button>`).join("")}</div>
+   <div class="target">${t.l}) ${t.e}</div>
+   <div class="mix"><span class="slot">${L1.sel[0]?R[L1.sel[0]]:"реактив 1"}</span>+<span class="slot">${L1.sel[1]?R[L1.sel[1]]:"реактив 2"}</span><button class="btn" type="button" id="pour1" ${L1.sel.length<2?"disabled":""}>🧪 Злити</button></div>
+   <div class="rack">${RACK1.map(r=>`<button type="button" data-r="${r}" class="${L1.sel.includes(r)?"sel":""}">${R[r]}</button>`).join("")}</div>
+   <div class="tubesr big"><div class="tcell" style="width:auto">${tubeSVG(st)}</div></div>
+   <div class="status" id="st1">${L1.lastOk==null?"Обери рівняння, два реактиви й злий їх.":L1.lastOk?`✓ Ця пара реактивів відповідає рівнянню ${t.l}). Опиши спостереження в завданнях нижче.`:"✗ Ця пара не відповідає рівнянню "+t.l+"). Подивись на результат і спробуй іншу пару."}</div>
+   <p class="req">Знайдено пар: <b class="${Object.keys(L1.found).length===5?"ok":""}">${Object.keys(L1.found).length} / 5</b>. Завдання відкриються, коли проведеш реакції для всіх п'яти рівнянь.</p>`}
+function lab1Wire(n){n.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{L1.t=+b.dataset.tg;L1.sel=[];L1.last=null;L1.lastOk=null;redrawLab(n,lab1HTML,lab1Wire)});
+  n.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(L1.sel.includes(r))L1.sel=L1.sel.filter(x=>x!==r);else{if(L1.sel.length>=2)L1.sel=[L1.sel[1]];L1.sel.push(r)}redrawLab(n,lab1HTML,lab1Wire)});
+  const p=n.querySelector("#pour1");if(p)p.onclick=()=>{const [a,b]=L1.sel,k=[a,b].sort().join("|");L1.tries++;L1.last={...eff(a,b),base:a==="FeSO4"||b==="FeSO4"?"#ecfccb":"#eef6ff"};
+    L1.lastOk=T1[L1.t].ok.includes(k);if(L1.lastOk)L1.found[L1.t]=k;redrawLab(n,lab1HTML,lab1Wire);
+    if(Object.keys(L1.found).length===5&&!SIMOK.s2){SIMOK.s2=true;setTimeout(()=>R_(2),900)}}}
+function redrawLab(n,html,wireFn){const box=n.classList.contains("lab")?n:n.querySelector(".lab");box.innerHTML=html();wireFn(box)}
+
+/* ---------- задача 2 ---------- */
+const L2={tests:{},last:null};const RACK2=["lak","AgNO3","NaOH","NaCl"];
+function lab2HTML(){return `<div class="tubesr big"><div class="tcell" style="width:auto">${tubeSVG(L2.last||{base:"#eef6ff"},"HCl")}</div></div>
+  <div class="rack">${RACK2.map(r=>`<button type="button" data-r2="${r}">Додати ${R[r]}</button>`).join("")}</div>
+  <div class="status">${L2.lastR?`До хлоридної кислоти додали: <b>${R[L2.lastR]}</b>. Подивись, що змінилося.`:"Добери реактиви, які доводять наявність йонів H⁺ і Cl⁻."}</div>
+  <p class="req">Проведено дослідів: ${Object.keys(L2.tests).length}. Завдання відкриються, коли перевіриш щонайменше два реактиви.</p>`}
+function lab2Wire(n){n.querySelectorAll("[data-r2]").forEach(b=>b.onclick=()=>{const r=b.dataset.r2;L2.tests[r]=1;L2.lastR=r;L2.last={...eff("HCl",r),base:"#eef6ff"};redrawLab(n,lab2HTML,lab2Wire);
+  if(Object.keys(L2.tests).length>=2&&!SIMOK.s3){SIMOK.s3=true;setTimeout(()=>R_(3),700)}})}
+
+/* ---------- задача 3 ---------- */
+const SUB3=["HCl","NaCl","Na2SO4","NaOH","MgNO32"];const NM3={HCl:"хлоридна кислота HCl",NaCl:"натрій хлорид NaCl",Na2SO4:"натрій сульфат Na₂SO₄",NaOH:"натрій гідроксид NaOH",MgNO32:"магній нітрат Mg(NO₃)₂"};
+const POS3=shuf(SUB3);
+const E3={lak:{HCl:{ind:"#ef4444"},NaOH:{ind:"#3b82f6"},NaCl:{ind:"#a78bfa"},Na2SO4:{ind:"#a78bfa"},MgNO32:{ind:"#a78bfa"}},
+ NaOH:{HCl:{},NaOH:{},NaCl:{},Na2SO4:{},MgNO32:{ppt:"#ffffff"}},AgNO3:{HCl:{ppt:"#ffffff",curd:1},NaCl:{ppt:"#ffffff",curd:1},Na2SO4:{},NaOH:{ppt:"#5b4636"},MgNO32:{}}};
+const RD3={lak:"лакмус",NaOH:"NaOH",AgNO3:"AgNO₃"};
+const L3={r:null,st:{},log:{},n:0};
+const descr=e=>e.ind?(e.ind==="#ef4444"?"червоний":e.ind==="#3b82f6"?"синій":"фіолетовий"):e.ppt?(e.ppt==="#5b4636"?"бурий осад":e.curd?"білий сирнистий осад":"білий осад"):"змін немає";
+function lab3HTML(){return `<div class="rack">${Object.keys(RD3).map(r=>`<button type="button" data-r3="${r}" class="${L3.r===r?"sel":""}">${RD3[r]}</button>`).join("")}</div>
+  <div class="tubesr">${POS3.map((s,i)=>`<div class="tcell">${tubeSVG(L3.st[i]||{base:"#eef6ff"},"№"+(i+1))}<div class="lg">${(L3.log[i]||[]).map(x=>esc(x)).join("<br>")}</div><button type="button" data-t3="${i}" ${L3.r?"":"disabled"}>Додати сюди</button></div>`).join("")}</div>
+  <div class="status">${L3.r?`Обраний реактив: <b>${RD3[L3.r]}</b>. Натисни «Додати сюди» під пробіркою (береться нова порція розчину).`:"Обери реактив, а потім пробірку."}</div>
+  <p class="req">Дослідів: ${L3.n}. Завдання відкриються, коли кожну пробірку перевіриш хоча б раз і проведеш щонайменше 6 дослідів.</p>`}
+function lab3Wire(n){n.querySelectorAll("[data-r3]").forEach(b=>b.onclick=()=>{L3.r=b.dataset.r3;redrawLab(n,lab3HTML,lab3Wire)});
+  n.querySelectorAll("[data-t3]").forEach(b=>b.onclick=()=>{const i=+b.dataset.t3,s=POS3[i],e=E3[L3.r][s];L3.st[i]={...e,base:"#eef6ff"};L3.log[i]=(L3.log[i]||[]).filter(x=>!x.startsWith(RD3[L3.r]+":"));L3.log[i].push(`${RD3[L3.r]}: ${descr(e)}`);L3.n++;redrawLab(n,lab3HTML,lab3Wire);
+    if(L3.n>=6&&POS3.every((x,k)=>L3.log[k]&&L3.log[k].length)&&!SIMOK.s4){SIMOK.s4=true;setTimeout(()=>R_(4),700)}})}
+
+/* ---------- етапи ---------- */
+const SIMOK={s2:false,s3:false,s4:false};
+const HOW=`<div class="how">✍️ Пиши як звичайно: <code>Na2SO3 + 2HCl -> 2NaCl + SO2 + H2O</code>. Індекси стануть маленькими, <code>-></code> — стрілкою. Заряд: <code>Ag^+</code> → Ag⁺, <code>SO4^2-</code> → SO₄²⁻. Знаки ↓ ↑ можна не ставити.</div>`;
+const H_OH=["HCl + NaOH = NaCl + H2O","HCl + KOH = KCl + H2O","HNO3 + NaOH = NaNO3 + H2O","HNO3 + KOH = KNO3 + H2O","H2SO4 + 2NaOH = Na2SO4 + 2H2O","H2SO4 + 2KOH = K2SO4 + 2H2O","2HCl + Ca(OH)2 = CaCl2 + 2H2O","2HNO3 + Ca(OH)2 = Ca(NO3)2 + 2H2O","2HCl + Ba(OH)2 = BaCl2 + 2H2O","2HNO3 + Ba(OH)2 = Ba(NO3)2 + 2H2O","HCl + LiOH = LiCl + H2O","HNO3 + LiOH = LiNO3 + H2O","2HNO3 + Sr(OH)2 = Sr(NO3)2 + 2H2O","HBr + NaOH = NaBr + H2O","HBr + KOH = KBr + H2O","HI + NaOH = NaI + H2O","HI + KOH = KI + H2O"];
+const S=[
+ {id:"s0",no:"0",title:"Мета, обладнання й відео",pts:0,
+  body:()=>`<div class="info"><p><b>Завдання:</b> добрати реактиви для реакцій за скороченими йонними рівняннями (задача 1), довести склад хлоридної кислоти (задача 2) і розпізнати п'ять розчинів, використовуючи не більше трьох реактивів (задача 3).</p></div>
+   <div class="kit"><div><b>Обладнання</b>штатив із пробірками</div><div><b>Реактиви</b>розчини HCl, H₂SO₄, NaOH, Ca(OH)₂, FeSO₄, Na₂SO₃, Na₂SiO₃, AgNO₃, NaCl, Mg(NO₃)₂, лакмус або метилоранж, порошок CaCO₃</div></div>
+   <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/0Y4iTwrCxRA?rel=0" title="Розв'язування експериментальних задач — відео" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+   <p class="req">Переглянь відео дослідження. Далі виконаєш задачі у віртуальній лабораторії й запишеш рівняння.</p>`,items:[],next:"Переглянув(ла) — до роботи ➜"},
+ {id:"s1",no:"⚠️",title:"Визначаємо небезпеки й оцінюємо ризики",pts:1,
+  body:()=>`<div class="info"><p>Кислоти й луги роз'їдають шкіру та очі. Під час реакції сульфітів із кислотами виділяється отруйний сульфур(IV) оксид SO₂ з різким запахом. Аргентум нітрат залишає на шкірі темні плями.</p></div>`,
+  items:[{t:"ch",id:"r1",q:"Розчин лугу потрапив на шкіру. Твої дії:",o:["Негайно змити великою кількістю проточної води й повідомити вчителя","Витерти сухою серветкою й працювати далі","Змастити олією","Нейтралізувати концентрованою кислотою"],pts:.5},
+   {t:"ch",id:"r2",q:"Як правильно визначати запах газу, що виділяється (наприклад, SO₂)?",o:["Легкими рухами долоні спрямувати повітря від пробірки до себе, не нахиляючись над нею","Нахилитися й глибоко вдихнути просто над пробіркою","Нюхати газ не можна жодним способом","Піднести пробірку до носа"],pts:.5}]},
+ {id:"s2",no:"1",title:"Задача 1. Реакції за йонними рівняннями",pts:3.75,sim:"s2",lab:[lab1HTML,lab1Wire],
+  body:()=>`<div class="think">Які реактиви потрібно взяти, щоб у розчині зустрілися саме ті йони, що вказані в скороченому рівнянні?</div><div class="lab"></div>`,
+  items:()=>[...T1.map((t,i)=>({t:"gap",id:"ob"+i,pre:`<b>${t.l})</b> ${R[(L1.found[i]||"|").split("|")[0]]||""} + ${R[(L1.found[i]||"|").split("|")[1]]||""}: спостереження —`,o:OBS1,kIdx:()=>t.obs,post:"",pts:.25})),
+   ...T1.map((t,i)=>({t:"eqt",id:"eq"+i,label:`<b>${t.l})</b> Молекулярне рівняння реакції між ${R[(L1.found[i]||"|").split("|")[0]]||"…"} і ${R[(L1.found[i]||"|").split("|")[1]]||"…"}:`,keys:()=>[EQK[L1.found[i]]],pts:.5}))]},
+ {id:"s3",no:"2",title:"Задача 2. Доводимо склад хлоридної кислоти",pts:2,sim:"s3",lab:[lab2HTML,lab2Wire],
+  body:()=>`<div class="think">Які йони утворюються під час дисоціації HCl? Якими реактивами можна виявити кожен із них?</div><div class="lab"></div>`,
+  items:()=>[{t:"ch",id:"h1",q:"Наявність йонів H⁺ доводить…",o:["лакмус: забарвлення стає червоним","AgNO₃: білий сирнистий осад","NaOH: синій осад","NaCl: виділяється газ"],pts:.5},
+   {t:"ch",id:"h2",q:"Наявність йонів Cl⁻ доводить…",o:["AgNO₃: білий сирнистий осад","лакмус: забарвлення стає синім","NaOH: білий осад","NaCl: розчин каламутніє"],pts:.5},
+   {t:"eqt",id:"h3",label:"Молекулярне рівняння реакції, що доводить наявність Cl⁻:",keys:()=>["HCl + AgNO3 = AgCl + HNO3"],pts:.5},
+   {t:"eqt",id:"h4",label:"Скорочене йонне рівняння цієї реакції:",keys:()=>["Ag^+ + Cl^- = AgCl"],pts:.5}]},
+ {id:"s4",no:"3",title:"Задача 3. Що в якій пробірці?",pts:2.5,sim:"s4",lab:[lab3HTML,lab3Wire],
+  body:()=>`<div class="think">У п'яти пронумерованих пробірках — хлоридна кислота й розчини NaCl, Na₂SO₄, NaOH, Mg(NO₃)₂. Склади схему аналізу (не більше трьох реактивів) і визнач вміст кожної пробірки.</div><div class="lab"></div>`,
+  items:()=>[...POS3.map((s,i)=>({t:"gap",id:"p"+i,pre:`Пробірка №${i+1} —`,o:SUB3.map(x=>NM3[x]),kIdx:()=>SUB3.indexOf(s),post:"",pts:.25})),
+   {t:"ch",id:"p5",q:"Яка схема аналізу найраціональніша?",o:["1) лакмус: кислота — червоний, луг — синій; 2) знайдений NaOH до решти: білий осад — Mg(NO₃)₂; 3) AgNO₃ до двох останніх: білий сирнистий осад — NaCl, без змін — Na₂SO₄","Спочатку AgNO₃ до всіх пробірок, потім нагрівання","Визначити за запахом і кольором розчинів","Додати CaCO₃ до всіх пробірок і зважити осад"],pts:.25},
+   {t:"eqt",id:"p6",label:"Рівняння реакції, за якою виявили магній нітрат:",keys:()=>["Mg(NO3)2 + 2NaOH = Mg(OH)2 + 2NaNO3"],pts:.5},
+   {t:"eqt",id:"p7",label:"Рівняння реакції, за якою виявили натрій хлорид:",keys:()=>["NaCl + AgNO3 = AgCl + NaNO3"],pts:.5}]},
+ {id:"s5",no:"✓",title:"Висновки й підсумки",pts:2.75,
+  body:()=>`<div class="info"><p>Підсумуй дослідження й обговори питання.</p></div>`,
+  items:()=>[{t:"gap",id:"f0",pre:"Мета дослідження:",o:["навчитися добирати реактиви за йонними рівняннями й розпізнавати речовини за якісними реакціями","виміряти масу утворених осадів","одержати якомога більше газів"],post:".",pts:.25},
+   {t:"ch",id:"f1",q:"1. Чи може двом молекулярним рівнянням відповідати одне скорочене йонне?",o:["Так: різні речовини можуть давати в розчині ті самі йони, що реагують (напр., HCl + NaOH і HNO₃ + KOH → H⁺ + OH⁻ = H₂O)","Ні: кожному молекулярному рівнянню відповідає лише своє скорочене","Так, але лише для реакцій, у яких утворюється газ","Ні, бо скорочене рівняння не містить йонів"],pts:.5},
+   {t:"eqt",id:"f2",label:"Доведи: запиши ще одне молекулярне рівняння (іншої пари речовин, ніж у задачі 1а), якому відповідає H⁺ + OH⁻ = H₂O:",keys:()=>H_OH.filter(k=>normEq(k)!==normEq(EQK[L1.found[0]]||"")),pts:.5},
+   {t:"ch",id:"f3",q:"2. Які реакції називають якісними?",o:["Реакції, за допомогою яких виявляють певні йони чи речовини за характерними ознаками (осад певного кольору, газ, зміна забарвлення)","Реакції, що відбуваються дуже швидко","Реакції між речовинами найвищої чистоти","Реакції, у яких утворюється лише вода"],pts:.5},
+   {t:"gap",id:"f4",pre:"Висновок: реакції йонного обміну в розчинах відбуваються до кінця, якщо",o:["утворюється осад, газ або вода (слабкий електроліт)","обидва продукти добре розчинні","реагенти мають однаковий колір"],post:".",pts:.5},
+   {t:"txt",id:"f5",q:"Рефлексія: яка задача була найцікавішою і чому? Що виявилося складним?",pts:.5}]}];
+
+/* ---------- стан ---------- */
+const U={},DONE={},SC={},WR={},IT={};let CUR=-1;
+function items(s){if(!IT[s.id]){const arr=(typeof s.items==="function"?s.items():s.items);arr.forEach(it=>{if(it.o){it.k=it.kIdx?it.kIdx():0;it.ord=it.kIdx?it.o.map((x,i)=>i):shuf(it.o.map((x,i)=>i))}});IT[s.id]=arr}return IT[s.id]}
+const hasItems=s=>typeof s.items==="function"||s.items.length;
+function itemHTML(it,done){const v=U[it.id];
+  if(it.t==="eqt"){const ok=done?eqOk(v,it.keys()):null;return `<div class="it"><p>${it.label}</p><input class="f ${done?(ok?"ok-f":"no-f"):""}" data-eqt="${it.id}" value="${esc(v||"")}" ${done?"readonly":""} autocomplete="off" spellcheck="false" placeholder="напр. A + B -> C + D">${done&&!ok?`<span class="fix">✓ ${esc(chem(it.keys()[0].replace(/=/,"->")))}</span>`:""}</div>`}
+  if(it.t==="ch")return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>{const c=done?(v===i?(i===it.k?"ok":"no"):(i===it.k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done?"disabled":""}>${esc(it.o[i])}</button>`}).join("")}</div></div>`;
+  if(it.t==="gap")return `<div class="it"><span class="ln">${it.pre} <select class="s ${done?(v===it.k?"ok-f":"no-f"):""}" data-id="${it.id}" ${done?"disabled":""} aria-label="пропуск"><option value="">— обери —</option>${it.ord.map(i=>`<option value="${i}" ${v===i?"selected":""}>${esc(it.o[i])}</option>`).join("")}</select> ${it.post}${done&&v!==it.k?` <span class="fix">✓ ${esc(it.o[it.k])}</span>`:""}</span></div>`;
+  if(it.t==="txt")return `<div class="it"><p>${it.q}</p><textarea data-id="${it.id}" maxlength="600" ${done?"disabled":""}>${esc(v||"")}</textarea></div>`;return ""}
+const secPts=s=>items(s).reduce((a,b)=>a+(b.pts||0),0);
+function R_(i){const s=S[i];let n=$(s.id);if(!n){n=document.createElement("section");n.id=s.id;$("sts").appendChild(n)}
+  const done=!!DONE[s.id],open=i<=CUR,simOk=!s.sim||SIMOK[s.sim];
+  n.className="st"+(done?" done":open?"":" lock");
+  const head=`<header><span class="no">${s.no}</span><h2>${s.title}</h2>${s.pts?`<span class="pts">${done?fmt(SC[s.id])+" / ":""}${fmt(s.pts)} б.</span>`:""}</header>`;
+  if(!open){n.innerHTML=head+`<div class="lockmsg">🔒 Відкриється після попереднього етапу.</div>`;return}
+  const oldLab=n.querySelector(".lab");
+  n.innerHTML=head+`<div class="sb">${s.body()}${hasItems(s)?(simOk||done?`<div class="tasks"><span class="tt">✍️ Завдання</span>${items(s).some(x=>x.t==="eqt")&&!done?HOW:""}${items(s).map(it=>itemHTML(it,done)).join("")}</div>${done?`<div class="fb ${SC[s.id]===secPts(s)?"ok":"info"}">+${fmt(SC[s.id])} б. з ${fmt(secPts(s))}</div>`:`<div class="row"><button class="btn green" type="button" data-chk="${i}">Перевірити</button></div><div id="w_${s.id}"></div>`}`:`<p class="req">✍️ Завдання з'являться після виконання дослідів.</p>`)
+    :(done?"":`<div class="row"><button class="btn" type="button" data-next="${i}">${s.next}</button></div>`)}</div>`;
+  const newLab=n.querySelector(".lab");if(newLab){if(oldLab)newLab.replaceWith(oldLab);else if(s.lab){newLab.innerHTML=s.lab[0]();s.lab[1](newLab)}}
+  if(done){const lb=n.querySelector(".lab");if(lb)lb.querySelectorAll("button").forEach(b=>b.disabled=true)}
+  wire(n,i,done)}
+let lastField=null;
+function wire(n,i,done){
+  const nx=n.querySelector("[data-next]");if(nx)nx.onclick=()=>{DONE[S[i].id]=true;SC[S[i].id]=0;CUR=i+1;R_(i);R_(i+1);upd();$(S[i+1].id).scrollIntoView({behavior:"smooth",block:"start"})};
+  if(done)return;
+  n.querySelectorAll("button.op").forEach(b=>b.onclick=()=>{save(n);U[b.dataset.id]=+b.dataset.v;b.parentNode.querySelectorAll(".op").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  n.querySelectorAll("select[data-id]").forEach(x=>x.onchange=()=>{U[x.dataset.id]=x.value===""?undefined:+x.value});
+  n.querySelectorAll("textarea[data-id]").forEach(x=>x.oninput=()=>{U[x.dataset.id]=x.value});
+  n.querySelectorAll("input[data-eqt]").forEach(el=>{el.addEventListener("focus",()=>{lastField=el;$("kb").hidden=false;document.body.classList.add("kbon")});
+    el.addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.eqt){$("kb").hidden=true;document.body.classList.remove("kbon")}},150));
+    el.addEventListener("input",()=>{const p=el.selectionStart,before=el.value,after=chem(before);if(after!==before){const dd=before.length-after.length;el.value=after;try{el.setSelectionRange(p-dd,p-dd)}catch(e){}}U[el.dataset.eqt]=el.value})});
+  const c=n.querySelector("[data-chk]");if(c)c.onclick=()=>check(i)}
+function save(n){n.querySelectorAll("textarea[data-id]").forEach(x=>U[x.dataset.id]=x.value);n.querySelectorAll("input[data-eqt]").forEach(x=>U[x.dataset.eqt]=x.value)}
+$("kb").innerHTML=["→","+","↓","↑","⁺","⁻","²⁺","²⁻","³⁺","³⁻","₂","₃","₄","(",")"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
+$("kb").addEventListener("mousedown",e=>e.preventDefault());$("kb").addEventListener("pointerdown",e=>e.preventDefault());
+$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||!lastField||lastField.readOnly)return;const el=lastField,p=el.selectionStart??el.value.length,c=b.dataset.c==="+"?" + ":b.dataset.c==="→"?" → ":b.dataset.c;
+  el.value=el.value.slice(0,p)+c+el.value.slice(el.selectionEnd??p);el.focus();el.setSelectionRange(p+c.length,p+c.length);U[el.dataset.eqt]=el.value});
+function check(i){const s=S[i],n=$(s.id);save(n);const its=items(s);
+  const empty=its.filter(it=>it.t==="txt"?String(U[it.id]||"").trim().length<15:it.t==="eqt"?String(U[it.id]||"").trim().length<5:U[it.id]==null).length;
+  if(empty){$("w_"+s.id).innerHTML=`<div class="fb bad">Виконай усі завдання${its.some(x=>x.t==="txt")?" (рефлексія — хоча б кілька речень)":""}. Не виконано: ${empty}.</div>`;return}
+  let sc=0;its.forEach(it=>{let p=0;if(it.t==="eqt")p=eqOk(U[it.id],it.keys())?it.pts:0;else if(it.t==="txt")p=it.pts;else p=U[it.id]===it.k?it.pts:0;WR[it.id]=p<it.pts;sc+=p});
+  $("kb").hidden=true;document.body.classList.remove("kbon");
+  SC[s.id]=Math.round(sc*4)/4;DONE[s.id]=true;if(i<S.length-1){CUR=i+1;R_(i);R_(i+1)}else{R_(i);fin()}upd()}
+const total=()=>Object.values(SC).reduce((a,b)=>a+b,0);
+function upd(){$("score").textContent=fmt(total());const n=S.filter(s=>DONE[s.id]).length;$("progI").style.width=n/S.length*100+"%"}
+/* ---------- здача ---------- */
+let ME={},sent=false,SELF="";
+function fin(){const n=document.createElement("section");n.className="st done";n.id="fin";const sc=total();
+  n.innerHTML=`<header><span class="no">★</span><h2>Результат і здача</h2></header><div class="sb"><div class="row"><span>Результат: <span class="final">${fmt(sc)}</span> / 12</span></div>
+   <span class="lbl">Як ти оцінюєш свою роботу?</span><div class="self" id="self"><button type="button" data-v="🟢 Усе зрозумів(ла), можу пояснити">🟢 Можу пояснити іншим</button><button type="button" data-v="🟡 Зрозумів(ла), але дещо плутаю">🟡 Дещо плутаю</button><button type="button" data-v="🔴 Потрібна допомога">🔴 Потрібна допомога</button></div>
+   <div class="row"><button class="btn green" type="button" id="submit">Надіслати вчителю</button></div><div id="sendMsg"></div></div>`;
+  $("sts").appendChild(n);n.querySelectorAll("#self button").forEach(b=>b.onclick=()=>{SELF=b.dataset.v;n.querySelectorAll("#self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("submit").onclick=send;setTimeout(()=>n.scrollIntoView({behavior:"smooth",block:"start"}),80)}
+const ans=it=>it.t==="txt"?String(U[it.id]||""):it.t==="eqt"?String(U[it.id]||"—"):U[it.id]==null?"—":it.o[U[it.id]];
+async function send(){const box=$("sendMsg");if(sent)return;if(!SELF){box.className="msg bad";box.textContent="Обери самооцінку.";return}
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";const sc=total();const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
+  const pairs=T1.map((t,i)=>`${t.l}) ${(L1.found[i]||"").split("|").map(x=>R[x]).join(" + ")}`).join("; ");
+  const rec={name:ME.name,cls:ME.cls,score:sc,max:12,ts:{".sv":"timestamp"},parts:S.filter(s=>s.pts).map(s=>SC[s.id]).join(" "),
+    qs:`Лабораторія: пари реактивів — ${pairs}; спроб злити: ${L1.tries}; дослідів у задачі 3: ${L3.n} | `+S.filter(s=>s.pts).map(s=>`${s.title}: `+items(s).filter(it=>it.t!=="txt").map(it=>(WR[it.id]?"✗ ":"✓ ")+ans(it)).join("; ")).join(" | "),
+    refl:String(U.f5||"").slice(0,600),self:SELF,away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    sent=true;box.className="msg ok";box.textContent=`✓ Роботу отримано вчителем: ${fmt(sc)} / 12. Молодець!`}
+  catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value;if(nm.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:nm.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();CUR=0;R_(0)};
+window.addEventListener("beforeunload",e=>{if(AC.t0&&!sent){e.preventDefault();e.returnValue=""}});
+S.forEach((s,i)=>R_(i));
+</script>
+</body>
+</html>
