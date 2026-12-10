@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Діагностична: хімічні реакції в розчинах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Diagnostic "expedition" on white: four level-floors coloured like a staircase (green→sky→violet→coral), a sticky timer pill, chunky tap-friendly widgets for matching, sorting, atom-building and formula tiles. */
+:root{color-scheme:light;
+  --ink:#172033;--muted:#5d667a;--line:#e6e8f0;--ok:#16a34a;--bad:#dc2626;--blue:#2563eb;
+  --l1:#22c55e;--l1b:#f0fdf4;--l2:#0ea5e9;--l2b:#f0f9ff;--l3:#8b5cf6;--l3b:#f5f3ff;--l4:#f97316;--l4b:#fff7ed;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.45;-webkit-user-select:none;user-select:none;min-height:100vh;
+  background-image:radial-gradient(circle at 0 0,#dcfce7 0,transparent 28%),radial-gradient(circle at 100% 0,#e0e7ff 0,transparent 28%);background-attachment:fixed}
+input{-webkit-user-select:text;user-select:text}
+.wrap{max-width:920px;margin:0 auto;padding-block:14px 60px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.hero{border-radius:26px;padding:20px;background:#fff;border:2px solid var(--line);box-shadow:0 10px 28px rgba(23,32,51,.07);display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3),var(--l4))}
+.eyebrow{font:800 11.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-top:4px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,4.2vw,34px);line-height:1.12}
+.hero p{margin:0;color:var(--muted)}
+.lvls{display:flex;gap:6px;flex-wrap:wrap}
+.lvls span{font:800 12.5px var(--f-body);padding:4px 10px;border-radius:99px;color:#fff}
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 14px rgba(23,32,51,.08)}
+.timer{font:800 22px var(--f-mono);padding:4px 12px;border-radius:12px;background:#eef2ff;color:var(--blue);min-width:96px;text-align:center}
+.timer.warn{background:#fff7ed;color:#c2410c}.timer.crit{background:#fee2e2;color:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+.prog{flex:1;min-width:90px;max-width:300px;height:10px;border-radius:99px;background:#eef0f6;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3),var(--l4));transition:width .3s}
+.honest{font-size:13.5px;color:var(--muted);text-align:center;margin:0}
+.lv{border-radius:24px;border:2px solid var(--c);background:#fff;overflow:hidden;box-shadow:0 6px 0 var(--c)}
+.lv>header{background:var(--cb);padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--c)}
+.lv>header b{font-family:var(--f-display);font-size:13px;color:#fff;background:var(--c);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.lv>header h2{margin:0;font-size:clamp(16px,2.4vw,19px);flex:1;line-height:1.25}
+.lv>header span{font:800 12.5px var(--f-mono);color:var(--c);white-space:nowrap}
+.lv .body{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.task{display:flex;flex-direction:column;gap:10px}
+.tn{font:800 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.task h3{margin:0;font-size:17px;line-height:1.35}
+.task .hint{font-size:14px;color:var(--muted);margin:0}
+.q{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.q p{margin:0;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.op{font:600 15px var(--f-body);text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;color:var(--ink)}
+.op:hover:not([disabled]){border-color:var(--c)}
+.op[aria-pressed="true"]{border-color:var(--c);background:var(--cb);box-shadow:inset 0 0 0 1px var(--c)}
+.op[disabled]{cursor:default}
+/* matching */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:flex;flex-direction:column;gap:6px}
+.mi{font:700 16px var(--f-body);border:2px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--ink);text-align:left}
+input.mean{font:600 16px var(--f-body);padding:10px 12px;border-radius:12px;border:2px solid #cbd5e1;width:100%;color:var(--ink);background:#fff}
+.mi.sym{font:800 20px var(--f-body);justify-content:space-between}
+.mi.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--cb)}
+.mi i{font-style:normal;font:800 12px var(--f-mono);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+/* sort */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;padding:8px;border:2px dashed var(--line);border-radius:14px;justify-content:center}
+.chipf{font:800 18px var(--f-body);border:2px solid #cbd5e1;border-radius:12px;padding:6px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.chipf.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--cb)}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media (max-width:560px){.bins{grid-template-columns:1fr}}
+.bin{border:2px solid var(--line);border-radius:14px;padding:8px;min-height:96px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:#fafbff}
+.bin.tgt{border-color:var(--c);background:var(--cb)}
+.bin>b{font-size:14px;text-align:center}
+.bin .in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+/* atom */
+.atomw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}@media (max-width:640px){.atomw{grid-template-columns:1fr}}
+.atomw svg{width:100%;max-width:330px;height:auto;justify-self:center}
+.ctr{display:flex;flex-direction:column;gap:8px}
+.cr{display:grid;grid-template-columns:1fr auto 54px auto;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:800}
+.cr .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.cr button{font:800 20px var(--f-body);width:40px;height:40px;border-radius:10px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.cr output{font:800 22px var(--f-mono);text-align:center}
+.tbl-t{font:800 14px var(--f-body);border:2px solid var(--c);background:#fff;color:var(--c);border-radius:12px;padding:8px 12px;cursor:pointer;align-self:flex-start}
+.pt{display:grid;grid-template-columns:22px repeat(8,minmax(0,1fr));gap:4px}.pt .ph{font:800 12px var(--f-mono);color:var(--muted);display:grid;place-items:center}
+.pc{border:1.5px solid #cbd5e1;border-radius:8px;padding:3px 2px;text-align:center;background:#fff;line-height:1.1}
+.pc.m{background:#eff6ff}.pc.n{background:#fef9c3}.pc.g{background:#fce7f3}
+.pc small{display:block;font:700 9.5px var(--f-mono);color:var(--muted)}
+.pc b{font:800 16px var(--f-body)}.pc em{display:block;font-style:normal;font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .e{visibility:hidden}
+/* formula builder */
+.fb{display:flex;flex-direction:column;gap:8px}
+.screen{min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font:800 28px var(--f-body);display:flex;align-items:center;background:#fff;letter-spacing:.02em}
+.screen:empty::before{content:"натискай кнопки ↓";font:600 15px var(--f-body);color:#9ca3af}
+.screen sub{font-size:.62em}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{font:800 18px var(--f-body);min-width:46px;height:44px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;color:var(--ink)}
+.keys button.d{background:#f1f5f9}.keys button.x{background:#fee2e2;border-color:#fecaca;color:var(--bad)}
+.ln{line-height:2.2;font-weight:600}
+select.s{font:700 15px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:5px 6px;background:#fefce8;color:var(--ink);max-width:100%}
+input.v{font:800 18px var(--f-mono);width:70px;padding:5px 8px;border-radius:10px;border:2px solid var(--ink);text-align:center}
+.formula{font:800 28px var(--f-body);text-align:center;padding:8px;border-radius:14px;background:var(--cb);border:2px dashed var(--c)}
+.formula sub{font-size:.62em}
+.btn{font-family:var(--f-display);font-size:14px;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;color:#fff;background:var(--ink);box-shadow:0 4px 0 #000}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #14532d}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.msg{font-weight:700;padding:10px 13px;border-radius:12px;margin:0}
+.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}.msg.info{background:#e0e7ff;color:#312e81}
+.selfrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+@media (max-width:600px){.selfrow{grid-template-columns:1fr}}
+.selfrow b{font-size:15px}
+.sb{display:flex;gap:6px;flex-wrap:wrap}
+.sb button{font:700 14px var(--f-body);border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;cursor:pointer;color:var(--ink)}
+.sb button[aria-pressed="true"]{border-color:var(--ink);background:#fef9c3}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media (max-width:600px){.res{grid-template-columns:1fr 1fr}}
+.res div{border-radius:14px;padding:10px;text-align:center;color:#fff;font-weight:800}
+.res small{display:block;font-weight:600;opacity:.9}
+.final{font:800 clamp(44px,10vw,72px)/1 var(--f-display);text-align:center;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3),var(--l4));-webkit-background-clip:text;background-clip:text;color:transparent}
+table.sk{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px}
+table.sk td{background:#f8fafc;padding:8px 10px;font-weight:700}
+table.sk td:first-child{border-radius:10px 0 0 10px}table.sk td:last-child{border-radius:0 10px 10px 0}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(23,32,51,.5);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.ovc{background:#fff;border-radius:22px;padding:20px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;margin:auto}
+.ovc h2{margin:0;font-family:var(--f-display);font-size:22px}
+.ovc ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text],select.full{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #cbd5e1;width:100%;background:#fff;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.locked #work .lv{opacity:.75;pointer-events:none}
+.goal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media (max-width:520px){.goal{grid-template-columns:1fr}}
+.goal button{font:700 14px var(--f-body);border:2px solid var(--line);border-radius:14px;padding:10px 8px;background:#fff;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center}
+.goal button small{font-weight:600;color:var(--muted);font-size:12.5px}
+.goal button[aria-pressed="true"]{border-color:var(--ink);background:#fef9c3}
+.hintb{font:700 13.5px var(--f-body);border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;border-radius:10px;padding:6px 11px;cursor:pointer;align-self:flex-start}
+.hintt{background:#fffbeb;border:2px solid #fde68a;border-radius:12px;padding:8px 12px;font-size:15px;margin:0;color:#78350f}
+.tubes{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:600px){.tubes{grid-template-columns:1fr}}
+.tube{border:2px solid var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:#fafbff}
+.tube svg{width:44px;height:92px}
+.tube p{margin:0 0 6px;font-weight:600;font-size:15px}
+.yn{display:flex;gap:6px}.yn button{font:700 14px var(--f-body);border:2px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.yn button[aria-pressed="true"]{border-color:var(--c);background:var(--cb);box-shadow:inset 0 0 0 1px var(--c)}
+.calc{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.calc p{margin:0;font-weight:700}
+.goalres{font-weight:700;text-align:center;margin:0}
+textarea{-webkit-user-select:text;user-select:text}
+/* PhET */
+.phet{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#f1f5f9}
+.phet iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-width:600px){.phet{aspect-ratio:4/5}}
+.vlink{font-weight:700;color:var(--blue);align-self:flex-start}
+table.ph{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.ph td{background:#f8fafc;padding:6px 8px;font-weight:700}
+table.ph td:first-child{border-radius:10px 0 0 10px}table.ph td:last-child{border-radius:0 10px 10px 0}
+/* аркуш */
+.sheetw{border-radius:24px;border:2px solid #0f766e;background:#fff;overflow:hidden;box-shadow:0 6px 0 #0f766e}
+.sheetw>header{background:#f0fdfa;padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:2px solid #0f766e}
+.sheetw>header b{font-family:var(--f-display);font-size:13px;color:#fff;background:#0f766e;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.sheetw>header h2{margin:0;font-size:clamp(16px,2.4vw,19px);flex:1}
+.sheetw>header span{font:800 12.5px var(--f-mono);color:#0f766e;white-space:nowrap}
+.sheetw .body{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.how{background:#f0fdfa;border:2px solid #99f6e4;border-radius:14px;padding:10px 14px;font-size:14.5px}
+.how ul{margin:4px 0 0;padding-left:1.2em}.how code{font-family:var(--f-mono);background:#fff;border-radius:6px;padding:1px 6px}
+.stask{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.stask h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.stask h3 .pts{margin-left:auto;font:800 12.5px var(--f-mono);color:#0f766e;background:#f0fdfa;border-radius:99px;padding:3px 10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font:700 14px var(--f-body);color:var(--muted)}
+input.f,textarea.f{width:100%;min-height:44px;border:2px solid #cbd5e1;border-radius:10px;padding:6px 12px;font:600 17px var(--f-body);color:var(--ink);background:repeating-linear-gradient(#fff 0 31px,#eef3f8 31px 32px)}
+textarea.f{min-height:100px;resize:vertical;line-height:32px;padding-top:0}
+input.f:focus,textarea.f:focus{border-color:#0f766e;outline:none}
+.f[readonly]{background:#f8fafc}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:560px){.choice{grid-template-columns:1fr}}
+.choice button{font:600 14.5px var(--f-body);text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.choice button b{font-size:15px}
+.choice button[aria-pressed="true"]{border-color:#0f766e;background:#f0fdfa;box-shadow:inset 0 0 0 1px #0f766e}
+.padbtn{font:700 14px var(--f-body);border:2px solid #0f766e;background:#0f766e;color:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;align-self:flex-start}
+.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ptools button{font:700 13.5px var(--f-body);min-width:40px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink)}
+.ptools button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ptools .dot{width:18px;height:18px;border-radius:50%;display:inline-block;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.ptools .sp{flex:1}
+.sheet{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(#dce6f2 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#dce6f2 1px,transparent 1px) 0 0/24px 24px,#fff}
+.sheet canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+body.kbon .wrap{padding-bottom:120px}
+@media (max-width:600px){#kb{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% - 16px)}#kb button{flex:none}}
+#kb{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:35;background:#0f172a;border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:calc(100% - 16px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#kb button{font:800 17px var(--f-body);min-width:38px;height:38px;border-radius:9px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <span class="eyebrow">Хімія · 9 клас · діагностична робота</span>
+    <h1>Хімічні реакції в розчинах</h1>
+    <p>Три тестові рівні з автоматичною перевіркою, дослід у симуляції PhET і вбудований аркуш, де ти сам(а) записуєш рівняння дисоціації, йонні рівняння та розв'язок задачі. Обери ціль — і вперед!</p>
+    <div class="lvls"><span style="background:var(--l1)">Рівень 1 · 2 б.</span><span style="background:var(--l2)">Рівень 2 · 3 б.</span><span style="background:var(--l3)">Рівень 3 · 3 б.</span><span style="background:#0f766e">Аркуш · до 4 б.</span></div>
+  </section>
+  <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span id="done">0 / 0</span><span class="timer" id="timer">--:--</span></div>
+  <p class="honest">🔒 У кожного учня свій варіант. Копіювання й вставлення вимкнено, вихід зі сторінки фіксується (крім симуляції PhET у новій вкладці).</p>
+  <div id="work" style="display:flex;flex-direction:column;gap:18px"></div>
+  <section class="sheetw" id="sheetW"></section>
+  <div class="row" id="finRow"><button class="btn green" id="finish" type="button">Завершити роботу ➜</button></div>
+  <section id="selfSec" class="lv" style="--c:#172033;--cb:#f8fafc" hidden><header><b>🪞</b><h2>Самооцінка: як ти знаєш тему?</h2></header><div class="body" id="selfBody"></div></section>
+  <section id="resSec" class="lv" style="--c:var(--ok);--cb:#f0fdf4" hidden><header><b>✓</b><h2>Твій результат</h2></header><div class="body" id="resBody"></div></section>
+</div>
+<div id="kb" hidden></div>
+<div class="overlay" id="start"><div class="ovc"><h2>🧪 Діагностична робота</h2>
+  <ul><li>Час: <b id="minTxt">40</b> хвилин. Коли час закінчиться, робота надішлеться автоматично.</li>
+   <li>Рівні 1–3 перевіряються автоматично (до 8 б.). <b>Аркуш</b> (до 4 б.) перевіряє вчитель: там записуєш дисоціацію, йонні рівняння й задачу.</li>
+   <li>Писати можна з клавіатури (<code>H2SO4</code> стане H₂SO₄) або від руки — кнопкою ✏️.</li>
+   <li>Знадобляться: калькулятор. Aᵣ: H = 1, O = 16, Na = 23, S = 32, Cl = 35,5, Cu = 64, Ba = 137.</li>
+   <li>Кнопка 💡 відкриває підказку. Вчитель бачить, скільки підказок ти відкрив(ла).</li></ul>
+  <div class="grid2"><div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+   <div><label class="lbl" for="pcls">Клас</label><select class="full" id="pcls"><option value="">— обери —</option><option>9-А</option><option>9-Б</option><option>Інший</option></select></div></div>
+  <span class="lbl">🎯 Моя ціль на цю роботу</span>
+  <div class="goal" id="goalB"><button type="button" data-g="1">🟢 Базова<small>рівні 1–2, задача А</small></button><button type="button" data-g="2">🟡 Достатня<small>рівні 1–3, задача А</small></button><button type="button" data-g="3">🔴 Максимум<small>усе + задача Б</small></button></div>
+  <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я, обери клас і свою ціль.</p>
+  <div class="row"><button class="btn" id="startBtn" type="button">Почати ⏱</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="diag9roz";
+const MIN=Math.max(5,Math.min(90,+(new URLSearchParams(location.search).get("t"))||40));
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fml=s=>esc(s).replace(/([A-Za-z\)])(\d+)/g,"$1<sub>$2</sub>");
+const cm=x=>String(Math.round(x*1000)/1000).replace(".",",");
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0,ext:false,phet:0,phetMs:0,extAt:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();if(AC.t0)AC.paste++;toast("Вставлення вимкнено")});
+document.addEventListener("drop",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0||sent)return;
+  if(document.hidden){if(AC.ext){AC.extAt=Date.now();AC.phet++}else{AC.leftAt=Date.now();AC.away++}}
+  else{if(AC.extAt){AC.phetMs+=Date.now()-AC.extAt;AC.extAt=0;AC.ext=false}if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}}});
+
+const SKILL={dis:"Електроліти й електролітична дисоціація",ph:"Водневий показник pH (симуляція PhET)",rio:"Реакції йонного обміну та умови їх перебігу",ion:"Виявлення йонів у розчинах",calc:"Розрахункова задача"};
+/* ---------- банк ---------- */
+const MCQ=[
+ ["dis","Електроліти — це речовини, розчини або розплави яких…",["проводять електричний струм","не проводять електричного струму","мають колір","містять атоми Карбону"]],
+ ["dis","Який розчин проводить електричний струм?",["розчин кухонної солі NaCl","розчин цукру","етиловий спирт","дистильована вода"]],
+ ["dis","Під час дисоціації кислот як катіони утворюються лише…",["йони Гідрогену H⁺","гідроксид-йони OH⁻","катіони металу","атоми Гідрогену"]],
+ ["dis","Під час дисоціації лугів як аніони утворюються лише…",["гідроксид-йони OH⁻","йони Гідрогену H⁺","аніони кислотних залишків","катіони металу"]],
+ ["dis","Позитивно заряджені йони називають…",["катіонами","аніонами","електродами","електролітами"]],
+ ["ph","Розчин має pH = 3. Яке в нього середовище?",["кислотне","нейтральне","лужне","визначити неможливо"]],
+ ["ph","У розчині з pH = 12 фенолфталеїн стане…",["малиновим","безбарвним","червоним","жовтим"]],
+ ["rio","Реакція йонного обміну відбувається до кінця, якщо утворюється…",["осад, газ або вода","лише розчинна сіль","лише сильний електроліт","будь-яка нова речовина"]],
+ ["ion","Реактивом на сульфат-йони SO₄²⁻ є розчин, що містить…",["йони Барію Ba²⁺","йони Натрію Na⁺","гідроксид-йони OH⁻","нітрат-йони NO₃⁻"]],
+ ["ion","Реактивом на хлорид-йони Cl⁻ є розчин…",["аргентум(I) нітрату AgNO₃","барій хлориду BaCl₂","фенолфталеїну","натрій гідроксиду NaOH"]]];
+const PH={a:[["Кислота акумулятора",1.0],["Газована вода (содова)",2.5],["Апельсиновий сік",3.5],["Кава",5.0],["Молоко",6.5]],n:[["Вода",7.0],["Кров",7.4]],b:[["Мило для рук",10.0],["Засіб для чищення труб",13.0]]};
+const MED=["кислотне","нейтральне","лужне"];
+const medOf=v=>v<7?"кислотне":v===7?"нейтральне":"лужне";
+const ELN=["сильний електроліт","слабкий електроліт","неелектроліт"];
+const EL={0:["HCl","H2SO4","HNO3","NaOH","KOH","Ba(OH)2","NaCl","K2SO4","CuSO4"],1:["H2CO3","H2S","CH3COOH","HNO2","H2SO3"],2:["цукор C12H22O11","етанол C2H5OH","глюкоза C6H12O6","кисень O2"]};
+const COND=["осад","газ","вода","реакція до кінця не відбувається"];
+const CP={0:["BaCl₂ + Na₂SO₄","AgNO₃ + NaCl","CuSO₄ + NaOH","FeCl₃ + KOH","Na₂CO₃ + CaCl₂"],1:["Na₂CO₃ + HCl","K₂CO₃ + H₂SO₄","Na₂S + HCl"],2:["NaOH + HCl","KOH + HNO₃","NaOH + H₂SO₄"],3:["NaCl + KNO₃","KCl + NaNO₃","Na₂SO₄ + KCl","Ca(NO₃)₂ + NaCl"]};
+const SHORT=[["Ba²⁺ + SO₄²⁻ → BaSO₄↓",["BaCl₂ + K₂SO₄","BaCO₃ + H₂SO₄","Ba(NO₃)₂ + KCl","BaSO₄ + HCl"]],["H⁺ + OH⁻ → H₂O",["HNO₃ + KOH","H₂SO₄ + Cu(OH)₂","HCl + NaCl","H₂CO₃ + CaO"]],
+ ["CO₃²⁻ + 2H⁺ → H₂O + CO₂↑",["Na₂CO₃ + HCl","CaCO₃ + NaCl","K₂CO₃ + NaOH","CO₂ + H₂O"]],["Cu²⁺ + 2OH⁻ → Cu(OH)₂↓",["CuCl₂ + NaOH","Cu + NaOH","CuO + H₂O","Cu(OH)₂ + HCl"]],["Ag⁺ + Cl⁻ → AgCl↓",["AgNO₃ + KCl","Ag + HCl","AgCl + NaNO₃","Ag₂O + NaCl"]]];
+const IONS=["Cl⁻","SO₄²⁻","CO₃²⁻","Fe³⁺","Cu²⁺","OH⁻","Fe²⁺"];
+const DET=[["Додали розчин AgNO₃ — випав білий сирнистий осад.",0],["Додали розчин BaCl₂ — випав білий дрібнокристалічний осад, що не розчиняється в кислотах.",1],["Додали хлоридну кислоту — бурхливо виділяється газ без запаху.",2],["Додали розчин NaOH — випав бурий осад.",3],["Додали розчин NaOH — випав синій драглистий осад.",4],["Додали фенолфталеїн — розчин став малиновим.",5],["Додали розчин NaOH — випав сіро-зелений осад, який згодом буріє на повітрі.",6]];
+const DISA=[["H2SO4","H₂SO₄ → 2H⁺ + SO₄²⁻"],["HNO3","HNO₃ → H⁺ + NO₃⁻"],["HCl","HCl → H⁺ + Cl⁻"]],DISB=[["Ba(OH)2","Ba(OH)₂ → Ba²⁺ + 2OH⁻"],["KOH","KOH → K⁺ + OH⁻"],["Ca(OH)2","Ca(OH)₂ → Ca²⁺ + 2OH⁻"]],
+ DISS=[["Al2(SO4)3","Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻"],["Na3PO4","Na₃PO₄ → 3Na⁺ + PO₄³⁻"],["Fe2(SO4)3","Fe₂(SO₄)₃ → 2Fe³⁺ + 3SO₄²⁻"],["Ca(NO3)2","Ca(NO₃)₂ → Ca²⁺ + 2NO₃⁻"],["K2CO3","K₂CO₃ → 2K⁺ + CO₃²⁻"],["CuCl2","CuCl₂ → Cu²⁺ + 2Cl⁻"]];
+const RIO=[["BaCl₂ + Na₂SO₄","BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl; Ba²⁺ + 2Cl⁻ + 2Na⁺ + SO₄²⁻ → BaSO₄↓ + 2Na⁺ + 2Cl⁻; Ba²⁺ + SO₄²⁻ → BaSO₄↓"],
+ ["Na₂CO₃ + HCl","Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑; 2Na⁺ + CO₃²⁻ + 2H⁺ + 2Cl⁻ → 2Na⁺ + 2Cl⁻ + H₂O + CO₂↑; CO₃²⁻ + 2H⁺ → H₂O + CO₂↑"],
+ ["CuSO₄ + NaOH","CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄; Cu²⁺ + SO₄²⁻ + 2Na⁺ + 2OH⁻ → Cu(OH)₂↓ + 2Na⁺ + SO₄²⁻; Cu²⁺ + 2OH⁻ → Cu(OH)₂↓"],
+ ["AgNO₃ + KCl","AgNO₃ + KCl → AgCl↓ + KNO₃; Ag⁺ + NO₃⁻ + K⁺ + Cl⁻ → AgCl↓ + K⁺ + NO₃⁻; Ag⁺ + Cl⁻ → AgCl↓"],
+ ["FeCl₃ + NaOH","FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl; Fe³⁺ + 3Cl⁻ + 3Na⁺ + 3OH⁻ → Fe(OH)₃↓ + 3Na⁺ + 3Cl⁻; Fe³⁺ + 3OH⁻ → Fe(OH)₃↓"],
+ ["K₂CO₃ + H₂SO₄","K₂CO₃ + H₂SO₄ → K₂SO₄ + H₂O + CO₂↑; 2K⁺ + CO₃²⁻ + 2H⁺ + SO₄²⁻ → 2K⁺ + SO₄²⁻ + H₂O + CO₂↑; CO₃²⁻ + 2H⁺ → H₂O + CO₂↑"],
+ ["NaOH + HNO₃","NaOH + HNO₃ → NaNO₃ + H₂O; Na⁺ + OH⁻ + H⁺ + NO₃⁻ → Na⁺ + NO₃⁻ + H₂O; H⁺ + OH⁻ → H₂O"]];
+const HINTS={rio:"Реакція йде до кінця, якщо серед продуктів є осад (перевір таблицю розчинності), газ (CO₂, H₂S) або вода. Якщо всі продукти — розчинні солі, реакція до кінця не відбувається.",
+ short:"Скорочене рівняння показує лише йони, що реагують. Обидві вихідні речовини мають бути розчинними сильними електролітами, щоб у розчині були саме ці йони.",
+ det:"Ag⁺ виявляє Cl⁻; Ba²⁺ виявляє SO₄²⁻; кислота (H⁺) виявляє CO₃²⁻; луг (OH⁻) виявляє катіони металів за кольором осаду: Cu(OH)₂ синій, Fe(OH)₃ бурий, Fe(OH)₂ сіро-зелений.",
+ dis:"Кислота → H⁺ + кислотний залишок; луг → катіон металу + OH⁻; сіль → катіон металу + аніон кислотного залишку. Індекс біля групи стає коефіцієнтом перед йоном: Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻.",
+ ionq:"1) Молекулярне рівняння з коефіцієнтами. 2) Повне йонне: сильні розчинні електроліти записуй йонами, а осад, газ і воду — молекулами. 3) Скорочене: викресли однакові йони зліва й справа.",
+ zad:"n = m / M. За рівнянням знайди співвідношення кількостей речовини реагенту й осаду. m(осаду) = n · M. Для розчину: m(речовини) = m(розчину) · w / 100 %."};
+const HINTN={rio:"умови РЙО",short:"скорочене рівняння",det:"детектив йонів",dis:"дисоціація",ionq:"йонні рівняння",zad:"задача"};
+/* ---------- варіант ---------- */
+const V={};
+{const by=k=>shuf(MCQ.filter(m=>m[0]===k));V.mcq=shuf([...by("dis").slice(0,2),pick([...by("ph"),...by("rio")]),by("ion")[0]]).map(([sk,q,o])=>({sk,q,o,ord:shuf([0,1,2,3])}))}
+V.ph=shuf([pick(PH.a),pick(PH.n),pick(PH.b)]);
+V.el=shuf([...shuf(EL[0]).slice(0,2).map(f=>[f,0]),...shuf(EL[1]).slice(0,2).map(f=>[f,1]),...shuf(EL[2]).slice(0,2).map(f=>[f,2])]);
+V.cond=shuf([0,1,2,3].map(k=>[pick(CP[k]),k]));
+V.short=shuf(SHORT).slice(0,2).map(([e,o])=>({e,o,ord:shuf([0,1,2,3])}));
+V.det=shuf(DET).slice(0,4);
+V.dis=[pick(DISA),pick(DISB),pick(DISS)];
+V.rio=pick(RIO);
+{const k=pick([0.1,0.2,0.5]);V.zA={m:+(14.2*k).toFixed(2),ans:+(23.3*k).toFixed(2)};
+ const b=pick([[200,8],[160,10],[100,16],[250,12.8],[320,10],[400,8]]),n=b[0]*b[1]/100/160;V.zB={m:b[0],w:b[1],ans:+(n*98).toFixed(2)}}
+/* ---------- стан ---------- */
+const U={mcq:{},ph:{},phm:{},el:{},cond:{},short:{},det:{}};
+const HINT=new Set();
+let LOCK=false,OVER=false,GOAL=0,sent=false;
+const LVN=["","Знаю основи","Досліджую й класифікую","Аналізую реакції"],LVP=["",2,3,3];
+function lv(n,inner){const c=["","l1","l2","l3"][n];return `<section class="lv" style="--c:var(--${c});--cb:var(--${c}b)"><header><b>Рівень ${n}</b><h2>${LVN[n]}</h2><span>${LVP[n]} б.</span></header><div class="body">${inner}</div></section>`}
+const dis=()=>LOCK?"disabled":"";
+const hint=k=>HINT.has(k)?`<p class="hintt">💡 ${esc(HINTS[k])}</p>`:LOCK?"":`<button type="button" class="hintb" data-hint="${k}">💡 Підказка</button>`;
+const PHET="https://phet.colorado.edu/sims/html/ph-scale-basics/latest/ph-scale-basics_uk.html";
+let phetHTML=null;
+function render(){const y=window.scrollY;
+  const keep=$("phetBox");
+  const l1=`<div class="task"><span class="tn">Завдання 1 · 4 × 0,5 б.</span><h3>Обери одну правильну відповідь.</h3>${V.mcq.map((m,i)=>`<div class="q"><p>${i+1}. ${esc(m.q)}</p><div class="opts">${m.ord.map(k=>`<button type="button" class="op" data-g="mcq" data-k="${i}" data-v="${k}" aria-pressed="${U.mcq[i]===k}" ${dis()}>${esc(m.o[k])}</button>`).join("")}</div></div>`).join("")}</div>`;
+  const l2=`<div class="task"><span class="tn">Завдання 2 · 3 × 0,5 б. · симуляція PhET</span><h3>🔬 Лабораторія pH. У симуляції «Шкала pH: основи» обери рідину зі списку, опусти зонд pH-метра в розчин і запиши значення pH. Визнач середовище.</h3>
+   <div id="phetSlot"></div>
+   <a class="vlink" href="${PHET}" target="_blank" rel="noopener" id="phetLink">↗ Відкрити симуляцію в новій вкладці (на телефоні так зручніше)</a>
+   <table class="ph"><tbody>${V.ph.map(([n],i)=>`<tr><td>${esc(n)}</td><td>pH = <input class="v" inputmode="decimal" maxlength="5" data-ph="${i}" value="${esc(U.ph[i]??"")}" ${dis()}></td><td><select class="s" data-phm="${i}" ${dis()}><option value="">середовище</option>${MED.map(m=>`<option ${U.phm[i]===m?"selected":""}>${m}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>
+   <div class="task"><span class="tn">Завдання 3 · 6 × 0,25 б.</span><h3>Сильний електроліт, слабкий електроліт чи неелектроліт?</h3>
+   ${V.el.map(([f],i)=>`<div class="selfrow"><b style="font-size:18px">${fml(f)}</b><div class="sb">${ELN.map((c,k)=>`<button type="button" data-el="${i}" data-v="${k}" aria-pressed="${U.el[i]===k}" ${dis()}>${c}</button>`).join("")}</div></div>`).join("")}</div>`;
+  const l3=`<div class="task"><span class="tn">Завдання 4 · 4 × 0,25 б.</span><h3>Чи відбудеться реакція йонного обміну до кінця? Чому?</h3>
+   ${V.cond.map(([r],i)=>`<div class="q"><span class="ln" style="font-size:17px"><b>${esc(r)}</b> → <select class="s" data-cond="${i}" ${dis()}><option value="">— обери —</option>${COND.map((c,k)=>`<option value="${k}" ${U.cond[i]===k?"selected":""}>${k<3?"утворюється "+c:c}</option>`).join("")}</select></span></div>`).join("")}${hint("rio")}</div>
+   <div class="task"><span class="tn">Завдання 5 · 2 × 0,5 б.</span><h3>Яка пара речовин відповідає скороченому йонному рівнянню?</h3>
+   ${V.short.map((s,i)=>`<div class="q"><p style="font-size:18px">${esc(s.e)}</p><div class="opts">${s.ord.map(k=>`<button type="button" class="op" data-g="short" data-k="${i}" data-v="${k}" aria-pressed="${U.short[i]===k}" ${dis()}>${esc(s.o[k])}</button>`).join("")}</div></div>`).join("")}${hint("short")}</div>
+   <div class="task"><span class="tn">Завдання 6 · 4 × 0,25 б.</span><h3>🕵️ Детектив йонів. Який йон виявили в кожній пробірці?</h3>
+   <div class="tubes">${V.det.map(([o],i)=>`<div class="tube">${tubeSVG(i)}<div><p>${esc(o)}</p><select class="s" data-det="${i}" ${dis()}><option value="">— йон … —</option>${IONS.map((n,k)=>`<option value="${k}" ${U.det[i]===k?"selected":""}>${n}</option>`).join("")}</select></div></div>`).join("")}</div>${hint("det")}</div>`;
+  $("work").innerHTML=lv(1,l1)+lv(2,l2)+lv(3,l3);
+  const slot=$("phetSlot");if(keep)slot.replaceWith(keep);else slot.outerHTML=`<div class="phet" id="phetBox"><iframe src="${PHET}" title="Симуляція PhET «Шкала pH: основи»" allowfullscreen loading="lazy"></iframe></div>`;
+  wire();prog();window.scrollTo(0,y)}
+function tubeSVG(i){const c=["#bfdbfe","#fde68a","#e9d5ff","#bbf7d0"][i%4];return `<svg viewBox="0 0 44 92" aria-hidden="true"><path d="M12 6h20v66a10 10 0 0 1-20 0z" fill="${c}" stroke="#172033" stroke-width="2.5"/><rect x="8" y="3" width="28" height="6" rx="3" fill="#fff" stroke="#172033" stroke-width="2.5"/><ellipse cx="22" cy="72" rx="7" ry="4" fill="#fff" opacity=".8"/><text x="22" y="52" text-anchor="middle" font-size="13" font-weight="800" font-family="Golos Text,sans-serif" fill="#172033">${i+1}</text></svg>`}
+function wire(){const W=$("work");const pl=$("phetLink");if(pl)pl.onclick=()=>{AC.ext=true};if(LOCK)return;
+  W.querySelectorAll(".op[data-g]").forEach(b=>b.onclick=()=>{U[b.dataset.g][b.dataset.k]=+b.dataset.v;b.parentNode.querySelectorAll(".op").forEach(x=>x.setAttribute("aria-pressed",x===b));prog()});
+  W.querySelectorAll("[data-el]").forEach(b=>b.onclick=()=>{U.el[b.dataset.el]=+b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));prog()});
+  W.querySelectorAll("input[data-ph]").forEach(e=>e.oninput=()=>{U.ph[e.dataset.ph]=e.value;prog()});
+  W.querySelectorAll("select[data-phm]").forEach(s=>s.onchange=()=>{U.phm[s.dataset.phm]=s.value||undefined;prog()});
+  [["cond","cond"],["det","det"]].forEach(([a,k])=>W.querySelectorAll(`select[data-${a}]`).forEach(s=>s.onchange=()=>{U[k][s.dataset[a]]=s.value===""?undefined:+s.value;prog()}));
+  W.querySelectorAll("[data-hint]").forEach(b=>b.onclick=()=>{HINT.add(b.dataset.hint);render()})}
+/* ---------- аркуш ---------- */
+const SUBD={"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"},SUPD={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻"};
+function chem(s){return s.replace(/<->|<=>/g,"⇄").replace(/->/g,"→")
+  .replace(/\^([0-9]*[+-])/g,(m,c)=>[...c].map(ch=>SUPD[ch]).join(""))
+  .replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+[...d].map(ch=>SUBD[ch]).join(""))}
+let TASK="";const PADS={};let lastField=null;
+const FLD=[];
+function fld(id,label,area,chemOn=true){FLD.push(id);return `<div class="fld"><label for="${id}">${label}</label>${area?`<textarea class="f" id="${id}" spellcheck="false" ${chemOn?"":"data-plain=1"}></textarea>`:`<input class="f" id="${id}" autocomplete="off" spellcheck="false" ${chemOn?"":"data-plain=1"}>`}</div>`}
+function padBtn(k){return `<button type="button" class="padbtn" data-pad="${k}">✏️ Писати від руки</button><div class="pad" id="pad_${k}" hidden></div>`}
+const sheetHint=k=>`<div id="sh_${k}"><button type="button" class="hintb" data-shint="${k}">💡 Підказка</button></div>`;
+function buildSheet(){const d=V.dis;
+  $("sheetW").innerHTML=`<header><b>Аркуш</b><h2>Пишу сам(а): дисоціація, йонні рівняння, задача</h2><span>до 4 б.</span></header><div class="body">
+   <div class="how"><b>Як записувати</b><ul><li>Пиши як звичайно: <code>H2SO4</code> → H₂SO₄.</li><li>Заряд йона — через <code>^</code>: <code>SO4^2-</code> → SO₄²⁻, <code>Na^+</code> → Na⁺.</li><li><code>-></code> стане стрілкою «→». Стрілки, ↓, ↑ і заряди є також на панелі кнопок унизу екрана.</li><li>Зручніше рукою? Натисни ✏️ і пиши мишкою, пальцем чи стилусом.</li></ul></div>
+   <div class="stask"><h3>7. Рівняння електролітичної дисоціації<span class="pts">1 б.</span></h3><p class="hint" style="margin:0">Запиши рівняння дисоціації речовин.</p>
+    ${fld("d1",fml(d[0][0]))}${fld("d2",fml(d[1][0]))}${fld("d3",fml(d[2][0]))}${sheetHint("dis")}${padBtn("dis")}</div>
+   <div class="stask"><h3>8. Реакція йонного обміну: ${esc(V.rio[0])}<span class="pts">1 б.</span></h3><p class="hint" style="margin:0">Запиши молекулярне, повне й скорочене йонні рівняння.</p>
+    ${fld("i1","Молекулярне рівняння")}${fld("i2","Повне йонне рівняння",true)}${fld("i3","Скорочене йонне рівняння")}${sheetHint("ionq")}${padBtn("ionq")}</div>
+   <div class="stask"><h3>9. Задача на вибір<span class="pts">А — до 1 б. · Б — до 2 б.</span></h3>
+    <div class="choice" id="zch"><button type="button" data-z="A"><b>Задача А · базова · до 1 б.</b>Обчисли масу осаду, що утвориться під час взаємодії барій хлориду з натрій сульфатом масою ${cm(V.zA.m)} г.</button>
+     <button type="button" data-z="B"><b>Задача Б · ускладнена · до 2 б.</b>До розчину купрум(II) сульфату масою ${V.zB.m} г з масовою часткою солі ${cm(V.zB.w)} % долили надлишок розчину натрій гідроксиду. Обчисли масу осаду.</button></div>
+    <div id="zBody" hidden>${fld("z1","Дано",true)}${fld("z2","Рівняння реакції: молекулярне і скорочене йонне",true)}${fld("z3","Розв'язання",true)}${fld("z4","Відповідь: маса осаду (г)")}${sheetHint("zad")}${padBtn("zad")}</div></div>
+  </div>`;
+  const W=$("sheetW");
+  W.querySelectorAll(".f").forEach(el=>{el.addEventListener("focus",()=>{lastField=el;if(!LOCK){$("kb").hidden=false;document.body.classList.add("kbon")}});
+    el.addEventListener("blur",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.classList.contains("f")){$("kb").hidden=true;document.body.classList.remove("kbon")}},150));
+    el.addEventListener("input",()=>{if(!el.dataset.plain){const p=el.selectionStart,before=el.value,after=chem(before);if(after!==before){const dd=before.length-after.length;el.value=after;try{el.setSelectionRange(p-dd,p-dd)}catch(e){}}}prog()})});
+  W.querySelectorAll("[data-pad]").forEach(b=>b.onclick=()=>{const k=b.dataset.pad,box=$("pad_"+k);if(!PADS[k])PADS[k]=makePad(box,k==="zad"?760:480);box.hidden=!box.hidden;b.textContent=box.hidden?"✏️ Писати від руки":"Сховати аркуш для письма"});
+  W.querySelectorAll("[data-shint]").forEach(b=>b.onclick=()=>{const k=b.dataset.shint;HINT.add(k);$("sh_"+k).innerHTML=`<p class="hintt">💡 ${esc(HINTS[k])}</p>`});
+  W.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(LOCK)return;TASK=b.dataset.z;W.querySelectorAll("[data-z]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("zBody").hidden=false;prog()})}
+function makePad(box,H){const W=1200;
+  box.innerHTML=`<div class="ptools"><button type="button" class="on" data-m="pen">✏️ Олівець</button><button type="button" data-m="er">🧽 Гумка</button>
+   <button type="button" data-col="#1d3fa8" class="on" title="Синій"><span class="dot" style="background:#1d3fa8"></span></button><button type="button" data-col="#16233b" title="Чорний"><span class="dot" style="background:#16233b"></span></button><button type="button" data-col="#c62828" title="Червоний"><span class="dot" style="background:#c62828"></span></button>
+   <button type="button" data-w="3" class="on">тонко</button><button type="button" data-w="6">товсто</button><span class="sp"></span><button type="button" data-a="undo">↶ Скасувати</button><button type="button" data-a="clear">Очистити все</button></div>
+   <div class="sheet"><canvas width="${W}" height="${H}"></canvas></div>`;
+  const cv=box.querySelector("canvas"),ctx=cv.getContext("2d");const P={strokes:[],mode:"pen",col:"#1d3fa8",w:3,cur:null};
+  function seg(s){ctx.save();ctx.globalCompositeOperation=s.m==="er"?"destination-out":"source-over";ctx.strokeStyle=s.c;ctx.lineWidth=s.m==="er"?s.w*7:s.w;ctx.lineCap=ctx.lineJoin="round";
+    ctx.beginPath();s.p.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));if(s.p.length===1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke();ctx.restore()}
+  function redraw(){ctx.clearRect(0,0,W,H);P.strokes.forEach(seg)}
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+  cv.addEventListener("pointerdown",e=>{if(LOCK)return;cv.setPointerCapture(e.pointerId);P.cur={m:P.mode,c:P.col,w:P.w*(e.pointerType==="pen"&&e.pressure?Math.max(.6,e.pressure*1.6):1),p:[pt(e)]};P.strokes.push(P.cur);seg(P.cur)});
+  cv.addEventListener("pointermove",e=>{if(!P.cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(ev=>P.cur.p.push(pt(ev)));redraw()});
+  const end=()=>{if(P.cur)prog();P.cur=null};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("pointerleave",end);
+  box.querySelector(".ptools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||LOCK)return;
+    if(b.dataset.m){P.mode=b.dataset.m;box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b))}
+    if(b.dataset.col){P.col=b.dataset.col;P.mode="pen";box.querySelectorAll("[data-col]").forEach(x=>x.classList.toggle("on",x===b));box.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x.dataset.m==="pen"))}
+    if(b.dataset.w){P.w=+b.dataset.w;box.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x===b))}
+    if(b.dataset.a==="undo"){P.strokes.pop();redraw();prog()}
+    if(b.dataset.a==="clear"&&P.strokes.length){if(b.dataset.sure){P.strokes=[];redraw();delete b.dataset.sure;b.textContent="Очистити все";prog()}else{b.dataset.sure=1;b.textContent="Точно очистити?";setTimeout(()=>{delete b.dataset.sure;b.textContent="Очистити все"},2500)}}});
+  return{has:()=>P.strokes.some(s=>s.m==="pen"),
+    image(){const o=document.createElement("canvas"),k=800/W;o.width=800;o.height=Math.round(H*k);const c=o.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0,o.width,o.height);
+      let u=o.toDataURL("image/webp",.6);if(!u.startsWith("data:image/webp"))u=o.toDataURL("image/jpeg",.7);return u}}}
+$("kb").innerHTML=["→","⇄","↓","↑","+","⁺","⁻","²⁺","³⁺","²⁻","³⁻","₂","₃","₄","·","%"].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("");
+$("kb").addEventListener("mousedown",e=>e.preventDefault());$("kb").addEventListener("pointerdown",e=>e.preventDefault());
+$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||!lastField||LOCK)return;const el=lastField,p=el.selectionStart??el.value.length,c=b.dataset.c;
+  el.value=el.value.slice(0,p)+c+el.value.slice(el.selectionEnd??p);el.focus();el.setSelectionRange(p+c.length,p+c.length);prog()});
+const val=id=>{const e=$(id);return e?e.value.trim():""};
+const padHas=k=>PADS[k]&&PADS[k].has();
+function sheetAns(){return [val("d1")||padHas("dis"),val("d2")||padHas("dis"),val("d3")||padHas("dis"),val("i1")||padHas("ionq"),val("i2")||padHas("ionq"),val("i3")||padHas("ionq"),!!TASK,TASK&&(val("z3")||padHas("zad")),TASK&&val("z4")].map(Boolean)}
+/* ---------- прогрес і оцінювання ---------- */
+function answered(){const a=[];V.mcq.forEach((m,i)=>a.push(U.mcq[i]!=null));V.ph.forEach((m,i)=>a.push(String(U.ph[i]??"").trim()!==""&&!!U.phm[i]));V.el.forEach((m,i)=>a.push(U.el[i]!=null));
+  V.cond.forEach((m,i)=>a.push(U.cond[i]!=null));V.short.forEach((m,i)=>a.push(U.short[i]!=null));V.det.forEach((m,i)=>a.push(U.det[i]!=null));return a.concat(sheetAns())}
+function prog(){const a=answered(),d=a.filter(Boolean).length;$("done").textContent=`${d} / ${a.length}`;$("progI").style.width=d/a.length*100+"%"}
+const nf=s=>{s=String(s??"").trim().replace(",",".").replace(/[^\d.]/g,"");return /^\d+(\.\d+)?$/.test(s)?+s:NaN};
+function grade(){const it=[];const add=(l,sk,label,max,ok,ans,key)=>it.push({l,sk,label,max,pts:ok?max:0,ok,ans,key});
+  V.mcq.forEach((m,i)=>add(1,m.sk,"1."+(i+1)+" "+m.q,.5,U.mcq[i]===0,U.mcq[i]!=null?m.o[U.mcq[i]]:"—",m.o[0]));
+  V.ph.forEach(([n,v],i)=>{const g=nf(U.ph[i]);add(2,"ph",`2. pH: ${n}`,.25,Math.abs(g-v)<=.15,U.ph[i]||"—",fmt(v));add(2,"ph",`2. середовище: ${n}`,.25,U.phm[i]===medOf(v),U.phm[i]||"—",medOf(v))});
+  V.el.forEach(([f,k],i)=>add(2,"dis","3. "+f,.25,U.el[i]===k,U.el[i]!=null?ELN[U.el[i]]:"—",ELN[k]));
+  V.cond.forEach(([r,k],i)=>add(3,"rio","4. "+r,.25,U.cond[i]===k,U.cond[i]!=null?COND[U.cond[i]]:"—",COND[k]));
+  V.short.forEach((s,i)=>add(3,"rio","5. "+s.e,.5,U.short[i]===0,U.short[i]!=null?s.o[U.short[i]]:"—",s.o[0]));
+  V.det.forEach(([o,k],i)=>add(3,"ion",`6. пробірка ${i+1}`,.25,U.det[i]===k,U.det[i]!=null?IONS[U.det[i]]:"—",IONS[k]));
+  return it}
+/* ---------- таймер ---------- */
+let END=0,TI=null;
+function tick(){const left=Math.max(0,END-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);const t=$("timer");t.textContent=`⏱ ${m}:${String(s).padStart(2,"0")}`;
+  t.className="timer"+(left<60000?" crit":left<300000?" warn":"");
+  if(left<=300000&&!tick.w5){tick.w5=1;toast("⏰ Залишилося 5 хвилин! Перевір аркуш.")}
+  if(left<=0&&!LOCK){OVER=true;toast("⏰ Час вийшов — робота завершена");finish(true)}}
+/* ---------- завершення ---------- */
+let RES=null,SELF={};
+const GOALN=["","🟢 базова","🟡 достатня","🔴 максимум"];
+function finish(force){if(LOCK)return;const a=answered(),empty=a.filter(x=>!x).length;
+  if(!force&&empty&&!confirm(`Не виконано відповідей: ${empty}. Завершити роботу?`))return;
+  LOCK=true;clearInterval(TI);RES=grade();document.body.classList.add("locked");render();$("finRow").hidden=true;$("kb").hidden=true;
+  document.querySelectorAll("#sheetW .f").forEach(e=>e.readOnly=true);document.querySelectorAll("#sheetW [data-shint],#sheetW .ptools button").forEach(b=>b.disabled=true);
+  $("selfSec").hidden=false;$("selfBody").innerHTML=`<p class="hint" style="margin:0">Чесно оціни кожне вміння <b>до того</b>, як побачиш результат.</p>
+   ${Object.entries(SKILL).map(([k,t])=>`<div class="selfrow"><b>${t}</b><div class="sb" data-sk="${k}"><button type="button" data-v="3">🟢 Впевнено</button><button type="button" data-v="2">🟡 Частково</button><button type="button" data-v="1">🔴 Ще плутаю</button></div></div>`).join("")}
+   <div class="row"><button class="btn green" type="button" id="send">Надіслати роботу</button></div><div id="sendMsg"></div>`;
+  document.querySelectorAll("#selfBody .sb").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{SELF[g.dataset.sk]=+b.dataset.v;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+  $("send").onclick=send;if(force)Object.keys(SKILL).forEach(k=>{if(!SELF[k])SELF[k]=0});
+  setTimeout(()=>$("selfSec").scrollIntoView({behavior:"smooth",block:"start"}),60);if(force)send()}
+$("finish").onclick=()=>finish(false);
+const lvlEmoji=p=>p>=80?3:p>=50?2:1;const EMO=["⏰ —","🔴","🟡","🟢"];
+function zKey(){return TASK==="A"?{ans:V.zA.ans,txt:`BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl; Ba²⁺ + SO₄²⁻ → BaSO₄↓; n(Na₂SO₄) = ${cm(V.zA.m)} / 142 = ${cm(V.zA.m/142)} моль; m(BaSO₄) = ${cm(V.zA.m/142)} · 233 = ${cm(V.zA.ans)} г`}
+  :TASK==="B"?{ans:V.zB.ans,txt:`m(CuSO₄) = ${V.zB.m} · ${cm(V.zB.w)} / 100 = ${cm(V.zB.m*V.zB.w/100)} г; n = ${cm(V.zB.m*V.zB.w/100/160)} моль; CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄; Cu²⁺ + 2OH⁻ → Cu(OH)₂↓; m(Cu(OH)₂) = ${cm(V.zB.m*V.zB.w/100/160)} · 98 = ${cm(V.zB.ans)} г`}:{ans:null,txt:"задачу не обрано"}}
+function skillStats(numOk){const o={};Object.keys(SKILL).forEach(k=>{if(k==="calc"){o[k]={pct:TASK?(numOk?100:0):0};return}const its=RES.filter(i=>i.sk===k),mx=its.reduce((a,b)=>a+b.max,0),pt=its.reduce((a,b)=>a+b.pts,0);o[k]={pct:mx?Math.round(pt/mx*100):0}});return o}
+async function send(){const box=$("sendMsg");if(sent)return;if(Object.keys(SELF).length<Object.keys(SKILL).length){box.className="msg bad";box.textContent="Оціни всі вміння.";return}
+  $("send").disabled=true;box.className="msg info";box.textContent="Надсилаю…";
+  const auto=Math.round(RES.reduce((a,b)=>a+b.pts,0)*100)/100,lv=[1,2,3].map(l=>Math.round(RES.filter(i=>i.l===l).reduce((a,b)=>a+b.pts,0)*100)/100);
+  const zk=zKey(),zg=nf(val("z4")),numOk=zk.ans!=null&&Math.abs(zg-zk.ans)<=Math.max(.06,zk.ans*.01);
+  const ss=skillStats(numOk),match=Object.keys(SKILL).filter(k=>lvlEmoji(ss[k].pct)===SELF[k]).length;
+  const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0),phetMs=AC.phetMs+(AC.extAt?Date.now()-AC.extAt:0);
+  const answers={};FLD.forEach(id=>answers[id]=val(id));
+  const drawings={};Object.entries(PADS).forEach(([k,p])=>{if(p.has())drawings[k]=p.image()});
+  const keys={dis:V.dis.map(x=>x[1]).join("; "),rio:V.rio[1],zad:zk.txt,labels:{d1:V.dis[0][0],d2:V.dis[1][0],d3:V.dis[2][0],rio:V.rio[0]}};
+  const rec={name:ME.name,cls:ME.cls,score:auto,max:8,ts:{".sv":"timestamp"},parts:lv.join(" "),task:TASK||"—",numOk,answers,drawings,keys,
+    skills:Object.keys(SKILL).map(k=>`${SKILL[k]}: ${ss[k].pct}% (самооцінка ${EMO[SELF[k]]})`).join(" | "),selfMatch:match,goal:GOALN[GOAL],
+    hints:[...HINT].map(k=>HINTN[k]).join(", "),
+    qs:RES.map(i=>`${i.ok?"✓":"✗"} ${i.label} → ${i.ans}${i.ok?"":" (правильно: "+i.key+")"}`).join(" | "),
+    timeUp:OVER,away:AC.away,awaySec:Math.round(awayMs/1000),phet:AC.phet,phetSec:Math.round(phetMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);sent=true;showRes(auto,lv,ss,match);
+  }catch(e){$("send").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
+function showRes(auto,lv,ss,match){$("selfSec").hidden=true;const r=$("resSec");r.hidden=false;
+  $("resBody").innerHTML=`<p class="msg ok" style="text-align:center">✓ Роботу й аркуш отримано вчителем!</p><div class="final">${fmt(auto)} / 8</div>
+   <p class="goalres">Це бали за рівні 1–3. Аркуш (до 4 б.) перевірить учитель — підсумкова оцінка буде з 12.</p>
+   <div class="res">${lv.map((x,i)=>`<div style="background:var(--l${i+1})">Рівень ${i+1}<small>${fmt(x)} з ${LVP[i+1]} б.</small></div>`).join("")}<div style="background:#0f766e">Аркуш<small>перевіряє вчитель</small></div></div>
+   <table class="sk"><tbody>${Object.entries(SKILL).map(([k,t])=>{const real=lvlEmoji(ss[k].pct);return `<tr><td>${t}</td><td>${k==="calc"?"відповідь задачі: "+(ss[k].pct?"🟢 правильна":"🔴 неправильна"):`результат: ${EMO[real]} ${ss[k].pct}%`}</td><td>ти: ${EMO[SELF[k]]}</td></tr>`}).join("")}</tbody></table>
+   <p class="msg info">Самооцінка збіглася з результатом у ${match} з 5 умінь. ${match>=4?"Ти добре знаєш свої сильні й слабкі сторони! 👏":"Повтори вміння з 🔴 і 🟡 — їх варто підтягнути першими."}</p>`;
+  setTimeout(()=>r.scrollIntoView({behavior:"smooth",block:"start"}),60)}
+/* ---------- старт ---------- */
+let ME={};$("minTxt").textContent=MIN;
+$("goalB").querySelectorAll("button").forEach(b=>b.onclick=()=>{GOAL=+b.dataset.g;$("goalB").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value;if(nm.length<3||!c||!GOAL){$("startErr").hidden=false;return}
+  ME={name:nm.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name} · ${ME.cls} · 🎯 ${GOALN[GOAL]}`;$("start").hidden=true;AC.t0=Date.now();END=Date.now()+MIN*60000;tick();TI=setInterval(tick,1000)};
+window.addEventListener("beforeunload",e=>{if(AC.t0&&!sent){e.preventDefault();e.returnValue=""}});
+render();buildSheet();prog();
+</script>
+</body>
+</html>

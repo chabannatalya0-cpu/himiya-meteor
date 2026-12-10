@@ -127,6 +127,7 @@ const WORKS=[
   {id:"ph9iony",date:"2026-12-04",cls:"9",url:"ph9iony.html",type:"Аркуш",label:"9 кл. · § 14–15 Виявлення йонів",title:"Картка «§ 14–15 крок за кроком» — виявлення йонів, реакції йонного обміну в природі, водопідготовка (9 клас)",subject:"Хімія · 9 клас · йони"},
   {id:"nd8voden",date:"2026-12-04",cls:"8",url:"nd8voden.html",type:"Дослідження",label:"8 кл. · НД №5 Досліджуємо водень",title:"Навчальне дослідження № 5 «Досліджуємо водень» (8 клас)",subject:"Хімія · 8 клас · водень"},
   {id:"nemet11ovr",date:"2026-12-04",cls:"11",url:"nemet11ovr.html",type:"Аркуш",label:"11 кл. · Неметали: окисники й відновники",title:"Картка «Окисні та відновні властивості неметалів» (11 клас)",subject:"Хімія · 11 клас · неметали"},
+  {id:"diag9roz",date:"2026-12-10",cls:"9",url:"diag9roz.html",type:"Діагностика",label:"9 кл. · Діагностична: хімічні реакції в розчинах",title:"Диференційована діагностична робота «Хімічні реакції в розчинах» (9 клас) з PhET і аркушем",subject:"Хімія · 9 клас · реакції в розчинах"},
   {id:"nd6akt8",date:"2026-12-10",cls:"8",url:"nd6akt8.html",type:"Навчальне дослідження",label:"8 кл. · НД №6 Активність металів",title:"Навчальне дослідження № 6 «Досліджуємо активність металів» (8 клас)",subject:"Хімія · 8 клас · ряд активності металів"},
   {id:"diag8gaz",date:"2026-12-10",cls:"8",url:"diag8gaz.html",type:"Діагностика",label:"8 кл. · Діагностична: повітря, кисень, водень",title:"Диференційована діагностична робота «Повітря. Кисень. Озон. Водень» (8 клас)",subject:"Хімія · 8 клас · повітря, кисень, водень, солі"},
   {id:"kr10vugl",date:"2026-12-04",cls:"10",url:"kr10vugl.html",type:"Контрольна",label:"10 кл. · КР №1 Вуглеводні",title:"Контрольна робота № 1 «Вуглеводні» (10 клас, § 5–12)",subject:"Хімія · 10 клас · контрольна"},
@@ -766,6 +767,29 @@ function render(){
       <td class="mono">${esc(x.away||0)} / ${esc(x.paste||0)}</td>
       <td><details><summary>Відкрити</summary><div class="work"><div><b>а) NH₃ + H₂O</b><span style="white-space:pre-wrap">${esc(w.w1||"—")}</span></div><div><b>б) Одержання HCl</b><span style="white-space:pre-wrap">${esc(w.w2||"—")}</span></div><div><b>в) H₂S + Pb(NO₃)₂</b><span style="white-space:pre-wrap">${esc(w.w3||"—")}</span></div>${img}<div><b>Ключ</b>а) NH₃ + H₂O ⇄ NH₃·H₂O ⇄ NH₄⁺ + OH⁻; б) NaCl(тв) + H₂SO₄(конц) = NaHSO₄ + HCl↑ (або 2NaCl + H₂SO₄ = Na₂SO₄ + 2HCl↑ при сильному нагріванні); в) H₂S + Pb(NO₃)₂ = PbS↓ + 2HNO₃; H₂S + Pb²⁺ = PbS↓ + 2H⁺</div></div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="diag9roz"){
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній автобал (з 8) · аркуш до 4 б. перевіряє вчитель";
+    $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
+    const sk={};best.forEach(x=>(x.skills||"").split(" | ").forEach(t=>{const m=t.match(/^(.+?): (\d+)%/);if(!m)return;sk[m[1]]=sk[m[1]]||[0,0];sk[m[1]][0]+=+m[2];sk[m[1]][1]++}));
+    const hs=Object.entries(sk).map(([n,v])=>[n,Math.round(v[0]/v[1])]).sort((a,b)=>a[1]-b[1]);
+    $("hardTitle").textContent="Уміння класу (середній % виконання)"; $("hardHint").textContent="Від найслабшого до найсильнішого. «Розрахункова задача» — частка правильних відповідей у задачі аркуша.";
+    $("hard").innerHTML=hs.length?hs.map(([n,v])=>`<span class="chip">${v<50?"🔴":v<80?"🟡":"🟢"} ${esc(n)} <small>${v}%</small></span>`).join(""):'<span class="muted">Ще немає даних</span>';
+    const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Авто (з 8)</th><th>Рівні 1–3</th><th>Задача</th><th>Аркуш (до 4 б.)</th><th>Уміння, ціль, підказки</th><th>Самостійність</th><th>Тест</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=6.5?"g":x.score>=4.5?"m":"b";const a=x.answers||{},k=x.keys||{},L=k.labels||{};
+      const warn=(x.away||0)>=3||(x.paste||0)>0;
+      const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · PhET у вкладці: ${x.phet||0} (${mm(x.phetSec||0)}) · вставлень: ${x.paste||0} · час: ${mm(x.durSec)}${x.timeUp?" · ⏰ час вийшов":""}`;
+      const LB=[["d1","7. Дисоціація: "+(L.d1||"")],["d2","7. Дисоціація: "+(L.d2||"")],["d3","7. Дисоціація: "+(L.d3||"")],["i1","8. Молекулярне ("+(L.rio||"")+")"],["i2","8. Повне йонне"],["i3","8. Скорочене йонне"],["z1","9. Дано"],["z2","9. Рівняння"],["z3","9. Розв'язання"],["z4","9. Відповідь"]];
+      const sheet=LB.filter(([id])=>a[id]).map(([id,l])=>`<div><b>${esc(l)}</b><span style="white-space:pre-wrap">${esc(a[id])}</span></div>`).join("")
+        +Object.entries(x.drawings||{}).filter(([q,u])=>/^data:image\/(webp|jpeg|png);base64,/.test(u)).map(([q,u])=>`<div><b>Від руки: ${{dis:"дисоціація",ionq:"йонні рівняння",zad:"задача"}[q]||esc(q)}</b><img src="${u}" alt="Запис від руки" style="max-width:100%;border:1px solid #ccd;border-radius:8px;background:#fff"></div>`).join("")
+        +`<div style="background:#f0fdfa;border-radius:8px;padding:6px"><b>🔑 Ключ для цього учня</b>${esc(k.dis||"")}<br>${esc(k.rio||"")}<br>Задача ${esc(x.task||"")}: ${esc(k.zad||"")}</div>`;
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 8</span></td>
+      <td class="mono">${esc(String(x.parts||"").replace(/\./g,","))}</td><td>${esc(x.task||"—")} ${x.task&&x.task!=="—"?(x.numOk?"✓":"✗"):""}</td>
+      <td><details><summary>Перевірити</summary><div class="work">${sheet}</div></details></td>
+      <td style="font-size:13px"><details><summary>Збіг самооцінки: ${x.selfMatch??"—"} з 5</summary><div class="work">${(x.skills||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}<div>🎯 Ціль: ${esc(x.goal||"—")}</div><div>💡 Підказки: ${esc(x.hints||"немає")}</div></div></details></td>
+      <td style="font-size:13px;${warn?"color:#b91c1c;font-weight:700":""}">${esc(ac)}</td>
+      <td><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="10" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="kr9arkush"){
     const LB={d1:"1. Дисоціація (а)",d2:"1. Дисоціація (б)",d3:"1. Дисоціація (в)",d4:"1. Дисоціація (г)",i1:"2а. Йонні рівняння",i2:"2б. Йонні рівняння",r1:"3. За скороченим рівнянням",z1:"4. Дано",z2:"4. Рівняння",z3:"4. Розв'язання",z4:"4. Відповідь",e1:"5. Експериментальна задача",x1:"6. Пояснення"};
     const KEY={1:"1) H₂SO₄ → 2H⁺ + SO₄²⁻; Ba(OH)₂ → Ba²⁺ + 2OH⁻; Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻; Na₃PO₄ → 3Na⁺ + PO₄³⁻. 2) Ba²⁺ + SO₄²⁻ = BaSO₄↓; CO₃²⁻ + 2H⁺ = H₂O + CO₂↑. 3) напр. CuSO₄ + 2NaOH = Cu(OH)₂↓ + Na₂SO₄. 4) 530 г. 5) HCl → газ (Na₂CO₃); BaCl₂ → білий осад (Na₂SO₄); AgNO₃ → білий сирнистий осад (NaCl). 6) у дистильованій воді йонів майже немає, у водопровідній є розчинені солі (йони).",
@@ -1230,6 +1254,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,...[0,1,2,3,4,5].map(i=>((x.answers||[])[i]||{}).s??""),(x.runs||[]).map(r=>r.label+" → "+r.final+" %").join("; "),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="gidrogen11"){const K=["t1","t2","t3","t4","t5","t6","t7","t8","t9"];lines=[["Учень","Клас","Автобал (з 10)","1","2","3","4","5","6","7","8","9","10а","10б","10в","Виходів","Вставок","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...K.map(k=>(x.tasks||{})[k]?x.tasks[k].s:""),(x.written||{}).w1||"",(x.written||{}).w2||"",(x.written||{}).w3||"",x.away,x.paste,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="diag9roz"){const K=["d1","d2","d3","i1","i2","i3","z1","z2","z3","z4"];lines=[["Учень","Клас","Автобал (з 8)","Рівні 1–3","Задача","Відповідь задачі вірна","7 Дисоціація 1","7 Дисоціація 2","7 Дисоціація 3","8 Молекулярне","8 Повне йонне","8 Скорочене","9 Дано","9 Рівняння","9 Розв'язання","9 Відповідь","Від руки","Уміння і самооцінка","Ціль","Підказки","Виходів","Поза сторінкою, с","PhET у вкладці, с","Тривалість, с","Тест","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.task,x.numOk?"так":"ні",...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).join(", "),x.skills,x.goal,x.hints,x.away||0,x.awaySec||0,x.phetSec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Записи від руки (завд.)","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.variant,x.numOk?"так":"ні",x.code,x.away,x.paste,...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).map(k=>k.slice(1)).join(", "),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="zbir11"){lines=[["Учень","Клас","Бали (з 12)","Напруга, В","Код","Схема","Спроб","Помилки","Дата"]]
