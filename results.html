@@ -127,6 +127,7 @@ const WORKS=[
   {id:"ph9iony",date:"2026-12-04",cls:"9",url:"ph9iony.html",type:"Аркуш",label:"9 кл. · § 14–15 Виявлення йонів",title:"Картка «§ 14–15 крок за кроком» — виявлення йонів, реакції йонного обміну в природі, водопідготовка (9 клас)",subject:"Хімія · 9 клас · йони"},
   {id:"nd8voden",date:"2026-12-04",cls:"8",url:"nd8voden.html",type:"Дослідження",label:"8 кл. · НД №5 Досліджуємо водень",title:"Навчальне дослідження № 5 «Досліджуємо водень» (8 клас)",subject:"Хімія · 8 клас · водень"},
   {id:"nemet11ovr",date:"2026-12-04",cls:"11",url:"nemet11ovr.html",type:"Аркуш",label:"11 кл. · Неметали: окисники й відновники",title:"Картка «Окисні та відновні властивості неметалів» (11 клас)",subject:"Хімія · 11 клас · неметали"},
+  {id:"nd6akt8",date:"2026-12-10",cls:"8",url:"nd6akt8.html",type:"Навчальне дослідження",label:"8 кл. · НД №6 Активність металів",title:"Навчальне дослідження № 6 «Досліджуємо активність металів» (8 клас)",subject:"Хімія · 8 клас · ряд активності металів"},
   {id:"diag8gaz",date:"2026-12-10",cls:"8",url:"diag8gaz.html",type:"Діагностика",label:"8 кл. · Діагностична: повітря, кисень, водень",title:"Диференційована діагностична робота «Повітря. Кисень. Озон. Водень» (8 клас)",subject:"Хімія · 8 клас · повітря, кисень, водень, солі"},
   {id:"kr10vugl",date:"2026-12-04",cls:"10",url:"kr10vugl.html",type:"Контрольна",label:"10 кл. · КР №1 Вуглеводні",title:"Контрольна робота № 1 «Вуглеводні» (10 клас, § 5–12)",subject:"Хімія · 10 клас · контрольна"},
   {id:"diag7elem",date:"2026-12-04",cls:"7",url:"diag7.html",type:"Діагностика",label:"7 кл. · Діагностична: від елементів до сполук",title:"Діагностична робота «Від хімічних елементів до хімічних сполук» (7 клас, § 5–10)",subject:"Хімія · 7 клас · діагностика"},
@@ -349,7 +350,7 @@ function render(){
         <div><b>Самооцінка</b>${esc(x.reflection||"—")}</div></div></details></td>
       <td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав роботу. Коли учні натиснуть «Здати роботу», вони з\'являться тут.</td></tr>';
-  } else if(work.id==="nd8voden"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){
+  } else if(work.id==="nd8voden"||work.id==="nd6akt8"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
     const miss={};best.forEach(x=>(x.qs||"").split(" | ").forEach(t=>{const nm=t.split(":")[0];miss[nm]=(miss[nm]||0)+((t.match(/✗/g)||[]).length)}));
@@ -1159,7 +1160,7 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.m?x.m.mark:"",x.m?x.m.sum:"",x.m?x.m.n:0,...Q.map((q,i)=>x.gr[i]??""),...Q.map((q,i)=>(x.ans||[])[i]||""),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",t(x)]))}
   else if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
-  else if(work.id==="nd8voden"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
+  else if(work.id==="nd8voden"||work.id==="nd6akt8"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.refl,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="diag7elem"||work.id==="diag8gaz"||work.id==="kr10vugl"){lines=[["Учень","Клас","Бали (з 12)","Рівні 1–4","Уміння (%) і самооцінка","Збіг самооцінки (з 5)","Час вийшов","Виходів","Поза сторінкою, с","Тривалість, с","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.skills,x.selfMatch,x.timeUp?"так":"ні",x.away||0,x.awaySec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
