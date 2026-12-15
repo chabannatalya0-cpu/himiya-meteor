@@ -839,7 +839,9 @@ function render(){
       <td><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="9" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="diag9roz"){
-    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній автобал (з 8) · аркуш до 4 б. перевіряє вчитель";
+    const PENF=x=>x.pen!=null?x.pen:Math.max((x.away||0)>=10?3:(x.away||0)>=6?2:(x.away||0)>=3?1:0,(x.awaySec||0)>360?3:(x.awaySec||0)>180?2:(x.awaySec||0)>=60?1:0)+((x.paste||0)>0?1:0);
+    const ADJF=x=>x.adj!=null?x.adj:Math.max(0,Math.round((x.score-PENF(x))*100)/100);
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+ADJF(x),0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній автобал (з 8) · аркуш до 4 б. перевіряє вчитель";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
     const sk={};best.forEach(x=>(x.skills||"").split(" | ").forEach(t=>{const m=t.match(/^(.+?): (\d+)%/);if(!m)return;sk[m[1]]=sk[m[1]]||[0,0];sk[m[1]][0]+=+m[2];sk[m[1]][1]++}));
     const hs=Object.entries(sk).map(([n,v])=>[n,Math.round(v[0]/v[1])]).sort((a,b)=>a[1]-b[1]);
@@ -847,14 +849,14 @@ function render(){
     $("hard").innerHTML=hs.length?hs.map(([n,v])=>`<span class="chip">${v<50?"🔴":v<80?"🟡":"🟢"} ${esc(n)} <small>${v}%</small></span>`).join(""):'<span class="muted">Ще немає даних</span>';
     const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
     $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Авто (з 8)</th><th>Рівні 1–3</th><th>Задача</th><th>Аркуш (до 4 б.)</th><th>Уміння, ціль, підказки</th><th>Самостійність</th><th>Тест</th><th data-k="ts">Коли</th></tr>`;
-    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=6.5?"g":x.score>=4.5?"m":"b";const a=x.answers||{},k=x.keys||{},L=k.labels||{};
+    $("tb").innerHTML=out.length?out.map(x=>{const pen=PENF(x),adj=ADJF(x),p=adj>=6.5?"g":adj>=4.5?"m":"b";const a=x.answers||{},k=x.keys||{},L=k.labels||{};
       const warn=(x.away||0)>=3||(x.paste||0)>0;
       const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · PhET у вкладці: ${x.phet||0} (${mm(x.phetSec||0)}) · вставлень: ${x.paste||0} · час: ${mm(x.durSec)}${x.timeUp?" · ⏰ час вийшов":""}`;
       const LB=[["d1","7. Дисоціація: "+(L.d1||"")],["d2","7. Дисоціація: "+(L.d2||"")],["d3","7. Дисоціація: "+(L.d3||"")],["i1","8. Молекулярне ("+(L.rio||"")+")"],["i2","8. Повне йонне"],["i3","8. Скорочене йонне"],["z1","9. Дано"],["z2","9. Рівняння"],["z3","9. Розв'язання"],["z4","9. Відповідь"]];
       const sheet=LB.filter(([id])=>a[id]).map(([id,l])=>`<div><b>${esc(l)}</b><span style="white-space:pre-wrap">${esc(a[id])}</span></div>`).join("")
         +Object.entries(x.drawings||{}).filter(([q,u])=>/^data:image\/(webp|jpeg|png);base64,/.test(u)).map(([q,u])=>`<div><b>Від руки: ${{dis:"дисоціація",ionq:"йонні рівняння",zad:"задача"}[q]||esc(q)}</b><img src="${u}" alt="Запис від руки" style="max-width:100%;border:1px solid #ccd;border-radius:8px;background:#fff"></div>`).join("")
         +`<div style="background:#f0fdfa;border-radius:8px;padding:6px"><b>🔑 Ключ для цього учня</b>${esc(k.dis||"")}<br>${esc(k.rio||"")}<br>Задача ${esc(x.task||"")}: ${esc(k.zad||"")}</div>`;
-      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(x.score).replace(".",",")} / 8</span></td>
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}">${String(adj).replace(".",",")} / 8</span>${pen?`<div style="font-size:12px;color:#b91c1c;font-weight:700;margin-top:3px">за відповіді ${String(x.score).replace(".",",")} · −${pen} за несамост.</div>`:""}</td>
       <td class="mono">${esc(String(x.parts||"").replace(/\./g,","))}</td><td>${esc(x.task||"—")} ${x.task&&x.task!=="—"?(x.numOk?"✓":"✗"):""}</td>
       <td><details><summary>Перевірити</summary><div class="work">${sheet}</div></details></td>
       <td style="font-size:13px"><details><summary>Збіг самооцінки: ${x.selfMatch??"—"} з 5</summary><div class="work">${(x.skills||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}<div>🎯 Ціль: ${esc(x.goal||"—")}</div><div>💡 Підказки: ${esc(x.hints||"немає")}</div></div></details></td>
@@ -1332,7 +1334,7 @@ function csv(){
   else if(work.id==="spyrty10hb"){const K=["a1","a3","a4","a5","b1","b2","b3","b4","c1"];lines=[["Учень","Клас","Автобал (з 9)",...K,"а) горіння","б) з Na","в) дегідратація","г) з HCl","Малюнки","Самооцінка","Прогноз t кипіння","Виходів","Вставок","Тривалість, с","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,...K.map(k=>((x.tasks||{})[k]||{}).s??""),...["w1","w2","w3","w4"].map(k=>(x.written||{})[k]||""),Object.keys(x.drawings||{}).join(", "),x.self,x.pred||"",x.away||0,x.paste||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="diag9roz"){const K=["d1","d2","d3","i1","i2","i3","z1","z2","z3","z4"];lines=[["Учень","Клас","Автобал (з 8)","Рівні 1–3","Задача","Відповідь задачі вірна","7 Дисоціація 1","7 Дисоціація 2","7 Дисоціація 3","8 Молекулярне","8 Повне йонне","8 Скорочене","9 Дано","9 Рівняння","9 Розв'язання","9 Відповідь","Від руки","Уміння і самооцінка","Ціль","Підказки","Виходів","Поза сторінкою, с","PhET у вкладці, с","Тривалість, с","Тест","Дата"]]
-    .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.task,x.numOk?"так":"ні",...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).join(", "),x.skills,x.goal,x.hints,x.away||0,x.awaySec||0,x.phetSec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+    .concat(out.map(x=>[x.name,x.cls,(x.adj!=null?x.adj:x.score)+(x.pen?" (за відповіді "+x.score+", −"+x.pen+")":""),x.parts,x.task,x.numOk?"так":"ні",...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).join(", "),x.skills,x.goal,x.hints,x.away||0,x.awaySec||0,x.phetSec||0,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="kr9arkush"){const K=["d1","d2","d3","d4","i1","i2","r1","z1","z2","z3","z4","e1","x1"];lines=[["Учень","Клас","Варіант","Задача вірно","Код","Виходів","Вставок","1а","1б","1в","1г","2а","2б","3","4 Дано","4 Рівняння","4 Розв'язання","4 Відповідь","5","6","Записи від руки (завд.)","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.variant,x.numOk?"так":"ні",x.code,x.away,x.paste,...K.map(k=>(x.answers||{})[k]||""),Object.keys(x.drawings||{}).map(k=>k.slice(1)).join(", "),x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="zbir11"){lines=[["Учень","Клас","Бали (з 12)","Напруга, В","Код","Схема","Спроб","Помилки","Дата"]]
