@@ -197,8 +197,19 @@ const key=x=>(x.name||"").trim().toLowerCase()+"|"+(x.cls||"");
 async function signIn(email,password){
   const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
     {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});
-  const j=await r.json(); if(!r.ok) throw new Error(j.error&&j.error.message||"LOGIN"); return j.idToken;
+  const j=await r.json(); if(!r.ok) throw new Error(j.error&&j.error.message||"LOGIN"); REFRESH=j.refreshToken; TOKEN_AT=Date.now(); return j.idToken;
 }
+// Токен Firebase живе 1 годину: оновлюємо його автоматично, щоб журнал не «завис» на старих даних
+let REFRESH=null,TOKEN_AT=0,refreshing=null;
+async function refreshToken(){if(!REFRESH)return false;if(!refreshing)refreshing=(async()=>{try{
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(REFRESH)});
+  const j=await r.json();if(!r.ok||!j.id_token)return false;token=j.id_token;REFRESH=j.refresh_token||REFRESH;TOKEN_AT=Date.now();return true}catch(e){return false}finally{setTimeout(()=>refreshing=null,0)}})();return refreshing}
+const _fetch=window.fetch.bind(window);
+window.fetch=async(url,opt)=>{let u=String(url);
+  if(u.startsWith(FIREBASE_URL)&&u.includes("auth=")&&TOKEN_AT&&Date.now()-TOKEN_AT>50*60*1000){if(await refreshToken())u=u.replace(/auth=[^&]*/,"auth="+token)}
+  let r=await _fetch(u,opt);
+  if(r.status===401&&u.startsWith(FIREBASE_URL)&&u.includes("auth=")&&await refreshToken())r=await _fetch(u.replace(/auth=[^&]*/,"auth="+token),opt);
+  return r};
 // Кожна робота має бути «відкритим аркушем» у базі, інакше правила не приймуть результати учнів
 async function ensureWorks(){
   for(const w of WORKS){
@@ -280,7 +291,9 @@ $("q").oninput=renderReg;$("oreload").onclick=loadAll;
 async function load(){
   $("upd").textContent="Завантажую…";
   const r=await fetch(`${FIREBASE_URL}/results/${work.node||work.id}.json?auth=${token}`);
-  if(!r.ok){$("upd").textContent="Не вдалося прочитати результати ("+r.status+")";return}
+  if(!r.ok){$("upd").textContent=r.status===401?"Сесія завершилася — оновіть сторінку й увійдіть знову":"Не вдалося прочитати результати ("+r.status+")";
+    all=[];["kStud","kTries","kAvg","kTop"].forEach(id=>{const e=$(id);if(e)e.textContent="—"});const h=$("hard");if(h)h.innerHTML="";const th=$("th");if(th)th.innerHTML="";
+    $("tb").innerHTML=`<tr><td class="muted">⚠️ Результати не завантажилися. ${r.status===401?"Оновіть сторінку (F5) і увійдіть знову.":"Натисніть «Оновити»."}</td></tr>`;return}
   const d=await r.json()||{};
   if(work.vod){const g=await vgrades(work.vod);if(g!==undefined)VG[work.vid]=g;const G=VG[work.vid]||{},qn=work.vod.q.length;
     all=vlist(d,work.vid).map(x=>{const gr=G[gkey(x)]||{},m=vMark(gr,qn);return {...x,gr,m,score:m?m.mark:-1,acc:0,points:0,ts:+x.ts||0}})}
