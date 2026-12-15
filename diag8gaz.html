@@ -150,7 +150,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <div class="lvls"><span style="background:var(--l1)">Рівень 1 · 3 б.</span><span style="background:var(--l2)">Рівень 2 · 3 б.</span><span style="background:var(--l3)">Рівень 3 · 3 б.</span><span style="background:var(--l4)">Рівень 4 · 3 б.</span></div>
   </section>
   <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span id="done">0 / 0</span><span class="timer" id="timer">--:--</span></div>
-  <p class="honest">🔒 У кожного учня свій варіант. Копіювання вимкнено, вихід зі сторінки фіксується в журналі вчителя.</p>
+  <p class="honest">🔒 У кожного учня свій варіант. Копіювання вимкнено. <b>Вихід зі сторінки знижує оцінку:</b> 3–5 виходів або 1–3 хв поза сторінкою — −1 б., 6–9 виходів або 3–6 хв — −2 б., 10+ виходів або понад 6 хв — −3 б., спроба вставити текст — ще −1 б.</p><p class="honest" id="awayW" hidden style="color:#b91c1c;font-weight:800"></p>
   <div id="work" style="display:flex;flex-direction:column;gap:18px"></div>
   <div class="row" id="finRow"><button class="btn green" id="finish" type="button">Завершити роботу ➜</button></div>
   <section id="selfSec" class="lv" style="--c:#172033;--cb:#f8fafc" hidden><header><b>🪞</b><h2>Самооцінка: як ти знаєш тему?</h2></header><div class="body" id="selfBody"></div></section>
@@ -184,7 +184,14 @@ function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout
 ["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
 document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено")});
 document.addEventListener("contextmenu",e=>e.preventDefault());
-document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+/* штраф за несамостійність: шкала виходів / часу поза сторінкою / спроб вставлення */
+function penalty(away,awaySec,paste){const byN=away>=10?3:away>=6?2:away>=3?1:0,byT=awaySec>360?3:awaySec>180?2:awaySec>=60?1:0;return Math.max(byN,byT)+(paste>0?1:0)}
+document.addEventListener("visibilitychange",()=>{if(!AC.t0||sent)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0;
+  const pen=penalty(AC.away,Math.round(AC.awayMs/1000),AC.paste),w=$("awayW");if(w){w.hidden=false;w.textContent=`⚠️ Виходів зі сторінки: ${AC.away}${pen?` · оцінку знижено на ${pen} б.`:""}`}
+  warnBox(AC.away<3?`⚠️ Вихід зі сторінки №${AC.away} зафіксовано.\nПісля 3-го виходу (або 1 хв поза сторінкою) оцінка знижується.`:`⚠️ Вихід зі сторінки №${AC.away} зафіксовано.\nОцінку вже знижено на ${pen} б. Працюй самостійно, не виходячи зі сторінки!`)}});
+function warnBox(t){let b=$("warnBox");if(!b){b=document.createElement("div");b.id="warnBox";b.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px";
+  b.innerHTML='<div style="background:#fff;border:3px solid #dc2626;border-radius:20px;max-width:420px;padding:18px;text-align:center;font-weight:700;white-space:pre-line;box-shadow:0 10px 30px rgba(0,0,0,.3)"><p id="warnTxt" style="margin:0 0 12px;font-size:17px"></p><button type="button" class="btn" id="warnOk">Зрозуміло, продовжую</button></div>';document.body.appendChild(b);
+  b.querySelector("#warnOk").onclick=()=>b.hidden=true}b.querySelector("#warnTxt").textContent=t;b.hidden=false}
 
 const SKILL={air:"Повітря, кисень, озон, колообіг Оксигену",gas:"Одержання та розпізнавання газів (НД №1, №5)",cls:"Оксиди, кислоти, основи, солі, індикатори",act:"Рівняння реакцій, ряд активності металів",calc:"Задачі на молярний об'єм газів"};
 /* ---------- банк завдань ---------- */
@@ -323,16 +330,17 @@ async function send(){const box=$("sendMsg");if(sent)return;if(Object.keys(SELF)
   const sc=Math.round(RES.reduce((a,b)=>a+b.pts,0)*100)/100,lv=[1,2,3,4].map(l=>Math.round(RES.filter(i=>i.l===l).reduce((a,b)=>a+b.pts,0)*100)/100),ss=skillStats();
   const match=Object.keys(SKILL).filter(k=>lvlEmoji(ss[k].pct)===SELF[k]).length;
   const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
-  const goalOk=sc>=GOALMIN[GOAL];
+  const PEN=penalty(AC.away,Math.round(awayMs/1000),AC.paste),ADJ=Math.max(0,Math.round((sc-PEN)*100)/100);
+  const goalOk=ADJ>=GOALMIN[GOAL];
   const rec={name:ME.name,cls:ME.cls,score:sc,max:12,ts:{".sv":"timestamp"},parts:lv.join(" "),
     skills:Object.keys(SKILL).map(k=>`${SKILL[k]}: ${ss[k].pct}% (самооцінка ${EMO[SELF[k]]})`).join(" | ")+` | 🎯 Ціль: ${GOALN[GOAL]} — ${goalOk?"досягнуто":"не досягнуто"} | 💡 Підказок: ${HINT.size}${HINT.size?" ("+[...HINT].map(k=>HINTN[k]).join(", ")+")":""}`,
     selfMatch:match,goal:GOAL,goalOk,hints:HINT.size,
     qs:RES.map(i=>`${i.ok?"✓":"✗"} ${i.label} → ${i.ans}${i.ok?"":" (правильно: "+i.key+")"}`).join(" | "),
-    timeUp:OVER,timeLeftSec:Math.max(0,Math.round((END-Date.now())/1000)),away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
-  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);sent=true;showRes(sc,lv,ss,match,goalOk);
+    timeUp:OVER,timeLeftSec:Math.max(0,Math.round((END-Date.now())/1000)),away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000),pen:PEN,adj:ADJ};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);sent=true;showRes(sc,lv,ss,match,goalOk,PEN,ADJ,AC.away,Math.round(awayMs/1000),AC.paste);
   }catch(e){$("send").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
-function showRes(sc,lv,ss,match,goalOk){$("selfSec").hidden=true;const r=$("resSec");r.hidden=false;
-  $("resBody").innerHTML=`<p class="msg ok" style="text-align:center">✓ Роботу отримано вчителем!</p><div class="final">${fmt(sc)} / 12</div>
+function showRes(sc,lv,ss,match,goalOk,pen,adj,aw,aws,ps){$("selfSec").hidden=true;const r=$("resSec");r.hidden=false;
+  $("resBody").innerHTML=`<p class="msg ok" style="text-align:center">✓ Роботу отримано вчителем!</p><div class="final">${fmt(adj)} / 12</div>${pen?`<p class="msg bad" style="text-align:center">Бал за відповіді: ${fmt(sc)}. Зниження за несамостійну роботу: −${pen} б. (виходів зі сторінки: ${aw}, поза сторінкою: ${Math.floor(aws/60)} хв ${aws%60} с${ps?`, спроб вставити текст: ${ps}`:""}).</p>`:`<p class="msg ok" style="text-align:center">✅ Ти працював(ла) самостійно — без зниження оцінки.</p>`}
    <p class="goalres">${goalOk?`🎯 Ціль «${GOALN[GOAL]}» досягнуто! ${GOAL<3?"Наступного разу спробуй вищу 💪":"Чудова робота! 🏆"}`:`🎯 Ціль «${GOALN[GOAL]}» цього разу не досягнуто. Подивись, які вміння варто підтягнути 👇`}</p>
    <div class="res">${lv.map((x,i)=>`<div style="background:var(--l${i+1})">Рівень ${i+1}<small>${fmt(x)} з 3 б.</small></div>`).join("")}</div>
    <table class="sk"><tbody>${Object.entries(SKILL).map(([k,t])=>{const real=lvlEmoji(ss[k].pct);return `<tr><td>${t}</td><td>результат: ${EMO[real]} ${ss[k].pct}%</td><td>ти: ${EMO[SELF[k]]}</td><td>${!SELF[k]?"":real===SELF[k]?"🎯 збіглося":SELF[k]>real?"оцінив(ла) себе вище":"ти знаєш більше, ніж думаєш!"}</td></tr>`}).join("")}</tbody></table>
