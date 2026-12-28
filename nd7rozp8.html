@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>НД № 7. Розпушувальна дія вуглекислого газу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Lab notebook on white: airy sky-blue accents for hydrogen, glassware drawn in clean lines, each experiment a numbered "station" that unlocks after the previous one is checked. */
+:root{color-scheme:light;--ink:#14213d;--muted:#5b6478;--line:#e3e8f2;--h:#0ea5e9;--h2:#0369a1;--hb:#f0f9ff;--acid:#a7f3d0;--ok:#16a34a;--bad:#dc2626;--warn:#f97316;--vio:#7c3aed;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.45;-webkit-user-select:none;user-select:none;min-height:100vh;
+  background-image:radial-gradient(circle at 100% 0,#e0f2fe 0,transparent 32%),radial-gradient(circle at 0 60%,#ecfeff 0,transparent 30%);background-attachment:fixed}
+input,textarea{-webkit-user-select:text;user-select:text}
+.wrap{max-width:900px;margin:0 auto;padding-block:14px 60px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.hero{border-radius:26px;padding:20px;background:linear-gradient(140deg,#c2410c,#7c2d12);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"CO₂";position:absolute;right:-10px;top:-30px;font:800 160px/1 var(--f-display);opacity:.12}
+.eyebrow{font:800 11.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+h1{margin:6px 0 4px;font-family:var(--f-display);font-size:clamp(24px,4.6vw,36px);line-height:1.1}
+.hero p{margin:0;opacity:.95;max-width:640px}
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 14px rgba(20,33,61,.08)}
+.bar b{font:800 20px var(--f-display);color:var(--h2)}
+.prog{flex:1;min-width:90px;max-width:300px;height:10px;border-radius:99px;background:#eef2f7;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#0369a1);transition:width .3s}
+.honest{font-size:13.5px;color:var(--muted);text-align:center;margin:0}
+.st{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(20,33,61,.06)}
+.st.lock{opacity:.6}.st.done{border-color:#86efac}
+.st>header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--hb);border-bottom:2px solid var(--line)}
+.st.done>header{background:#f0fdf4}
+.st>header .no{flex:none;font:800 14px var(--f-mono);background:var(--h2);color:#fff;border-radius:10px;padding:6px 10px}
+.st.done>header .no{background:var(--ok)}
+.st>header h2{margin:0;font-size:clamp(16px,2.6vw,19px);flex:1;line-height:1.25}
+.st>header .pts{font:800 12px var(--f-mono);color:var(--h2);white-space:nowrap}
+.sb{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.lockmsg{padding:12px 16px;color:var(--muted);font-weight:700}
+.info{background:#f8fafc;border-left:5px solid var(--h);border-radius:12px;padding:10px 12px}
+.info p{margin:0}.info p+p{margin-top:6px}
+.think{background:#faf5ff;border:2px dashed #c4b5fd;border-radius:14px;padding:10px 12px;font-weight:700}
+.think::before{content:"⚙️ Поміркуйте: ";color:var(--vio)}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:560px){.kit{grid-template-columns:1fr}}
+.kit div{background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.kit b{display:block;font:800 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--h2);margin-bottom:4px}
+.video{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lab{background:#f8fbff;border:2px solid #dbeafe;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.lab svg{width:100%;max-width:460px;height:auto}
+.status{font-weight:800;text-align:center;border-radius:12px;padding:8px 12px;background:#fff;border:2px solid var(--line);min-height:42px;width:100%}
+.req{font-size:14px;color:var(--muted);text-align:center;margin:0}
+.req b.ok{color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.btn{font-family:var(--f-display);font-size:13.5px;border:0;border-radius:14px;padding:11px 16px;cursor:pointer;color:#fff;background:var(--h2);box-shadow:0 4px 0 #0c4a6e}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c4a6e}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.fire{background:var(--warn);box-shadow:0 4px 0 #9a3412}.btn.green{background:var(--ok);box-shadow:0 4px 0 #14532d}
+.btn[aria-pressed="true"]{outline:3px solid var(--h);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* soap */
+.soap{position:relative;width:100%;max-width:440px;height:300px;overflow:hidden}
+.soap .bk{position:absolute;left:50%;bottom:8px;width:170px;height:150px;transform:translateX(-50%);border:4px solid #475569;border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(#fff 0 22%,#e9d5ff 22%)}
+.soap .tube{position:absolute;left:50%;bottom:30px;width:10px;height:270px;transform:translateX(-50%);background:#94a3b8;border-radius:4px}
+.soap .lbl{position:absolute;left:8px;top:6px;font-weight:800;color:var(--muted);font-size:14px}
+.bub{position:absolute;left:50%;bottom:34px;border-radius:50%;border:2px solid rgba(124,58,237,.55);background:radial-gradient(circle at 30% 30%,#fff 0 20%,rgba(196,181,253,.35) 60%,rgba(125,211,252,.35));pointer-events:none}
+.bub.h{animation:flyH 3.2s ease-in forwards}
+.bub.a{animation:flyA 3s ease-out forwards}
+@keyframes flyH{0%{transform:translate(-50%,0) scale(.5)}35%{transform:translate(calc(-50% + var(--dx)),-110px) scale(1)}100%{transform:translate(calc(-50% + var(--dx)*2),-330px) scale(1.1);opacity:.2}}
+@keyframes flyA{0%{transform:translate(-50%,0) scale(.5)}45%{transform:translate(calc(-50% + var(--dx)),-92px) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-92px + var(--dy)*.5)) scale(1)}}
+/* tasks */
+.tasks{display:flex;flex-direction:column;gap:10px}
+.tt{font:800 11.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--vio)}
+.it{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.it p{margin:0;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.op{font:600 15px var(--f-body);text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;color:var(--ink)}
+.op[aria-pressed="true"]{border-color:var(--h2);background:var(--hb)}
+.op.ok{border-color:var(--ok);background:#dcfce7}.op.no{border-color:var(--bad);background:#fee2e2}.op.miss{border-color:var(--ok);border-style:dashed}
+.op[disabled]{cursor:default}
+.ln{line-height:2.2;font-weight:600}
+select.s{font:700 15px var(--f-body);border:2px solid var(--ink);border-radius:10px;padding:4px 6px;background:#fefce8;color:var(--ink);max-width:100%}
+.ok-f{border-color:var(--ok)!important;background:#dcfce7!important}.no-f{border-color:var(--bad)!important;background:#fee2e2!important}
+.fix{font:800 13px var(--f-body);color:var(--ok)}
+textarea{font:inherit;font-size:15.5px;padding:9px 11px;border-radius:12px;border:2px solid #cbd5e1;width:100%;min-height:70px;resize:vertical}
+.fb{font-weight:800;border-radius:12px;padding:9px 12px}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.bad{background:#fee2e2;color:#7f1d1d}.fb.info{background:#e0f2fe;color:#075985}
+.final{font:800 40px var(--f-display);color:var(--ok)}
+.self{display:flex;gap:8px;flex-wrap:wrap}
+.self button{font:inherit;font-size:15px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+.self button[aria-pressed="true"]{background:#fef08a}
+.msg{font-weight:700;padding:10px 13px;border-radius:12px;margin:0}
+.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}.msg.info{background:#e0f2fe;color:#075985}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(20,33,61,.5);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.ovc{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px;margin:auto}
+.ovc h2{margin:0;font-family:var(--f-display);font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+input[type=text],select.full{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #cbd5e1;width:100%;background:#fff;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;max-width:calc(100% - 32px);text-align:center}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.nb{white-space:nowrap}.nb select{margin-right:3px}
+.eqn{font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;line-height:1.5}
+input.n{font:700 16px var(--f-mono);width:84px;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;background:#fefce8;color:var(--ink);text-align:center}
+.req a{color:var(--h2);font-weight:700}
+@media (prefers-reduced-motion:reduce){.bub.h,.bub.a{animation-duration:.01s}}
+.ordl{display:flex;flex-direction:column;gap:6px}
+.ordi{display:grid;grid-template-columns:30px 1fr 40px 40px;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 8px;font-weight:800}
+.ordi>b{font:800 14px var(--f-mono);color:var(--h2);text-align:center}
+.ordi button{font:800 18px var(--f-body);height:36px;border-radius:10px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.ordi button[disabled]{opacity:.3;cursor:default}
+.ordi.okb{border-color:var(--ok);background:#dcfce7}.ordi.nob{border-color:var(--bad);background:#fee2e2}
+.ordi.okb,.ordi.nob{grid-template-columns:30px 1fr}
+.lab svg{max-width:520px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero"><span class="eyebrow">Хімія · 8 клас · Навчальне дослідження № 7</span><h1>Досліджуємо розпушувальну дію вуглекислого газу</h1>
+    <p>Переглянь відео, проведи два віртуальні досліди, виміряй висоту тіста й поясни результат. Етапи відкриваються по черзі. Разом 12 балів.</p></section>
+  <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span>Бали: <b id="score">0</b> / 12</span></div>
+  <p class="honest">🔒 Копіювання вимкнено, вихід зі сторінки фіксується в журналі вчителя. Дані досліду й порядок відповідей у кожного свої.</p>
+  <div id="sts" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<div class="overlay" id="start"><div class="ovc"><h2>🍞 Чому тісто росте?</h2>
+  <p style="margin:0">Працюй уважно: після натискання «Перевірити» відповіді на етапі змінити не можна.</p>
+  <div class="grid2"><div><label class="lbl" for="pname">Прізвище та ім'я</label><input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></div>
+   <div><label class="lbl" for="pcls">Клас</label><select class="full" id="pcls"><option value="">— обери —</option><option>8-А</option><option>8-Б</option><option>Інший</option></select></div></div>
+  <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та обери клас.</p>
+  <div class="row"><button class="btn" id="startBtn" type="button">Почати дослідження</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="nd7rozp8";
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const AC={away:0,awayMs:0,leftAt:0,paste:0,copy:0,t0:0};
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2600)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();AC.copy++;toast("Копіювання вимкнено 🙂")}));
+document.addEventListener("paste",e=>{e.preventDefault();AC.paste++;toast("Вставлення вимкнено")});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!AC.t0)return;if(document.hidden){AC.leftAt=Date.now();AC.away++}else if(AC.leftAt){AC.awayMs+=Date.now()-AC.leftAt;AC.leftAt=0}});
+
+/* ---------- лабораторія I: чотири зразки тіста ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const D={yeast:{n:"Дріжджі",em:"🍞"},powder:{n:"Розпушувач",em:"🧁"},soda:{n:"Сода + оцет",em:"🧂"},none:{n:"Без розпушувача",em:"⬜"}};
+const H0=3,HF={yeast:pick([8,8.5,9]),powder:pick([6.5,7]),soda:pick([5,5.5]),none:3.5};
+const DPOS=shuf(["yeast","powder","soda","none"]);
+const L1={ph:0,t:0,last:0};/* 0 – не почато, 1 – вистоювання, 2 – чекає духовки, 3 – випікання, 4 – готово */
+const REST=11000,BAKE=7000,CM=22,Y0=258;
+const ease=x=>x*x*(3-2*x);
+function restH(m,x){if(m==="yeast")return H0+(HF.yeast-H0)*.62*ease(x);
+  if(m==="soda"){const up=Math.min(1,x/.08);return H0+1.5*up-(x>.08?.5*(x-.08)/.92:0)}
+  if(m==="powder")return H0+.8*Math.min(1,x/.15);return H0}
+function hNow(m,now){if(L1.ph===0)return H0;if(L1.ph===1)return restH(m,Math.min(1,(now-L1.t)/REST));const r=restH(m,1);
+  if(L1.ph===2)return r;if(L1.ph===3)return r+(HF[m]-r)*ease(Math.min(1,(now-L1.t)/BAKE));return HF[m]}
+const SEED={};DPOS.forEach(m=>SEED[m]=Array.from({length:26},()=>[Math.random(),Math.random(),Math.random()]));
+function lab1SVG(now){const u=L1.ph===3?Math.min(1,(now-L1.t)/BAKE):L1.ph===4?1:0;
+  let s=`<svg viewBox="0 0 480 312" role="img" aria-label="Чотири однакові склянки з тістом і шкала висоти в сантиметрах">`;
+  if(L1.ph===3)s+=`<rect x="34" y="20" width="440" height="244" rx="12" fill="#ffedd5"/>`;
+  for(let c=0;c<=20;c++){const y=Y0-c*CM/2,big=c%2===0;s+=`<line x1="34" x2="474" y1="${y}" y2="${y}" stroke="${big?"#cbd5e1":"#e8edf5"}" stroke-width="${big?1.3:1}"/>`;
+    if(big)s+=`<text x="28" y="${y+5}" text-anchor="end" font-size="14" font-weight="800" font-family="JetBrains Mono,monospace" fill="#334155">${c/2}</text>`}
+  s+=`<text x="8" y="18" font-size="13" font-weight="800" font-family="Golos Text,sans-serif" fill="#5b6478">см</text>`;
+  DPOS.forEach((m,i)=>{const x=46+i*108,w=94,h=hNow(m,now)*CM,y=Y0-h,g=(hNow(m,now)-H0)/6;
+    const mixc=(a,b)=>a.map((v,k)=>Math.round(v+(b[k]-v)*u)).join(",");
+    s+=`<rect x="${x+3}" y="${y}" width="${w-6}" height="${h}" rx="7" fill="rgb(${mixc([253,240,205],[240,196,120])})" stroke="rgb(${mixc([214,190,140],[154,90,30])})" stroke-width="1.5"/>`;
+    if(u>0)s+=`<rect x="${x+3}" y="${y}" width="${w-6}" height="9" rx="5" fill="#a85b1c" opacity="${u}"/>`;
+    const n=Math.round(Math.min(1,Math.max(0,g*1.3))*26);
+    SEED[m].slice(0,n).forEach(([a,b,c])=>{const r=1.5+c*(2+g*4.5);s+=`<circle cx="${(x+12+a*(w-24)).toFixed(1)}" cy="${(y+16+b*(h-26)).toFixed(1)}" r="${r.toFixed(1)}" fill="#fffaf0" stroke="#c99a55" stroke-width=".9"/>`});
+    s+=`<path d="M${x} 30v${Y0-30}h${w}v-${Y0-30}" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/>`;
+    const lb=D[m].n==="Без розпушувача"?["Без","розпушувача"]:[D[m].n];
+    lb.forEach((t,k)=>s+=`<text x="${x+w/2}" y="${279+k*17}" text-anchor="middle" font-size="14.5" font-weight="800" font-family="Golos Text,sans-serif" fill="#14213d">${t}</text>`)});
+  return s+"</svg>"}
+let r1=null;
+function lab1Loop(now){const box=$("lab1svg");if(!box){r1=null;return}
+  const st=$("lab1st");
+  if(L1.ph===1){const x=Math.min(1,(now-L1.t)/REST);st.textContent=`⏱ Тісто стоїть у теплі: ${Math.round(x*60)} хв із 60. Стеж, хто починає першим.`;
+    if(x>=1){L1.ph=2;st.textContent="Минуло 60 хв. Тепер постав усі зразки в духовку.";$("bakeB").disabled=false}}
+  else if(L1.ph===3&&now-L1.t>=BAKE){L1.ph=4;st.textContent="Готово! Визнач за шкалою висоту кожного зразка. Одна поділка дорівнює 0,5 см.";
+    box.innerHTML=lab1SVG(now);r1=null;if(!SIMOK.s2){SIMOK.s2=true;R(2)}return}
+  box.innerHTML=lab1SVG(now);r1=requestAnimationFrame(lab1Loop)}
+function startMix(){if(L1.ph)return;L1.ph=1;L1.t=performance.now();$("mixB").disabled=true;$("mixB").textContent="✓ Тісто замішано";if(!r1)r1=requestAnimationFrame(lab1Loop)}
+function startBake(){if(L1.ph!==2)return;L1.ph=3;L1.t=performance.now();$("bakeB").disabled=true;$("bakeB").textContent="✓ У духовці";$("lab1st").textContent="🔥 Випікання: температура однакова для всіх зразків.";if(!r1)r1=requestAnimationFrame(lab1Loop)}
+/* ---------- лабораторія II: який це газ ---------- */
+const L4={pour:null,spl:null,done:false,bub:[],last:0};let r4=null;
+function lab4SVG(now){const on=L4.pour!=null,el=on?(now-L4.pour)/1000:0,cl=Math.min(1,Math.max(0,(el-1.2)/4.5)),sp=L4.spl!=null?(now-L4.spl)/1000:-1;
+  let s=`<svg viewBox="0 0 440 270" role="img" aria-label="Колба із содою, газовідвідна трубка й склянка з вапняною водою"><rect x="8" y="240" width="424" height="9" rx="4" fill="#e2e8f0"/>`;
+  s+=`<path d="M112 70v58l-50 88q-8 22 14 22h108q22 0 14-22l-50-88v-58z" fill="#fff" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/>`;
+  if(on)s+=`<path d="M79 192l-14 26q-6 17 11 17h108q17 0 11-17l-14-26z" fill="#fef3c7"/>`;
+  s+=`<ellipse cx="130" cy="230" rx="${on?Math.max(8,34-el*5):34}" ry="${on?3:6}" fill="#f8fafc" stroke="#94a3b8"/>`;
+  s+=`<path d="M146 150V44h170v150" fill="none" stroke="#64748b" stroke-width="7" stroke-linejoin="round"/><path d="M146 150V44h170v150" fill="none" stroke="#f0f9ff" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=`<path d="M266 130v96q0 10 10 10h84q10 0 10-10v-96" fill="#fff" stroke="#64748b" stroke-width="3"/><path d="M269 152v74q0 7 7 7h84q7 0 7-7v-74z" fill="rgb(${[Math.round(224+26*cl),Math.round(242+8*cl),Math.round(254-4*cl)]})" />`;
+  if(cl>0)s+=`<path d="M269 152v74q0 7 7 7h84q7 0 7-7v-74z" fill="#cbd5e1" opacity="${(cl*.75).toFixed(2)}"/>`;
+  s+=`<path d="M316 150v44" stroke="#64748b" stroke-width="7"/><path d="M316 150v44" stroke="#f0f9ff" stroke-width="3"/>`;
+  L4.bub.forEach(b=>s+=`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`);
+  if(sp>=0){const d=Math.min(1,sp/1.2),y=20+d*80,lit=sp<1.5;s+=`<line x1="${128}" y1="${y-60}" x2="124" y2="${y}" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>`;
+    s+=lit?`<path d="M124 ${y+10}q-11-12 0-28q11 16 0 28z" fill="#f97316"/><path d="M124 ${y+7}q-5-7 0-15q5 8 0 15z" fill="#fde047"/>`:`<path d="M124 ${y-8}q-7-9 0-18t0-18" fill="none" stroke="#94a3b8" stroke-width="2.5"/>`}
+  s+=`<text x="130" y="264" text-anchor="middle" font-size="14.5" font-weight="800" font-family="Golos Text,sans-serif" fill="#14213d">Сода${on?" + оцет":""}</text><text x="318" y="264" text-anchor="middle" font-size="14.5" font-weight="800" font-family="Golos Text,sans-serif" fill="#14213d">Вапняна вода Ca(OH)₂</text>`;
+  return s+"</svg>"}
+function lab4Loop(now){const box=$("lab4svg");if(!box){r4=null;return}const dt=Math.min(.05,(now-(L4.last||now))/1000);L4.last=now;
+  if(L4.pour!=null){const el=(now-L4.pour)/1000;if(el<7){if(Math.random()<26*dt)L4.bub.push({x:90+Math.random()*80,y:228,r:2+Math.random()*3,v:35+Math.random()*30,top:194});
+      if(el>1&&Math.random()<7*dt)L4.bub.push({x:316+Math.random()*8-4,y:200,r:3+Math.random()*2,v:40,top:154})}
+    if(el>=6&&$("splB").disabled&&L4.spl==null){$("splB").disabled=false;$("lab4st").textContent="Вапняна вода змінилася. Тепер внеси в колбу запалену скіпку."}}
+  L4.bub.forEach(b=>b.y-=b.v*dt);L4.bub=L4.bub.filter(b=>b.y>b.top);
+  box.innerHTML=lab4SVG(now);
+  if(L4.spl!=null&&now-L4.spl>3200){L4.done=true;r4=null;$("lab4st").textContent="Дослід завершено. Поясни, що ти побачив(ла).";if(!SIMOK.s4){SIMOK.s4=true;R(4)}return}
+  r4=requestAnimationFrame(lab4Loop)}
+function pour4(){if(L4.pour!=null)return;L4.pour=performance.now();$("pourB").disabled=true;$("pourB").textContent="✓ Оцет долито";$("lab4st").textContent="Газ проходить крізь вапняну воду. Спостерігай…";if(!r4)r4=requestAnimationFrame(lab4Loop)}
+function splint(){if(L4.pour==null||L4.spl!=null)return;L4.spl=performance.now();$("splB").disabled=true;$("splB").textContent="✓ Скіпку внесено";$("lab4st").textContent="Дивись на полум'я…";if(!r4)r4=requestAnimationFrame(lab4Loop)}
+
+/* ---------- етапи ---------- */
+const SIMOK={s2:false,s4:false};
+const WHEN=["поступово, поки тісто стоїть у теплі","одразу, щойно речовини змішали","трохи під час замішування, решта в духовці"];
+const S=[
+ {id:"s0",no:"0",title:"Мета, обладнання й відео",pts:0,
+  body:()=>`<div class="info"><p><b>Мета:</b> порівняти дію різних розпушувачів тіста й пояснити роль вуглекислого газу.</p></div>
+   <div class="kit"><div><b>Обладнання</b>однакові посудини, ложки, лінійка, духовка</div><div><b>Речовини</b>борошно, вода, цукор; сухі дріжджі, харчова сода, столовий оцет, розпушувач із пакетика</div></div>
+   <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/LWYH9-clqL8?rel=0" title="Досліджуємо розпушувальну дію вуглекислого газу: відео" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+   <p class="req">Відео не відкривається? <a href="https://www.youtube.com/watch?v=LWYH9-clqL8" target="_blank" rel="noopener">Дивись на YouTube</a>. Потім повториш дослід віртуально.</p>`,items:[],next:"Переглянув(ла), до роботи ➜"},
+ {id:"s1",no:"⚠️",title:"Гіпотеза й безпека",pts:1.5,
+  body:()=>`<div class="info"><p>Чотири зразки тіста: з дріжджами, із содою та оцтом, з готовим розпушувачем і без розпушувача.</p></div>`,
+  items:[{t:"hyp",id:"hyp",q:"Твоя гіпотеза: який зразок підніметься найвище? (без балів, помилитися не страшно)",o:["З дріжджами","Із готовим розпушувачем","Із содою та оцтом"],pts:0},
+   {t:"ch",id:"r1",q:"Чому суміш соди з оцтом не можна закривати в банці чи пляшці?",o:["Газ підвищить тиск, і посудину може розірвати","Без повітря реакція не почнеться","Оцет перетвориться на луг","Сода від цього затвердіє"],pts:.5},
+   {t:"ch",id:"r2",q:"Хто ставить тісто в гарячу духовку й дістає його?",o:["Дорослі","Учень, якщо поспішає","Учень мокрим рушником","Будь-хто без рукавиць"],pts:.5},
+   {t:"ch",id:"r3",q:"Що має відрізнятися в зразках, щоб порівняння було чесним?",o:["Лише розпушувач","Розпушувач і маса борошна","Лише температура духовки","Усе, крім посуду"],pts:.5}]},
+ {id:"s2",no:"I",title:"Дослід I. Хто підніме тісто вище",pts:2.5,sim:"s2",
+  body:()=>`<div class="think">Коли саме починає рости кожен зразок: одразу, у теплі чи в духовці?</div>
+   <div class="lab"><div id="lab1svg" style="width:100%;display:flex;justify-content:center">${lab1SVG(performance.now())}</div><div class="status" id="lab1st" aria-live="off">Висота всіх зразків на початку 3 см. Заміси тісто.</div>
+    <div class="row"><button class="btn ghost" type="button" id="mixB">🥣 Замісити тісто</button><button class="btn fire" type="button" id="bakeB" disabled>🔥 Поставити в духовку</button></div>
+    <p class="req">Це навчальна модель із прискореним часом. У тебе вдома числа можуть бути іншими.</p></div>`,
+  items:[...DPOS.map(m=>({t:"num",id:"h"+m,lab:D[m].n,q:`<b>${D[m].n}</b>: висота після випікання`,k:HF[m],tol:.21,u:"см",pts:.25})),
+   {t:"num",id:"rat",lab:"Дріжджі, у скільки разів",q:"У скільки разів збільшилася висота зразка з <b>дріжджами</b>? (кінцева висота : 3 см, округли до десятих)",k:HF.yeast/3,tol:.06,u:"раза",pts:.25},
+   {t:"gap",id:"w1",lab:"Дріжджі",pre:"<b>Дріжджі</b> виділяють газ",o:WHEN,k0:0,post:"",pts:.25},
+   {t:"gap",id:"w2",lab:"Сода + оцет",pre:"<b>Сода з оцтом</b> виділяють газ",o:WHEN,k0:1,post:"",pts:.25},
+   {t:"gap",id:"w3",lab:"Розпушувач",pre:"<b>Готовий розпушувач</b> виділяє газ",o:WHEN,k0:2,post:"",pts:.25},
+   {t:"ch",id:"c1",q:"Навіщо в досліді зразок без розпушувача?",o:["Щоб було з чим порівняти решту зразків","Щоб витратити менше борошна","Щоб духовка нагрілася швидше","Щоб поглинути зайвий газ"],pts:.5}]},
+ {id:"s3",no:"II",title:"Звідки береться газ. Рівняння реакцій",pts:2.5,
+  body:()=>`<div class="info"><p>Усі три розпушувачі утворюють той самий газ, але різними шляхами. Добери пропущені формули й коефіцієнти.</p></div>`,
+  items:[{t:"eq",id:"e1",cap:"Сода + оцет",p:["NaHCO₃ + CH₃COOH → CH₃COONa + ",{o:["CO₂↑","H₂↑","O₂↑"],k:"CO₂↑"}," + ",{o:["H₂O","NaOH","HCl"],k:"H₂O"}],pts:1},
+   {t:"eq",id:"e2",cap:"Сода під час нагрівання",p:[{o:["2","1","3"],k:"2"},"NaHCO₃ → Na₂CO₃ + CO₂↑ + H₂O"],pts:.5},
+   {t:"eq",id:"e3",cap:"Дріжджі зброджують цукор (глюкозу)",p:["C₆H₁₂O₆ → 2C₂H₅OH + ",{o:["2","1","6"],k:"2"},"CO₂↑"],pts:.5},
+   {t:"ch",id:"e4",q:"За якою ознакою видно, що сода реагує з оцтом?",o:["Суміш спінюється, виділяється газ","Випадає синій осад","Суміш світиться","Сода плавиться"],pts:.5}]},
+ {id:"s4",no:"III",title:"Дослід II. Доводимо, що це CO₂",pts:1.5,sim:"s4",
+  body:()=>`<div class="think">Газ безбарвний. Як упізнати його?</div>
+   <div class="lab"><div id="lab4svg" style="width:100%;display:flex;justify-content:center">${lab4SVG(performance.now())}</div><div class="status" id="lab4st">Долий оцет до соди.</div>
+    <div class="row"><button class="btn ghost" type="button" id="pourB">💧 Долити оцет</button><button class="btn fire" type="button" id="splB" disabled>🔥 Внести запалену скіпку</button></div></div>`,
+  items:[{t:"ch",id:"g1",q:"Що сталося з вапняною водою?",o:["Помутніла","Посиніла","Закипіла","Не змінилася"],pts:.5},
+   {t:"eq",id:"g2",cap:"Газ + вапняна вода",p:["Ca(OH)₂ + CO₂ → ",{o:["CaCO₃↓","CaO","CaH₂"],k:"CaCO₃↓"}," + H₂O"],pts:.5},
+   {t:"ch",id:"g3",q:"Чому скіпка в колбі згасла?",o:["CO₂ не підтримує горіння","CO₂ дуже холодний","CO₂ легший за повітря","CO₂ сам згорів"],pts:.5}]},
+ {id:"s5",no:"IV",title:"Аналізуємо результати",pts:2,
+  body:()=>`<div class="info"><p>Скористайся висотами, які ти виміряв(ла) в досліді I.</p></div>`,
+  items:[{t:"order",id:"ord",q:"Розташуй зразки від найвищого до найнижчого (кнопки ↑ ↓).",k:["yeast","powder","soda","none"],pts:1},
+   {t:"ch",id:"a1",q:"Чому тісто з дріжджами ставлять у тепле місце?",o:["У теплі дріжджі активніше зброджують цукор","У теплі борошно розчиняється","Дріжджі тануть, як масло","Тепло робить тісто легшим"],pts:.5},
+   {t:"ch",id:"a2",q:"Чому в духовці бульбашки в тісті збільшуються?",o:["Газ від нагрівання розширюється","Газ стає рідиною","Газ реагує з борошном","У тісто заходить кисень"],pts:.5}]},
+ {id:"s6",no:"✓",title:"Висновки й рефлексія",pts:2,
+  body:()=>`<div class="info"><p>Твоя гіпотеза: <b>${U.hyp==null?"—":["з дріжджами","із готовим розпушувачем","із содою та оцтом"][U.hyp]}</b>.</p></div>`,
+  items:[{t:"ch",id:"f0",q:"Чи підтвердилася вона в досліді I?",o:["Так, цей зразок піднявся найвище","Ні, найвище піднявся інший зразок"],kf:()=>U.hyp===0?0:1,pts:.5},
+   {t:"gap",id:"f1",pre:"Вуглекислий газ розпушує тісто, бо його бульбашки",o:["розтягують тісто й утворюють пори","склеюють борошно","забирають із тіста воду"],post:"",pts:.5},
+   {t:"gap",id:"f2",pre:"Пори залишаються в готовій випічці, бо тісто під час випікання",o:["твердне","тане","розчиняє газ"],post:"",pts:.5},
+   {t:"txt",id:"f4",q:"Рефлексія: який розпушувач ти обрав(ла) б для своєї випічки й чому? Що було складним? (кілька речень)",pts:.5}]}];
+
+/* ---------- стан ---------- */
+const U={},DONE={},SC={},WR={},EQO={};let CUR=-1;
+const num=v=>{const s=String(v??"").trim().replace(",",".");return /^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const key=it=>it.kf?it.kf():it.k;
+const blanks=it=>it.p.map((x,i)=>typeof x==="string"?null:i).filter(i=>i!==null);
+const eqText=(it,f)=>it.p.map((x,i)=>typeof x==="string"?x:f(x,i)).join("");
+S.forEach(s=>s.items.forEach(it=>{
+  if(it.o){it.k=it.k0??0;it.ord=it.t==="hyp"?it.o.map((x,i)=>i):shuf(it.o.map((x,i)=>i))}
+  if(it.t==="eq")blanks(it).forEach(i=>EQO[it.id+i]=shuf(it.p[i].o));
+  if(it.t==="order"){do{U[it.id]=shuf(it.k)}while(U[it.id].join()===it.k.join())}}));
+function itemHTML(it,done){const v=U[it.id];
+  if(it.t==="eq"){const good=blanks(it).every(i=>U[it.id+"_"+i]===it.p[i].k);
+    return `<div class="it"><span class="tt">${it.cap}</span><span class="ln eqn">${it.p.map((x,i)=>{if(typeof x==="string")return x[0]!==" "&&i>0?`<span>${x.slice(x.indexOf(" ")<0?x.length:x.indexOf(" "))}</span>`:`<span>${x}</span>`;const a=U[it.id+"_"+i],nx=it.p[i+1],tail=typeof nx==="string"&&nx[0]!==" "?nx.split(" ")[0]:"";
+      return `<span class="nb"><select class="s ${done?(a===x.k?"ok-f":"no-f"):""}" data-eq="${it.id}_${i}" ${done?"disabled":""} aria-label="пропуск у рівнянні"><option value="">?</option>${EQO[it.id+i].map(o=>`<option ${a===o?"selected":""}>${o}</option>`).join("")}</select>${tail}</span>`}).join("")}</span>${done&&!good?`<span class="fix">✓ ${eqText(it,x=>x.k)}</span>`:""}</div>`}
+  if(it.t==="num"){const ok=Math.abs(num(v)-it.k)<=it.tol;return `<div class="it"><label class="ln">${it.q}: <input class="n ${done?(ok?"ok-f":"no-f"):""}" type="text" inputmode="decimal" maxlength="5" data-num="${it.id}" value="${esc(v||"")}" ${done?"disabled":""} autocomplete="off"> ${it.u}${done&&!ok?` <span class="fix">✓ ${fmt(Math.round(it.k*10)/10)}</span>`:""}</label></div>`}
+  if(it.t==="order")return `<div class="it"><p>${it.q}</p><div class="ordl">${v.map((m,i)=>`<div class="ordi ${done?(m===it.k[i]?"okb":"nob"):""}"><b>${i+1}</b><span>${D[m].n}</span>${done?"":`<button type="button" data-up="${i}" ${i===0?"disabled":""} aria-label="вгору">↑</button><button type="button" data-dn="${i}" ${i===v.length-1?"disabled":""} aria-label="вниз">↓</button>`}</div>`).join("")}</div>${done&&v.join()!==it.k.join()?`<span class="fix">✓ ${it.k.map(m=>D[m].n).join(" → ")}</span>`:""}</div>`;
+  if(it.t==="ch"||it.t==="hyp"){const k=key(it);return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>{const c=done&&it.t==="ch"?(v===i?(i===k?"ok":"no"):(i===k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done?"disabled":""}>${esc(it.o[i])}</button>`}).join("")}</div></div>`}
+  if(it.t==="gap")return `<div class="it"><span class="ln">${it.pre} <select class="s ${done?(v===it.k?"ok-f":"no-f"):""}" data-id="${it.id}" ${done?"disabled":""} aria-label="пропуск"><option value="">— обери —</option>${it.ord.map(i=>`<option value="${i}" ${v===i?"selected":""}>${esc(it.o[i])}</option>`).join("")}</select> ${it.post}${done&&v!==it.k?` <span class="fix">✓ ${esc(it.o[it.k])}</span>`:""}</span></div>`;
+  if(it.t==="txt")return `<div class="it"><p>${it.q}</p><textarea data-id="${it.id}" maxlength="600" ${done?"disabled":""}>${esc(v||"")}</textarea></div>`;return ""}
+const secPts=s=>s.items.reduce((a,b)=>a+(b.pts||0),0);
+function R(i){const s=S[i];let n=$(s.id);if(!n){n=document.createElement("section");n.id=s.id;$("sts").appendChild(n)}
+  const done=!!DONE[s.id],open=i<=CUR,simOk=!s.sim||SIMOK[s.sim];
+  n.className="st"+(done?" done":open?"":" lock");
+  const head=`<header><span class="no">${s.no}</span><h2>${s.title}</h2>${s.pts?`<span class="pts">${done?fmt(SC[s.id])+" / ":""}${fmt(s.pts)} б.</span>`:""}</header>`;
+  if(!open){n.innerHTML=head+`<div class="lockmsg">🔒 Відкриється після попереднього етапу.</div>`;return}
+  const oldLab=n.querySelector(".lab");
+  n.innerHTML=head+`<div class="sb">${s.body()}${s.items.length?(simOk||done?`<div class="tasks"><span class="tt">✍️ Завдання</span>${s.items.map(it=>itemHTML(it,done)).join("")}</div>${done?`<div class="fb ${SC[s.id]===secPts(s)?"ok":"info"}">+${fmt(SC[s.id])} б. з ${fmt(secPts(s))}</div>`:`<div class="row"><button class="btn green" type="button" data-chk="${i}">Перевірити</button></div><div id="w_${s.id}"></div>`}`:`<p class="req">✍️ Завдання з'являться після виконання досліду.</p>`)
+    :(done?"":`<div class="row"><button class="btn" type="button" data-next="${i}">${s.next}</button></div>`)}</div>`;
+  const newLab=n.querySelector(".lab");if(oldLab&&newLab)newLab.replaceWith(oldLab);
+  wire(n,i,done)}
+function wire(n,i,done){
+  const on=(id,f)=>{const b=n.querySelector("#"+id);if(b)b.onclick=f};on("mixB",startMix);on("bakeB",startBake);on("pourB",pour4);on("splB",splint);
+  const nx=n.querySelector("[data-next]");if(nx)nx.onclick=()=>{DONE[S[i].id]=true;SC[S[i].id]=0;CUR=i+1;R(i);R(i+1);upd();$(S[i+1].id).scrollIntoView({behavior:"smooth",block:"start"})};
+  if(done)return;
+  n.querySelectorAll("button.op").forEach(b=>b.onclick=()=>{saveTxt(n);U[b.dataset.id]=+b.dataset.v;b.parentNode.querySelectorAll(".op").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  n.querySelectorAll("select[data-id]").forEach(x=>x.onchange=()=>{U[x.dataset.id]=x.value===""?undefined:+x.value});
+  n.querySelectorAll("select[data-eq]").forEach(x=>x.onchange=()=>{U[x.dataset.eq]=x.value||undefined});
+  n.querySelectorAll("input[data-num]").forEach(x=>x.oninput=()=>{U[x.dataset.num]=x.value});
+  n.querySelectorAll("textarea[data-id]").forEach(x=>x.oninput=()=>{U[x.dataset.id]=x.value});
+  const mv=(a,b)=>{saveTxt(n);const o=U.ord;[o[a],o[b]]=[o[b],o[a]];R(i)};
+  n.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>mv(+b.dataset.up,+b.dataset.up-1));
+  n.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
+  const c=n.querySelector("[data-chk]");if(c)c.onclick=()=>check(i)}
+function saveTxt(n){n.querySelectorAll("textarea[data-id]").forEach(x=>U[x.dataset.id]=x.value)}
+function check(i){const s=S[i],n=$(s.id);saveTxt(n);
+  const empty=s.items.filter(it=>it.t==="eq"?!blanks(it).every(i=>U[it.id+"_"+i]):it.t==="num"?isNaN(num(U[it.id])):it.t==="order"?false:it.t==="txt"?String(U[it.id]||"").trim().length<15:U[it.id]==null).length;
+  if(empty){$("w_"+s.id).innerHTML=`<div class="fb bad">Виконай усі завдання${s.items.some(x=>x.t==="txt")?" (рефлексія — хоча б кілька речень)":""}. Не виконано: ${empty}.</div>`;return}
+  let sc=0;s.items.forEach(it=>{let p=0;
+    if(it.t==="eq"){const bl=blanks(it);p=bl.filter(i=>U[it.id+"_"+i]===it.p[i].k).length/bl.length*it.pts}
+    else if(it.t==="num")p=Math.abs(num(U[it.id])-it.k)<=it.tol?it.pts:0;
+    else if(it.t==="hyp")p=0;
+    else if(it.t==="order"){p=U[it.id].filter((m,k)=>m===it.k[k]).length/it.k.length*it.pts}
+    else if(it.t==="txt")p=it.pts;else p=U[it.id]===key(it)?it.pts:0;
+    WR[it.id]=p<it.pts;sc+=p});
+  SC[s.id]=Math.round(sc*4)/4;DONE[s.id]=true;if(i<S.length-1){CUR=i+1;R(i);R(i+1)}else{R(i);fin()}upd()}
+const total=()=>Object.values(SC).reduce((a,b)=>a+b,0);
+function upd(){$("score").textContent=fmt(total());const n=S.filter(s=>DONE[s.id]).length;$("progI").style.width=n/S.length*100+"%"}
+/* ---------- здача ---------- */
+let ME={},sent=false,SELF="";
+function fin(){const n=document.createElement("section");n.className="st done";n.id="fin";const sc=total();
+  n.innerHTML=`<header><span class="no">★</span><h2>Результат і здача</h2></header><div class="sb"><div class="row"><span>Результат: <span class="final">${fmt(sc)}</span> / 12</span></div>
+   <span class="lbl">Як ти оцінюєш свою роботу?</span><div class="self" id="self"><button type="button" data-v="🟢 Усе зрозумів(ла), можу пояснити">🟢 Можу пояснити іншим</button><button type="button" data-v="🟡 Зрозумів(ла), але дещо плутаю">🟡 Дещо плутаю</button><button type="button" data-v="🔴 Потрібна допомога">🔴 Потрібна допомога</button></div>
+   <div class="row"><button class="btn green" type="button" id="submit">Надіслати вчителю</button></div><div id="sendMsg"></div></div>`;
+  $("sts").appendChild(n);n.querySelectorAll("#self button").forEach(b=>b.onclick=()=>{SELF=b.dataset.v;n.querySelectorAll("#self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("submit").onclick=send;setTimeout(()=>n.scrollIntoView({behavior:"smooth",block:"start"}),80)}
+const ans=it=>it.t==="eq"?eqText(it,(x,i)=>U[it.id+"_"+i]||"?"):it.t==="num"?`${it.lab} ${U[it.id]} ${it.u}`:it.t==="order"?U[it.id].map(m=>D[m].n).join(" > "):U[it.id]==null?"—":(it.lab?it.lab+" ":"")+it.o[U[it.id]];
+async function send(){const box=$("sendMsg");if(sent)return;if(!SELF){box.className="msg bad";box.textContent="Обери самооцінку.";return}
+  $("submit").disabled=true;box.className="msg info";box.textContent="Надсилаю…";const sc=total();const awayMs=AC.awayMs+(AC.leftAt?Date.now()-AC.leftAt:0);
+  const rec={name:ME.name,cls:ME.cls,score:sc,max:12,ts:{".sv":"timestamp"},parts:S.filter(s=>s.pts).map(s=>SC[s.id]).join(" "),
+    qs:S.filter(s=>s.pts).map(s=>`${s.title}: `+s.items.filter(it=>it.t!=="txt").map(it=>it.t==="hyp"?"Гіпотеза "+ans(it):(WR[it.id]?"✗ ":"✓ ")+ans(it)).join("; ")).join(" | "),
+    refl:String(U.f4||"").slice(0,600),self:SELF,away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
+    sent=true;box.className="msg ok";box.textContent=`✓ Роботу отримано вчителем: ${fmt(sc)} / 12. Молодець!`}
+  catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
+$("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value;if(nm.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:nm.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();CUR=0;R(0)};
+window.addEventListener("beforeunload",e=>{if(AC.t0&&!sent){e.preventDefault();e.returnValue=""}});
+S.forEach((s,i)=>R(i));
+</script>
+</body>
+</html>
