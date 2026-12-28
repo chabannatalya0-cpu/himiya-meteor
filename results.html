@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"org9",date:"2026-12-29",cls:"9",url:"org9.html",type:"Інтерактивний аркуш",label:"9 кл. · § 16 Справа про життєву силу",title:"Інтерактивний аркуш «Справа про життєву силу» — органічна хімія та органічні речовини (9 клас, § 16)",subject:"Хімія · 9 клас · органічні речовини"},
   {id:"nd7rozp8",date:"2026-12-29",cls:"8",url:"nd7rozp8.html",type:"Навчальне дослідження",label:"8 кл. · НД №7 Розпушувальна дія CO₂",title:"Навчальне дослідження № 7 «Досліджуємо розпушувальну дію вуглекислого газу» (8 клас)",subject:"Хімія · 8 клас · вуглекислий газ"},
   {id:"adsorb11",date:"2026-12-07",cls:"11",url:"adsorbtsiya.html",type:"Віртуальна лабораторія",label:"Адсорбція · симуляція",title:"Віртуальна лабораторія «Адсорбція»",subject:"Хімія · адсорбція, активоване вугілля"},
   {id:"gidrogen11",date:"2026-12-07",cls:"11",url:"gidrogen11.html",type:"Робочий аркуш",label:"11 кл. · Сполуки неметалів з Гідрогеном",title:"Робочий аркуш «Сполуки неметалічних елементів з Гідрогеном. Особливості водних розчинів» (11 клас)",subject:"Хімія · 11 клас · неметали"},
@@ -369,7 +370,7 @@ function render(){
         <div><b>Самооцінка</b>${esc(x.reflection||"—")}</div></div></details></td>
       <td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="7" class="muted">Ще ніхто не здав роботу. Коли учні натиснуть «Здати роботу», вони з\'являться тут.</td></tr>';
-  } else if(work.id==="nd8voden"||work.id==="nd6akt8"||work.id==="nd7rozp8"||work.id==="nd10exp9"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){
+  } else if(work.id==="nd8voden"||work.id==="nd6akt8"||work.id==="nd7rozp8"||work.id==="org9"||work.id==="nd10exp9"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
     const miss={};best.forEach(x=>(x.qs||"").split(" | ").forEach(t=>{const nm=t.split(":")[0];miss[nm]=(miss[nm]||0)+((t.match(/✗/g)||[]).length)}));
@@ -377,7 +378,7 @@ function render(){
     const hm=Object.entries(miss).filter(([n,v])=>v>0).sort((a,b)=>b[1]-a[1]);
     $("hard").innerHTML=hm.length?hm.map(([n,v])=>`<span class="chip">${esc(n)} <small>${v} пом.</small></span>`).join(""):'<span class="muted">Помилок немає 🎉</span>';
     const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>${work.id==="nd7rozp8"?"Безпека / Дослід I / Рівняння / Дослід II / Аналіз / Висновки":work.id==="nd10exp9"?"Небезпеки / Задача 1 / Задача 2 / Задача 3 / Висновки":work.id==="nemet11ovr"?"Місії 1–5":work.id==="spyrty10"?"Місії 1–6":work.id==="soli8"?"Склад / Формули / Назви / Розчинність / Навколо нас / Висновки":"Ризики / I / II / III / IV / Висновки"}</th><th>Самостійність</th><th>Самооцінка</th><th>Рефлексія</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th>${work.id==="org9"?"Історія / Органічна чи ні / MolView / Ланцюги / Порівняння / Метан / Вирок":work.id==="nd7rozp8"?"Безпека / Дослід I / Рівняння / Дослід II / Аналіз / Висновки":work.id==="nd10exp9"?"Небезпеки / Задача 1 / Задача 2 / Задача 3 / Висновки":work.id==="nemet11ovr"?"Місії 1–5":work.id==="spyrty10"?"Місії 1–6":work.id==="soli8"?"Склад / Формули / Назви / Розчинність / Навколо нас / Висновки":"Ризики / I / II / III / IV / Висновки"}</th><th>Самостійність</th><th>Самооцінка</th><th>Рефлексія</th><th>Відповіді</th><th data-k="ts">Коли</th></tr>`;
     $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
       const warn=(x.away||0)>=3||(x.paste||0)>0;
       const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · час: ${mm(x.durSec)}`;
@@ -1258,7 +1259,7 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.m?x.m.mark:"",x.m?x.m.sum:"",x.m?x.m.n:0,...Q.map((q,i)=>x.gr[i]??""),...Q.map((q,i)=>(x.ans||[])[i]||""),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",t(x)]))}
   else if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Почав","Завершив","Тривалість, хв","Виходів","Поза тестом, с","Перезавантажень","Статус"]].concat(sessions().map(r=>[r.name,r.cls,t(r.start),t(r.end),r.minutes??"",r.exits,r.away,r.reloads,!r.end?"не завершив":r.reason==="timeout"?"час вийшов":"завершив"]));}
-  else if(work.id==="nd8voden"||work.id==="nd6akt8"||work.id==="nd7rozp8"||work.id==="nd10exp9"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
+  else if(work.id==="nd8voden"||work.id==="nd6akt8"||work.id==="nd7rozp8"||work.id==="org9"||work.id==="nd10exp9"||work.id==="soli8"||work.id==="spyrty10"||work.id==="nemet11ovr"){lines=[["Учень","Клас","Бали (з 12)","Етапи","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Рефлексія","Відповіді","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.refl,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="diag7elem"||work.id==="diag8gaz"||work.id==="kr10vugl"){lines=[["Учень","Клас","Бали (з 12)","Рівні 1–4","Уміння (%) і самооцінка","Збіг самооцінки (з 5)","Час вийшов","Виходів","Поза сторінкою, с","Тривалість, с","Відповіді","Дата"]]
     .concat(out.map(x=>{const a=x.away||0,t=x.awaySec||0,pen=x.pen!=null?x.pen:Math.max(a>=10?3:a>=6?2:a>=3?1:0,t>360?3:t>180?2:t>=60?1:0)+((x.paste||0)>0?1:0);return [x.name,x.cls,(work.id==="diag7elem"||work.id==="diag8gaz")?(x.adj!=null?x.adj:Math.max(0,x.score-pen))+" (за відповіді "+x.score+", −"+pen+")":x.score,x.parts,x.skills,x.selfMatch,x.timeUp?"так":"ні",a,t,x.durSec||"",x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]}))}
