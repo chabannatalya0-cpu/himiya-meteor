@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Печера трьох хранителів · 7 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Podkova:wght@700&family=Golos+Text:wght@500;600;700;800&display=swap">
+<style>
+/* Печера: кожну залу витесано з іншого мінералу — малахіт, бурштин, аметист. Єдиний «гучний» елемент — кам'яний хранитель. */
+:root{color-scheme:dark;--ink:#0a1620;--cream:#fff6dc;--gold:#ffd45e;--ok:#5ee08f;--bad:#ff7d6b;
+  --f-d:"Podkova","Golos Text",system-ui,sans-serif;--f-b:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.h1{--wall:#123c3f;--wall2:#0b2830;--st:#2a9a75;--st2:#1b6f58;--st3:#0f4a40;--lt:#7fe3b8;--glow:#59f0d0}
+.h2{--wall:#4a2340;--wall2:#2c1330;--st:#dd9430;--st2:#b06a1c;--st3:#74400f;--lt:#ffd789;--glow:#fff0a0}
+.h3{--wall:#262a66;--wall2:#161842;--st:#8a68db;--st2:#6646b4;--st3:#412a80;--lt:#cdb9ff;--glow:#8ff0ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:var(--f-b);font-weight:500;font-size:16px;line-height:1.4;color:var(--cream);background:var(--wall2);-webkit-user-select:none;user-select:none;overflow-x:hidden}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit}
+#wall{position:fixed;inset:0;z-index:-1;background:var(--wall2)}#wall svg{width:100%;height:100%;display:block}
+.cave{min-height:100dvh;display:flex;flex-direction:column;gap:10px;max-width:1240px;margin:0 auto;
+  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+/* верх */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-family:var(--f-d);font-weight:700;font-size:24px;margin:0;line-height:1.1}
+.gems{display:flex;gap:6px}
+.gem{width:26px;height:26px}.gem path{fill:rgba(0,0,0,.35);stroke:rgba(255,246,220,.45);stroke-width:2}
+.gem.on path{fill:var(--c);stroke:#fff}.gem.cur path{stroke:var(--gold);stroke-width:3}
+.sp{flex:1}
+.snd{padding:6px 9px;line-height:0}.snd svg{width:24px;height:24px}.snd[aria-pressed=false] .wv{display:none}.snd[aria-pressed=true] .mx{display:none}
+.pts{font-weight:700;font-variant-numeric:tabular-nums}.pts b{font-family:var(--f-d);font-weight:700;font-size:25px;color:var(--gold)}
+.tool{border:2px solid rgba(255,246,220,.35);background:rgba(10,22,32,.55);border-radius:10px;padding:7px 13px;cursor:pointer;font-weight:700;font-size:15px}
+.tool:hover{border-color:var(--gold)}
+/* мова хранителя */
+.say{background:rgba(6,13,20,.9);border-radius:16px;padding:12px 20px;text-align:center;min-height:62px;display:flex;flex-direction:column;justify-content:center;font-weight:600;font-size:18px;line-height:1.35;border-bottom:4px solid var(--glow);width:min(860px,100%);margin:0 auto}
+.say.ok{border-color:var(--ok)}.say.bad{border-color:var(--bad)}
+.say b{color:var(--gold);font-weight:800}.say.bad b.w{color:var(--bad)}.say.ok b.w{color:var(--ok)}
+/* сцена */
+.stage{flex:1;display:grid;gap:16px;align-items:center;min-height:0}
+.a1,.a2{grid-template-columns:250px minmax(0,1fr) 250px}
+.a3{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.guard{position:relative;border:0;background:none;padding:0;display:block;margin:0 auto;width:min(100%,calc(47dvh*1.13),470px);cursor:default;border-radius:40px}
+.guard svg{width:100%;height:auto;display:block;overflow:visible}
+.guard[data-drop]{cursor:pointer}
+.guard.near .mouthglow{opacity:1}.guard.near{filter:drop-shadow(0 0 22px var(--glow))}
+.guard.yes{animation:nod .55s}.guard.no{animation:shake .5s}
+@keyframes nod{30%{transform:translateY(9px)}60%{transform:translateY(-3px)}}
+@keyframes shake{20%{transform:translateX(-11px) rotate(-1.2deg)}45%{transform:translateX(10px) rotate(1.2deg)}70%{transform:translateX(-6px)}}
+.eye{transition:fill .25s}.guard.no .eye{fill:#ff6a52}.guard.yes .eye{fill:#eaffb0}
+.pup{transition:transform .12s linear}
+.lid{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 0;animation:blink 6s infinite}
+@keyframes blink{0%,95.5%,100%{transform:scaleY(0)}97%,98%{transform:scaleY(1)}}
+.slab{transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.open .slab{transform:translateY(-150px)}
+.mouthglow{opacity:.35;transition:opacity .3s}
+.exitlight{opacity:0;transition:opacity 1s .5s}.door .exitlight{opacity:1}
+.enter{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap}
+.btn{font-family:var(--f-d);font-weight:700;font-size:20px;border:0;border-radius:12px;padding:12px 24px;cursor:pointer;color:#2b1a00;background:var(--gold);box-shadow:0 5px 0 #b37a10}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b37a10}.btn[disabled]{opacity:.45;cursor:default}
+.btn.alt{background:#e4eef0;box-shadow:0 5px 0 #7f9aa0;color:#10242b}
+.pulse{animation:pl 1.5s infinite}@keyframes pl{50%{box-shadow:0 5px 0 #b37a10,0 0 0 9px rgba(255,212,94,.28)}}
+/* кам'яні плити */
+.plates{display:flex;flex-direction:column;gap:12px}
+.plate{position:relative;text-align:left;width:100%;border:0;padding:11px 14px;background:linear-gradient(160deg,var(--st2),var(--st3));clip-path:polygon(5% 0,97% 0,100% 14%,98% 90%,93% 100%,3% 98%,0 84%,1% 12%);opacity:.72}
+.plate h2{font-family:var(--f-d);font-weight:700;font-size:21px;margin:0 0 7px;line-height:1.1}
+.plate.cur{opacity:1;background:linear-gradient(160deg,var(--st),var(--st2))}.plate.cur h2{color:var(--gold)}
+.h2 .plate.cur{background:linear-gradient(160deg,var(--st2),var(--st3))}
+.plate.done{opacity:1}.plate.near{filter:brightness(1.35)}
+.slots{display:flex;gap:7px}
+.slot{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.36);box-shadow:inset 0 3px 5px rgba(0,0,0,.55);overflow:hidden;flex:none;display:grid;place-items:center}
+.slot svg{width:100%;height:100%;display:block}.slot.f{background:radial-gradient(circle at 40% 30%,#f7efd9,#cbb684);box-shadow:0 0 0 2px var(--gold)}
+.mp{cursor:pointer;opacity:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:62px;color:inherit}
+.mp h2{margin:0}.mp small{font-size:15px;font-weight:700;display:block;font-variant-numeric:tabular-nums}
+.mp .slot{width:48px;height:48px;border-radius:10px}.mp .slot.f{background:none;box-shadow:none}
+/* сувій */
+.scrollhint{border:0;background:none;cursor:pointer;width:100%;display:block;padding:0;text-align:center}
+.scrollhint svg{width:min(190px,100%);display:block;margin:0 auto;transition:transform .2s}.scrollhint:hover svg{transform:rotate(-2deg) scale(1.03)}
+.scrollhint span{display:block;margin-top:6px;font-weight:700;text-wrap:balance}
+/* підлога */
+.floor{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;padding:12px 10px 6px;min-height:146px;align-content:center}
+.item{border:0;background:none;padding:0;width:112px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:grab;touch-action:none;color:inherit;border-radius:14px}
+.item .p{width:92px;height:92px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#f7efd9,#cbb684);box-shadow:0 0 0 4px var(--st3),0 0 0 6px var(--lt),0 10px 12px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s;pointer-events:none}
+.item .p svg{display:block;width:100%;height:100%}
+.item .n{font-weight:700;font-size:15.5px;line-height:1.12;text-align:center;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);pointer-events:none}
+.item:hover .p{transform:translateY(-4px)}
+.item.sel .p{box-shadow:0 0 0 4px var(--gold),0 0 22px 6px rgba(255,212,94,.65);transform:translateY(-6px)}
+.item.err .p{opacity:.55}.item.err .n::after{content:"";display:block}
+.item.drag{opacity:.25}
+.ghost{position:fixed;z-index:60;pointer-events:none;left:0;top:0;width:112px;transform:translate(-50%,-50%);filter:drop-shadow(0 12px 12px rgba(0,0,0,.5))}
+.item.eat{animation:eat .4s forwards}@keyframes eat{to{transform:scale(0) rotate(40deg);opacity:0}}
+.floor.sm{gap:10px 8px}.sm .item{width:96px}.sm .item .p{width:74px;height:74px}.sm .item .n{font-size:14.5px}
+.item.cube .p{border-radius:0;overflow:visible;background:none;box-shadow:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+.item.cube.sel .p{filter:drop-shadow(0 0 12px var(--gold))}
+.empty{width:112px;height:118px;display:grid;place-items:center;color:rgba(255,246,220,.6);font-weight:700;font-size:14px;text-align:center}
+.card{background:rgba(6,13,20,.88);border-radius:18px;padding:16px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:900px;margin:auto}
+.card p{margin:0;flex:1;min-width:240px;font-size:17px}
+/* терези */
+.scale{position:relative;border:0;background:none;padding:0;width:100%;cursor:pointer;color:inherit;display:block}
+.scale svg.sc{width:100%;display:block;overflow:visible}
+.scale .on{position:absolute;left:50%;bottom:11%;transform:translateX(-50%)}
+.scale .on .item{width:92px}.scale .on .item .p{width:80px;height:80px}.scale .on .n{display:none}
+.scale.near svg{filter:drop-shadow(0 0 14px var(--glow))}
+.read{font-family:var(--f-d);font-weight:700;font-size:32px;fill:#fff3bd}
+/* ланцюг */
+.chain{background:rgba(6,13,20,.72);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.links{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;align-items:start;gap:4px}
+.arrow{align-self:start;margin-top:38px}.arrow svg{width:100%;display:block}
+.link{border:0;background:none;padding:0;color:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;text-align:center;border-radius:14px}
+.link .hole{width:104px;height:104px;border-radius:50%;background:rgba(0,0,0,.45);box-shadow:inset 0 5px 10px rgba(0,0,0,.7),0 0 0 4px var(--st2);overflow:hidden;display:grid;place-items:center;font-family:var(--f-d);font-weight:700;font-size:46px;color:var(--lt)}
+.link .hole svg{width:100%;height:100%;display:block}.link.f .hole{background:radial-gradient(circle at 40% 30%,#f7efd9,#cbb684);box-shadow:0 0 0 4px var(--gold)}
+.link.near .hole{box-shadow:0 0 0 5px var(--glow),0 0 26px var(--glow)}
+.link .r{font-family:var(--f-d);font-weight:700;font-size:19px;color:var(--lt);line-height:1}.link .v{font-weight:800;font-size:17px;line-height:1.15}
+.runes{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:600;font-size:15px;justify-content:center;min-height:22px}
+.runes span b{color:var(--gold)}
+/* вікна */
+.ov{position:fixed;inset:0;z-index:70;background:rgba(4,10,18,.72);display:flex;padding:16px;overflow:auto}
+.box{margin:auto;width:min(680px,100%);background:#10242e;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:16px;border-top:7px solid #2a9a75}
+.box h2{font-family:var(--f-d);font-weight:700;font-size:clamp(28px,6vw,40px);margin:0;line-height:1.05;color:var(--gold)}
+.box p{margin:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.three div{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.three .slot{width:64px;height:64px}
+.three b,.defs b{font-family:var(--f-d);font-weight:700;font-size:21px;color:#8fe9c4;line-height:1.1}
+.three div:nth-child(2) b,.defs div:nth-child(2) b{color:#ffc46b}.three div:nth-child(3) b,.defs div:nth-child(3) b{color:#c9b5ff}
+.defs{display:flex;flex-direction:column;gap:14px}.defs div{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:start}.defs .slot{width:64px;height:64px;grid-row:span 2}
+.f2{display:grid;grid-template-columns:1fr 150px;gap:12px}
+label{font-weight:700;display:flex;flex-direction:column;gap:5px}
+input[type=text],select,textarea{font:inherit;font-size:17px;padding:11px 13px;border-radius:10px;border:2px solid #4d6d78;background:#0a1620;color:var(--cream);width:100%}
+textarea{min-height:78px;resize:vertical}
+.msg{font-weight:700;margin:0}.msg.bad{color:#ff9c8d}.msg.ok{color:var(--ok)}
+.note{font-size:14.5px;color:#b9cdd3}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* підсумок */
+.fin{width:min(860px,100%);margin:auto;background:rgba(6,13,20,.9);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.fin h2{font-family:var(--f-d);font-weight:700;font-size:clamp(26px,5vw,38px);margin:0;color:var(--gold);line-height:1.1}
+.big{font-family:var(--f-d);font-weight:700;font-size:clamp(54px,12vw,84px);line-height:.95;color:#fff}.big small{font-size:.45em;color:var(--lt)}
+.halls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.halls div{padding:10px 14px;border-left:6px solid var(--c);background:rgba(255,255,255,.06);font-weight:600;font-size:15px}.halls b{display:block;font-family:var(--f-d);font-weight:700;font-size:25px}
+.rep{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.self{display:flex;gap:10px;flex-wrap:wrap}.self button{border:2px solid #4d6d78;background:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+.self button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1a00}
+.fin h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#0a1620;border:2px solid var(--gold);font-weight:700;border-radius:12px;padding:9px 16px;max-width:calc(100% - 32px);text-align:center}
+.spark{position:fixed;z-index:65;width:11px;height:11px;pointer-events:none;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (max-width:1020px){.a1,.a2{grid-template-columns:210px minmax(0,1fr) 190px}.slot{width:38px;height:38px}}
+@media (max-width:760px){
+  .cave{gap:8px;padding-left:10px;padding-right:10px}
+  .top{gap:8px 10px}.top h1{font-size:19px;flex:1 1 70%;order:-2}.snd{order:-1}.gem{width:22px;height:22px}.tool{padding:5px 10px;font-size:14px}
+  .tool.snd{padding:3px 7px}.pts b{font-size:22px}.say{font-size:16px;padding:9px 12px;border-radius:12px;min-height:80px}
+  .stage{gap:10px;flex:none}
+  .a1{grid-template-columns:1fr}.a1 .guard{order:-1;width:min(66vw,250px)}.a1 .side{display:none}
+  .a1 .plates{flex-direction:row;gap:6px}.a1 .plate{padding:8px 9px}.a1 .plate h2{font-size:15px;margin-bottom:5px}
+  .a1 .slots{gap:3px;flex-wrap:wrap}.a1 .slot{width:22px;height:22px}
+  .a2{grid-template-columns:1fr 1fr}.a2 .plates{grid-column:1/-1;order:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}.a2 .guard{order:1;width:100%;max-width:190px}.a2 .side{order:2}
+  .a2 .plate{padding:7px 10px;min-height:56px}.a2 .plate h2{font-size:18px}
+  .a3{grid-template-columns:1fr}.a3 .guard{width:min(44vw,170px)}
+  .chain{padding:12px 8px}.link .hole{width:78px;height:78px;font-size:34px}.arrow{margin-top:27px}.links{grid-template-columns:1fr 20px 1fr 20px 1fr}.link .v{font-size:15px}.link .r{font-size:14.5px;white-space:nowrap}
+  .floor{gap:10px 4px;padding:6px 0;min-height:0}
+  .item,.sm .item{width:23.5%;max-width:104px}.item .p,.sm .item .p{width:72px;height:72px}.item .n,.sm .item .n{font-size:13.5px}
+  .floor.sm{gap:8px 4px}.sm .item .p{width:62px;height:62px}.runes .dn{display:none}
+  .empty{width:23.5%;height:96px;font-size:12px}
+  .three{grid-template-columns:1fr}.three div{display:grid;grid-template-columns:52px 1fr;gap:0 12px}.three .slot{width:52px;height:52px;grid-row:span 2}
+  .f2{grid-template-columns:1fr}.box,.fin{padding:18px}.halls{grid-template-columns:1fr}
+  .enter .btn,.btn{font-size:18px;padding:10px 18px}
+}
+@media (max-height:700px) and (min-width:761px){.item .p{width:78px;height:78px}.floor{min-height:124px;padding-top:6px}.say{min-height:54px;padding:8px 18px;font-size:17px}.plates{gap:8px}.cave{gap:7px}.mp{min-height:54px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="h1">
+<div id="wall"></div>
+<div class="cave">
+  <header class="top"><h1 id="hname">Печера трьох хранителів</h1><div class="gems" id="gems"></div><span class="sp"></span><span class="pts">Бали: <b id="pts">0</b></span>
+    <button class="tool" type="button" id="bScroll">Сувій § 11</button><button class="tool snd" type="button" id="bSnd" aria-pressed="true" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor" stroke-linejoin="round"/><path class="wv" d="M16.5 8.5a5 5 0 010 7M19 5.5a9 9 0 010 13"/><path class="mx" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></header>
+  <div class="say" id="say" aria-live="polite"></div>
+  <main class="stage a1" id="stage"></main>
+  <section class="floor" id="floor"></section>
+</div>
+
+<div class="ov" id="start"><div class="box">
+  <h2>Печера трьох хранителів</h2>
+  <p>Три кам'яні хранителі стережуть вихід. Кожен відчинить браму, якщо ти відрізниш тіло, матеріал і речовину.</p>
+  <div class="three" id="intro3"></div>
+  <div class="f2"><label>Прізвище та ім'я<input type="text" id="pname" maxlength="60" autocomplete="name" placeholder="Іваненко Олена"></label>
+    <label>Клас<select id="pcls"><option value="">обери</option><option>7-А</option><option>7-Б</option><option>Інший</option></select></label></div>
+  <p class="msg bad" id="startErr" hidden>Впиши прізвище, ім'я та обери клас.</p>
+  <div class="row"><button class="btn" type="button" id="bStart">Увійти до печери</button><button class="btn alt" type="button" id="bResume" hidden>Продовжити гру</button></div>
+  <p class="note">Предмети перетягуй. Можна й інакше: торкнись предмета, а потім місця, куди його покласти. У кожного свій набір завдань. Учитель бачить бали, помилки й виходи зі сторінки.</p>
+</div></div>
+
+<div class="ov" id="scr" hidden><div class="box" role="dialog" aria-label="Сувій">
+  <h2>Сувій § 11</h2>
+  <div class="defs" id="defs"></div>
+  <p>Назви матеріалу й речовини інколи збігаються: мідний дріт виготовлено з матеріалу «мідь», і речовина теж мідь.</p>
+  <p class="note">Багато газів, як-от кисень чи водень, безбарвні. Колір на малюнках у грі умовний.</p>
+  <div class="row"><button class="btn" type="button" id="bClose">Згорнути сувій</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* ---------- малюнки (усі намальовані кодом) ---------- */
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const fill=c=>`<rect width="100" height="100" fill="${c}"/>`;
+const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const f1=x=>Math.round(x*10)/10;
+function spots(seed,n,cols,r0,r1,op=1){const r=rnd(seed);return times(n,()=>`<circle cx="${f1(r()*100)}" cy="${f1(r()*100)}" r="${f1(r0+r()*(r1-r0))}" fill="${cols[Math.floor(r()*cols.length)]}" opacity="${op}"/>`)}
+function shards(seed,n,cols,a,b){const r=rnd(seed);return times(n,()=>{const x=r()*100,y=r()*100,s=a+r()*(b-a),t=r()*360,c=Math.floor(r()*cols.length);
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(t)}) scale(${f1(s/10)})"><path d="M-8-3L0-9 8-4 7 6-1 9-8 4Z" fill="${cols[c]}"/><path d="M-8-3L0-9 1-1-8 4Z" fill="#fff" opacity=".38"/><path d="M1-1L8-4 7 6-1 9Z" fill="#000" opacity=".12"/></g>`})}
+function cubes(seed,n,cols,a,b){const r=rnd(seed);return times(n,()=>{const x=r()*100,y=r()*100,s=a+r()*(b-a);
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r()*50-25)}) scale(${f1(s/10)})"><path d="M0-8L8-4 8 5 0 9-8 5-8-4Z" fill="${cols[1]}"/><path d="M0-8L8-4 0 0-8-4Z" fill="${cols[0]}"/><path d="M0 0L8-4 8 5 0 9Z" fill="${cols[2]}"/></g>`})}
+function gas(bg,cols,seed){const r=rnd(seed);return fill(bg)+times(16,i=>`<ellipse cx="${f1(r()*100)}" cy="${f1(r()*100)}" rx="${f1(16+r()*22)}" ry="${f1(7+r()*11)}" transform="rotate(${f1(r()*50-25)} 50 50)" fill="${cols[i%cols.length]}" opacity=".3"/>`)+
+  times(5,i=>`<path d="M-5 ${16+i*18}q18-13 36 0t36 0 36 0" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/>`)}
+const wavy=(n,step,amp,col,w,op=1)=>times(n,i=>`<path d="M-4 ${i*step}q13-${amp} 27 0t27 0 27 0 27 0" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`);
+
+const PIC={
+/* тіла */
+tsvyakh:`<g transform="rotate(35 50 50)"><rect x="35" y="9" width="30" height="9" rx="3" fill="#7f8c9c"/><path d="M45 18h10v56l-5 16-5-16z" fill="#9dabba"/><path d="M45 18h4v62l-4-6z" fill="#dfe6ee"/></g>`,
+vaza:`<path d="M36 14h28c0 15-7 17-7 26s17 14 17 31c0 12-11 18-24 18s-24-6-24-18c0-17 17-22 17-31s-7-11-7-26z" fill="#8fd6e4" fill-opacity=".72" stroke="#3b8ba3" stroke-width="2.5"/><path d="M35 72c0-9 7-15 12-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><ellipse cx="50" cy="14" rx="14" ry="3.5" fill="#d8f4f9" stroke="#3b8ba3" stroke-width="2"/>`,
+myach:`<circle cx="50" cy="51" r="35" fill="#e23f35"/><path d="M16 41q34 16 68 0l1 15q-35 17-70 0z" fill="#fff"/><path d="M17 45q33 15 66 0" fill="none" stroke="#2456b8" stroke-width="3"/><path d="M27 34q7-12 20-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`,
+svichka:`<rect x="36" y="42" width="28" height="48" rx="4" fill="#fdf1cf"/><path d="M36 46c0-6 28-6 28 0v13c0 5-6 5-6 0v-5c0-4-6-4-6 0v13c0 5-7 5-7 0V54c0-4-5-4-5 0v4c0 3-4 3-4 0z" fill="#fffaf0"/><path d="M58 60v28h6V60z" fill="#e5cf95"/><path d="M50 43V33" stroke="#443" stroke-width="2.5"/><path d="M50 8c9 12 11 16 11 20a11 11 0 01-22 0c0-4 5-8 11-20z" fill="#ff9d1f"/><path d="M50 19c5 6 6 8 6 11a6 6 0 01-12 0c0-3 3-5 6-11z" fill="#fff2a0"/>`,
+rosa:fill("#4f9b3a")+`<path d="M-5 78Q50 60 106 18" stroke="#8fcb63" stroke-width="4" fill="none"/>${times(5,i=>`<path d="M${12+i*18} ${76-i*11}l-6 26M${12+i*18} ${76-i*11}l-22-17" stroke="#7dbb55" stroke-width="2.4"/>`)}<ellipse cx="54" cy="54" rx="26" ry="23" fill="#1f5c2a" opacity=".45"/><ellipse cx="52" cy="50" rx="25" ry="22" fill="#c9f1fb" opacity=".88"/><ellipse cx="55" cy="56" rx="18" ry="12" fill="#8edbf0" opacity=".8"/><ellipse cx="43" cy="42" rx="8" ry="5" fill="#fff" transform="rotate(-30 43 42)"/>`,
+liniyka:`<g transform="rotate(-28 50 50)"><rect x="4" y="37" width="92" height="26" rx="3" fill="#e2ad63"/><path d="M4 56q30-6 60 0t32 0M4 49q24 5 50 0t42 1" stroke="#c08a42" stroke-width="1.6" fill="none"/>${times(15,i=>`<path d="M${10+i*6} 37v${i%5?6:11}" stroke="#4b2f12" stroke-width="1.8"/>`)}</g>`,
+moneta:`<circle cx="52" cy="53" r="35" fill="#93651c"/><circle cx="50" cy="50" r="35" fill="#e6b84d"/><circle cx="50" cy="50" r="28" fill="none" stroke="#a97822" stroke-width="2.5"/><path d="M50 30l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#c58f2c"/><path d="M24 34q8-13 22-15" stroke="#fff3c4" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+chashka:`<ellipse cx="47" cy="82" rx="36" ry="7" fill="#d5e0ee"/><ellipse cx="47" cy="80" rx="36" ry="6" fill="#fff"/><path d="M70 40c20-3 19 25-4 24" fill="none" stroke="#fff" stroke-width="7"/><path d="M20 32h54c0 28-8 44-27 44S20 60 20 32z" fill="#fff"/><path d="M62 32h12c0 28-8 44-27 44 12-6 15-24 15-44z" fill="#d5e0ee"/><path d="M21 42q6 7 13 0t13 0 13 0 13 0" fill="none" stroke="#2456b8" stroke-width="3"/><circle cx="46" cy="57" r="5" fill="#2456b8"/><ellipse cx="47" cy="32" rx="27" ry="5" fill="#eef4fb"/>`,
+snizhynka:fill("#2c6fb7")+`<g stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none">${times(6,i=>`<path transform="rotate(${i*60} 50 50)" d="M50 50V13M50 25l-9-8M50 25l9-8M50 36l-8-7M50 36l8-7"/>`)}</g>`,
+klyuch:`<g transform="rotate(-40 50 50)"><circle cx="24" cy="50" r="15" fill="none" stroke="#c9952b" stroke-width="9"/><path d="M39 46h50v8H39z" fill="#c9952b"/><path d="M70 54h7v13h-7zM81 54h8v10h-8z" fill="#a97822"/><path d="M39 47h50" stroke="#f6dc92" stroke-width="2"/></g>`,
+probirka:`<g transform="rotate(24 50 50)"><path d="M38 12h24v62a12 12 0 01-24 0z" fill="#bfe8f2" fill-opacity=".8" stroke="#3b8ba3" stroke-width="2.6"/><rect x="33" y="8" width="34" height="7" rx="3.5" fill="#d8f4f9" stroke="#3b8ba3" stroke-width="2.4"/><path d="M44 22v48" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g>`,
+kaminets:`<path d="M14 66l8-28 24-16 27 7 15 27-12 20-34 6z" fill="#8d9199"/><path d="M22 38l24-16 27 7-20 14z" fill="#b9bdc4"/><path d="M53 43l20-14 15 27-22 2z" fill="#a2a6ae"/><path d="M53 43l13 15-6 22-18 2-28-16 8-28z" fill="#83878f"/><path d="M30 56l10 6M46 66l6 3" stroke="#6b6f77" stroke-width="2.5"/>`,
+dzvin:`<path d="M44 14a6 6 0 0112 0v5H44z" fill="none" stroke="#7c4a16" stroke-width="4"/><path d="M50 18c18 0 21 16 22 32 1 12 5 18 11 24H17c6-6 10-12 11-24 1-16 4-32 22-32z" fill="#b87a2c"/><path d="M40 22c-7 5-8 17-9 28-1 10-3 16-7 21h12c4-17-1-34 4-49z" fill="#e7b563"/><rect x="13" y="73" width="74" height="8" rx="4" fill="#8f5a1c"/><circle cx="50" cy="86" r="7" fill="#5f3a10"/><path d="M29 54h42" stroke="#8f5a1c" stroke-width="3"/>`,
+zoshyt:`<g transform="rotate(-8 50 50)"><rect x="24" y="14" width="56" height="74" rx="4" fill="#2a7d5f"/><rect x="20" y="12" width="56" height="74" rx="4" fill="#38a67e"/><path d="M20 16a4 4 0 014-4h6v74h-6a4 4 0 01-4-4z" fill="#236b51"/><rect x="38" y="25" width="30" height="20" rx="2" fill="#fff"/><path d="M42 32h22M42 38h15" stroke="#9ab" stroke-width="2.4"/></g>`,
+paket:`<path d="M22 34h56l6 54H16z" fill="#4aa3e0"/><path d="M22 34h16l-8 54H16z" fill="#8cccf4"/><path d="M34 36V24a8 8 0 0116 0v12M52 36V24a8 8 0 0116 0v12" fill="none" stroke="#2b7ab3" stroke-width="5"/><path d="M36 56q14 9 28 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 40l6 44" stroke="#2b7ab3" stroke-width="2" opacity=".6"/>`,
+kabluchka:`<ellipse cx="50" cy="54" rx="32" ry="30" fill="none" stroke="#b67d16" stroke-width="13"/><ellipse cx="50" cy="52" rx="32" ry="30" fill="none" stroke="#f4c542" stroke-width="10"/><path d="M24 38q9-14 24-16" stroke="#fff6cf" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+snihovyk:fill("#5fa6dc")+`<path d="M0 82h100v18H0z" fill="#eef7ff"/><circle cx="50" cy="70" r="24" fill="#fff"/><circle cx="50" cy="35" r="17" fill="#fff"/><path d="M58 84a24 24 0 0014-24 24 24 0 01-14 24z" fill="#c9deef"/><circle cx="44" cy="31" r="2.6" fill="#223"/><circle cx="57" cy="31" r="2.6" fill="#223"/><path d="M50 36l17 4-17 3z" fill="#ff8a1f"/><circle cx="50" cy="62" r="2.6" fill="#223"/><circle cx="50" cy="73" r="2.6" fill="#223"/><path d="M38 18h24l-3-13H41z" fill="#c23b34"/><rect x="33" y="16" width="34" height="5" rx="2" fill="#9c2a25"/>`,
+/* матеріали */
+sklo:fill("#a9dfe6")+`<path d="M-10 60L60-10h16L-10 76zM30 110L110 30v12L42 110zM-10 92L92-10h5L-10 97z" fill="#fff" opacity=".6"/><path d="M0 0h100v100H0z" fill="none" stroke="#3f9aa8" stroke-width="14" opacity=".5"/>`,
+huma:fill("#2a2c31")+times(7,i=>`<path d="M-6 ${i*17-6}l28 15 28-15 28 15 28-15" fill="none" stroke="#55595f" stroke-width="7"/><path d="M-6 ${i*17-9}l28 15 28-15 28 15 28-15" fill="none" stroke="#777c84" stroke-width="1.6"/>`),
+portselyana:fill("#f7fafd")+`<g fill="none" stroke="#2f62bd" stroke-width="3" stroke-linecap="round"><path d="M12 86c22-6 20-30 38-36s16-26 38-34"/><path d="M34 66c-12 2-18-6-18-14 10 0 17 4 18 14zM50 50c10 6 20 2 24-6-10-5-19-3-24 6zM64 34c-8-6-8-16-3-22 7 6 9 14 3 22z" fill="#8fb0ea"/></g><path d="M0 26L26 0h16L0 42z" fill="#dfe9f5"/>`,
+derevyna:fill("#c98b4a")+`<g fill="none" stroke="#8f5a26" stroke-width="2.6">${times(4,i=>`<ellipse cx="60" cy="48" rx="${7+i*8}" ry="${4+i*6}"/>`)}<path d="M-4 14q40 14 104-2M-4 28q18 8 26 20t-26 22M-4 88q44-14 108 2M104 30q-14 16 0 34"/></g><path d="M0 6q50 10 100 0" stroke="#e7b77d" stroke-width="3" fill="none"/>`,
+papir:fill("#f3ead6")+`<path d="M0 34q18 8 34 2t34 5 36-4v66H0z" fill="#e6d9bd"/><path d="M0 64q22-8 42 0t60-3v42H0z" fill="#fbf6ea"/>${spots(77,40,["#c9b88f","#d8c9a4"],.6,1.7)}<path d="M0 34q18 8 34 2t34 5 36-4M0 64q22-8 42 0t60-3" fill="none" stroke="#bda97c" stroke-width="1.6"/>`,
+plastmasa:fill("#25507c")+spots(31,46,["#ff5b4c","#ffcf3e","#37b6ff","#4fd06a","#ff8ad0","#f7f7f7"],7,11)+spots(32,34,["#fff"],1.6,2.6,.6),
+beton:fill("#9a9c9b")+spots(41,40,["#7c7f7e","#b8bab8","#6a6d6d","#c9c6bb"],3,8)+spots(43,60,["#5e6161","#d5d5d0"],.8,1.8),
+stal:fill("#a3b0bd")+times(34,i=>`<path d="M0 ${i*3}h100" stroke="${["#dbe4ec","#8b98a6","#b9c5d0","#77848f"][i*7%4]}" stroke-width="1.7" opacity=".8"/>`)+`<path d="M-10 70L70-10h26L-10 96z" fill="#fff" opacity=".32"/>`,
+bronza:fill("#9c6326")+spots(51,22,["#b97b34","#7d4b18","#c98d44"],8,16,.7)+spots(53,12,["#4f9484","#6fb3a0"],3,8,.75)+`<path d="M-10 44L44-10h18L-10 62z" fill="#ffdf9c" opacity=".3"/>`,
+shkira:fill("#7a4320")+(()=>{const r=rnd(61);let o="";for(let y=0;y<9;y++)for(let x=0;x<9;x++)o+=`<ellipse cx="${f1(x*13+(y%2)*6+r()*4-4)}" cy="${f1(y*12.5+r()*4-1)}" rx="${f1(5.2+r()*1.6)}" ry="${f1(4.6+r()*1.4)}" fill="#8f5429" stroke="#57290f" stroke-width="1.8"/>`;return o})()+`<path d="M-4 84q50-10 108 2" stroke="#f0d9a8" stroke-width="3.4" stroke-dasharray="9 6" fill="none"/>`,
+visk:fill("#e9a524")+(()=>{let o="";for(let y=-1;y<6;y++)for(let x=-1;x<6;x++){const cx=x*21+(y%2?10.5:0),cy=y*18.5+8;o+=`<path transform="translate(${cx} ${cy})" d="M0-11L9.6-5.5 9.6 5.5 0 11-9.6 5.5-9.6-5.5Z" fill="#f8c94f" stroke="#c37c0d" stroke-width="2.6"/><path transform="translate(${cx} ${cy})" d="M-6-3L0-7 6-3" stroke="#fff0b5" stroke-width="2" fill="none"/>`}return o})(),
+tkanyna:fill("#b8395c")+(()=>{let o="";for(let y=0;y<9;y++)for(let x=0;x<9;x++)o+=(x+y)%2?`<rect x="${x*12-2}" y="${y*12-2}" width="11" height="11" rx="2.5" fill="#e0708d"/><path d="M${x*12} ${y*12+1}h7M${x*12} ${y*12+5}h7" stroke="#f3a5b8" stroke-width="1.3"/>`:`<path d="M${x*12+1} ${y*12-1}v8M${x*12+5} ${y*12-1}v8" stroke="#94234a" stroke-width="1.4"/>`;return o})(),
+splav:fill("#d9a838")+times(26,i=>`<path d="M0 ${i*4}h100" stroke="${["#f4d27a","#c08d22","#e8c05a"][i*5%3]}" stroke-width="2" opacity=".75"/>`)+spots(71,16,["#dfe3e8","#c97a45"],2.5,5,.8)+`<path d="M-10 60L60-10h20L-10 80z" fill="#fff" opacity=".35"/>`,
+snih:fill("#d9ebfa")+spots(81,46,["#fff","#f2f9ff","#bcd8ef"],5,12)+spots(83,34,["#8fc1e6","#fff"],.9,1.9),
+/* речовини */
+voda:fill("#2f8fd0")+wavy(9,13,9,"#8fd0f2",3.4,.85)+wavy(9,13,7,"#1b6cab",2,.6)+`<g fill="none" stroke="#fff" stroke-width="2"><circle cx="30" cy="62" r="5"/><circle cx="42" cy="44" r="3"/><circle cx="70" cy="70" r="6"/><circle cx="64" cy="30" r="3.4"/></g>`,
+kysen:gas("#7fc4ea",["#d9f1ff","#4a9fd4","#b5e1fa"],11),
+azot:gas("#5470a8",["#a7bbe8","#334e8c","#8aa2d8"],12),
+voden:gas("#d8e6ea",["#ffffff","#a9c5cf","#eaf5f8"],13),
+heliy:gas("#efb394",["#ffe0c9","#dd8762","#ffd0ae"],14),
+ozon:gas("#7f82d6",["#c4c9ff","#555abb","#a0b8f5"],15),
+co2:gas("#aeb3b6",["#e2e5e6","#83898d","#c9ced0"],16),
+tsukor:fill("#cfe0ea")+cubes(91,46,["#ffffff","#eaf3f8","#b9cfdc"],7,12),
+sil:fill("#8fa3b4")+cubes(95,30,["#fdfeff","#d5e1ea","#a2b6c6"],11,18),
+sirka:fill("#d8b400")+shards(101,34,["#ffe02e","#f3cb00","#ffec70","#e0b000"],10,19),
+yod:fill("#3a2350")+shards(111,30,["#4c3268","#5f4382","#2d1a42","#76589c"],10,19)+`<path d="M-4 24q22-14 44 0t64-6" stroke="#b07ad8" stroke-width="9" opacity=".35" fill="none"/>`,
+soda:fill("#e8ecef")+spots(121,70,["#ffffff","#d3dade","#f6f9fa"],3,8)+spots(123,60,["#b7c1c8","#fff"],.7,1.5),
+zalizo:fill("#53585e")+shards(131,46,["#7d848c","#646b73","#9aa2aa","#474c52"],7,13),
+mid:fill("#b45a2b")+shards(141,34,["#d9773f","#c4632f","#ee9862","#a04d22"],10,18),
+tseliuloza:fill("#efe9dd")+(()=>{const r=rnd(151);return times(46,()=>`<path d="M${f1(r()*110-5)} ${f1(r()*110-5)}q${f1(r()*40-20)} ${f1(r()*30-15)} ${f1(r()*60-30)} ${f1(r()*60-30)}" stroke="${r()>.5?"#fff":"#cfc3a8"}" stroke-width="${f1(1.6+r()*2)}" fill="none" stroke-linecap="round"/>`)})(),
+polietylen:fill("#a9c9d8")+spots(161,44,["#e9f5fa","#d2e7ef","#f8fcfe"],7,11,.9)+spots(163,34,["#fff"],1.8,3)+spots(165,20,["#7fa8bb"],1.2,2.4,.6),
+zoloto:fill("#b98612")+shards(171,30,["#ffd23f","#f1b81c","#ffe685","#d99c0c"],11,21)
+};
+const pic=(k)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${PIC[k]}</svg>`;
+const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
+const WORK_ID="pechera7",KEY="pechera7-gra";
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- зміст: § 11 «Речовини та їхні властивості» ---------- */
+const K={t:{one:"фізичне тіло",many:"Фізичні тіла",need:"чотири <b>фізичні тіла</b>"},m:{one:"матеріал",many:"Матеріали",need:"чотири <b>матеріали</b>"},r:{one:"речовина",many:"Речовини",need:"чотири <b>речовини</b>"}};
+const IT={
+ tsvyakh:["t","цвях","Цвях — фізичне тіло: окремий предмет, який має форму, об'єм і масу."],
+ vaza:["t","скляна ваза","Скляна ваза — фізичне тіло. А скло, з якого її зроблено, — матеріал."],
+ myach:["t","гумовий м'яч","Гумовий м'яч — фізичне тіло. А гума, з якої він зроблений, — матеріал."],
+ svichka:["t","свічка","Свічка — фізичне тіло, яке виготовили з воску або парафіну."],
+ rosa:["t","крапля роси","Крапля роси — природне фізичне тіло. Складається вона з речовини — води."],
+ liniyka:["t","дерев'яна лінійка","Дерев'яна лінійка — фізичне тіло. А деревина — її матеріал."],
+ moneta:["t","монета","Монета — фізичне тіло: предмет, який викарбували зі сплаву металів."],
+ chashka:["t","порцелянова чашка","Порцелянова чашка — фізичне тіло. А порцеляна — її матеріал."],
+ snizhynka:["t","сніжинка","Сніжинка — природне фізичне тіло: у неї є форма, маса й об'єм."],
+ klyuch:["t","ключ","Ключ — фізичне тіло: предмет певної форми, виготовлений із металу."],
+ probirka:["t","пробірка","Пробірка — фізичне тіло. А скло, з якого вона зроблена, — матеріал."],
+ kaminets:["t","камінець","Камінець — природне фізичне тіло: окремий предмет зі своєю формою й масою."],
+ sklo:["m","скло","Скло — матеріал: із нього виготовляють вази, пробірки, вікна."],
+ huma:["m","гума","Гума — матеріал: із неї роблять м'ячі, шини, чоботи."],
+ portselyana:["m","порцеляна","Порцеляна — матеріал: із неї роблять чашки й вази."],
+ derevyna:["m","деревина","Деревина — матеріал: із неї роблять меблі, лінійки, човни."],
+ papir:["m","папір","Папір — матеріал: із нього роблять зошити, книжки, пакети."],
+ plastmasa:["m","пластмаса","Пластмаса — матеріал: із неї роблять іграшки, пляшки, труби."],
+ beton:["m","бетон","Бетон — матеріал: із нього зводять будинки й мости."],
+ stal:["m","сталь","Сталь — матеріал: сплав заліза з вуглецем, із якого роблять цвяхи та рейки."],
+ bronza:["m","бронза","Бронза — матеріал: сплав міді з оловом, із якого відливають дзвони та статуї."],
+ shkira:["m","шкіра","Шкіра — матеріал: із неї шиють взуття, сумки, м'ячі."],
+ visk:["m","віск","Віск — матеріал: із нього виготовляють свічки."],
+ tkanyna:["m","тканина","Тканина — матеріал: із неї шиють одяг."],
+ voda:["r","вода","Вода — речовина. Її формула — H₂O."],
+ kysen:["r","кисень","Кисень — речовина, газ, яким ми дихаємо. Його формула — O₂."],
+ azot:["r","азот","Азот — речовина, головна складова повітря. Його формула — N₂."],
+ voden:["r","водень","Водень — речовина, найлегший газ. Його формула — H₂."],
+ heliy:["r","гелій","Гелій — речовина, легкий негорючий газ. Його формула — He."],
+ ozon:["r","озон","Озон — речовина, газ із різким запахом. Його формула — O₃."],
+ co2:["r","вуглекислий газ","Вуглекислий газ — речовина. Його формула — CO₂."],
+ tsukor:["r","цукор","Цукор (сахароза) — речовина: солодкі безбарвні кристали, що плавляться за 185 °C."],
+ sil:["r","кухонна сіль","Кухонна сіль (натрій хлорид, NaCl) — речовина, яка плавиться за 801 °C."],
+ sirka:["r","сірка","Сірка — речовина: жовті крихкі кристали. Її формула — S."],
+ yod:["r","йод","Йод — речовина: темно-фіолетові кристали. Його формула — I₂."],
+ soda:["r","харчова сода","Харчова сода — речовина. Її формула — NaHCO₃."],
+ dzvin:["t","дзвін"],zoshyt:["t","зошит"],paket:["t","пакет"],kabluchka:["t","каблучка"],snihovyk:["t","сніговик"],
+ splav:["m","сплав золота"],snih:["m","сніг"],
+ zalizo:["r","залізо"],mid:["r","мідь"],tseliuloza:["r","целюлоза"],polietylen:["r","поліетилен"],zoloto:["r","золото"]};
+const POOL={t:Object.keys(IT).slice(0,12),m:Object.keys(IT).slice(12,24),r:Object.keys(IT).slice(24,36)};
+const DENS={"деревина":[.5,"derevyna"],"пластмаса":[.9,"plastmasa"],"гума":[1.2,"huma"],"скло":[2.5,"sklo"],"сталь":[7.8,"stal"],"бронза":[8.8,"bronza"]};
+const CH=[
+ {t:"tsvyakh",m:"stal",r:"zalizo",from:"Цвях виготовляють",near:"Залізо інколи теж використовують як матеріал, але цвяхи роблять зі сплаву на його основі. Знайди цей сплав.",why:"Сталь — це сплав: переважно залізо з домішкою вуглецю."},
+ {t:"dzvin",m:"bronza",r:"mid",from:"Дзвін відливають",near:"Мідь тут основна речовина, але дзвін відливають зі сплаву. Знайди цей сплав.",why:"Бронзу одержують, сплавляючи мідь з оловом та іншими металами."},
+ {t:"zoshyt",m:"papir",r:"tseliuloza",from:"Зошит виготовляють",why:"Папір складається переважно з целюлози, яку добувають із деревини."},
+ {t:"paket",m:"plastmasa",r:"polietylen",from:"Такий пакет виготовляють",near:"Поліетилен тут основна речовина. А до якого матеріалу він належить?",why:"Поліетилен — речовина, з якої роблять одну з найпоширеніших пластмас."},
+ {t:"kabluchka",m:"splav",r:"zoloto",from:"Каблучку виготовляють",near:"Золото тут основна речовина, але чисте золото м'яке. Знайди матеріал, з якого роблять каблучки.",why:"Чисте золото м'яке, тому для прикрас його сплавляють із сріблом і міддю."},
+ {t:"snihovyk",m:"snih",r:"voda",from:"Сніговика ліплять",why:"Сніг — це кристалики замерзлої води, тож речовина тут — вода."}];
+const HALL=[{n:"Малахіт",title:"Перша зала. Малахітовий хранитель",max:6,c:"#2a9a75"},{n:"Бурштин",title:"Друга зала. Бурштиновий хранитель",max:2,c:"#dd9430"},{n:"Аметист",title:"Третя зала. Аметистовий хранитель",max:4,c:"#8a68db"}];
+const QS=["Чому гумовий м'яч — це тіло, а гума — матеріал?","Чому крапля роси — це тіло, а вода — речовина?","Чому скляна ваза — це тіло, а скло — матеріал?"];
+
+/* ---------- стан гри ---------- */
+let S=null,sel=null,busy=false,ME={};
+function fresh(){
+  const p={t:shuf(POOL.t),m:shuf(POOL.m),r:shuf(POOL.r)};
+  const waves=["t","m","r"].map(k=>({k,items:shuf([].concat(...["t","m","r"].map(q=>p[q].splice(0,q===k?4:2)))),got:[],err:[]}));
+  const V=shuf([10,20,50])[0],mats=shuf(Object.keys(DENS)).slice(0,4);
+  const cubes=mats.map((m,i)=>({l:"АБВГ"[i],m,g:Math.round(DENS[m][0]*V*10)/10,w:false,errs:[],done:false}));
+  const ord=shuf(CH.map((c,i)=>i)),ch=ord.slice(0,4).map(i=>({i,m:false,r:false,errs:[]}));
+  return {me:ME,hall:0,wave:0,waves,V,cubes,plates:shuf(mats),on:null,ch,cur:0,pool:shuf([].concat(...ord.slice(0,5).map(i=>[CH[i].m,CH[i].r]))),used:[],
+    door:false,sent:false,self:"",refl:"",q:shuf(QS)[0],ac:{away:0,awayMs:0,paste:0,copy:0},t0:Date.now(),ms:0,scrolls:0}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,at:Date.now()}))}catch(e){}};
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"null");return x&&!x.sent&&Date.now()-x.at<864e5*2?x:null}catch(e){return null}};
+const hs=[()=>S.waves.reduce((a,w,i)=>a+(w.got.length===4?Math.max(0,2-.5*w.err.length):0),0),
+  ()=>S.cubes.reduce((a,c)=>a+(c.done?Math.max(0,.5-.25*c.errs.length):0),0),
+  ()=>S.ch.reduce((a,c)=>a+(c.m&&c.r?Math.max(0,1-.25*c.errs.length):0),0)];
+const total=()=>hs.reduce((a,f)=>a+f(),0);
+
+/* ---------- самостійність ---------- */
+let leftAt=0,tick=Date.now();
+function toast(t){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,2400)}
+["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(S)S.ac.copy++;toast("Копіювання вимкнено")}));
+document.addEventListener("paste",e=>{e.preventDefault();if(S)S.ac.paste++;toast("Вставлення вимкнено, напиши своїми словами")});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!S||S.sent)return;if(document.hidden){leftAt=Date.now();S.ac.away++;S.ms+=Date.now()-tick;save()}else if(leftAt){S.ac.awayMs+=Date.now()-leftAt;leftAt=0;tick=Date.now();save()}});
+
+/* ---------- звуки ---------- */
+let AU=null,snd=true;
+function tone(f,t,d,type="sine",v=.12){if(!snd)return;try{AU=AU||new (window.AudioContext||window.webkitAudioContext)();const o=AU.createOscillator(),g=AU.createGain(),n=AU.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AU.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const SND={ok(){tone(523,0,.16);tone(784,.1,.25)},no(){tone(150,0,.28,"triangle",.22);tone(105,.1,.3,"triangle",.2)},door(){for(let i=0;i<9;i++)tone(55+Math.random()*28,i*.11,.22,"sawtooth",.07);tone(392,1,.3);tone(523,1.12,.3);tone(659,1.24,.5)},pick(){tone(330,0,.07,"sine",.06)},weigh(){tone(220,0,.12,"triangle",.1);tone(330,.35,.14,"triangle",.08)}};
+$("bSnd").onclick=()=>{snd=!snd;$("bSnd").setAttribute("aria-pressed",snd)};
+
+/* ---------- сцена: стіна, хранитель, терези ---------- */
+function wall(){const r=rnd(777);let o="";
+  for(let y=0,row=0;y<760;y+=76,row++){for(let x=-40-(row%2)*55;x<1300;){const w=86+r()*96,v=r();
+    o+=`<path d="M${f1(x+3+r()*4)} ${f1(y+3+r()*4)}L${f1(x+w-4-r()*4)} ${f1(y+2+r()*4)} ${f1(x+w-3)} ${f1(y+71-r()*4)} ${f1(x+5)} ${f1(y+73-r()*3)}Z" fill="var(--wall)" opacity="${f1(.55+v*.45)}"/>`;
+    if(v>.86)o+=`<g transform="translate(${f1(x+w/2)} ${y+38})" fill="none" stroke="var(--st)" stroke-width="3" opacity=".45"><circle r="7"/><circle r="15"/><circle r="22" stroke-dasharray="26 12"/></g>`;x+=w}}
+  const cr=(x,s,fl)=>`<g transform="translate(${x} 706) scale(${fl*s} ${s})"><path d="M0 0L18-92 40-118 58-84 52 0Z" fill="var(--st)"/><path d="M40-118L58-84 52 0H34Z" fill="var(--st2)"/><path d="M44 0L74-58 92-66 100-40 86 0Z" fill="var(--lt)" opacity=".85"/><path d="M-34 0L-30-46-14-62 2-36 6 0Z" fill="var(--st2)"/><path d="M18-92L40-118 34 0H14Z" fill="var(--lt)" opacity=".45"/></g>`;
+  $("wall").innerHTML=`<svg viewBox="0 0 1240 700" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="vg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#02070d" stop-opacity=".78"/></radialGradient><radialGradient id="gl" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="var(--glow)" stop-opacity=".34"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient></defs>
+  ${o}<path d="M0 560h1240v140H0z" fill="var(--wall2)"/><path d="M0 560h1240v7H0z" fill="var(--st3)"/>${times(13,i=>`<path d="M${620+(i-6)*84} 567L${620+(i-6)*168} 700" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`)}<path d="M0 612h1240" stroke="#000" stroke-opacity=".3" stroke-width="3"/>
+  <rect width="1240" height="700" fill="url(#vg)"/><rect y="260" width="1240" height="440" fill="url(#gl)"/>${cr(40,.86,1)}${cr(1202,.92,-1)}</svg>`}
+const CROWN=[
+ `<path d="M112 92C96 60 118 34 146 44 150 14 192 8 206 32 222 6 266 10 274 36 304 26 334 48 328 78 340 90 338 104 330 112H118C108 108 106 100 112 92Z" fill="var(--st2)"/><g fill="none" stroke="var(--lt)" stroke-width="4" opacity=".75"><circle cx="146" cy="76" r="9"/><circle cx="146" cy="76" r="19"/><circle cx="230" cy="58" r="10"/><circle cx="230" cy="58" r="22"/><circle cx="230" cy="58" r="33" stroke-dasharray="48 18"/><circle cx="302" cy="76" r="9"/><circle cx="302" cy="76" r="19"/></g>`,
+ `<path d="M96 116C100 52 160 18 230 18S360 52 364 116Z" fill="var(--st2)"/><path d="M118 104C126 60 172 36 226 36" fill="none" stroke="var(--lt)" stroke-width="9" stroke-linecap="round" opacity=".7"/><g fill="var(--lt)" opacity=".8"><circle cx="286" cy="62" r="7"/><circle cx="306" cy="80" r="4"/><circle cx="270" cy="84" r="4"/></g><g stroke="var(--st3)" stroke-width="4" fill="var(--st3)" stroke-linecap="round"><ellipse cx="230" cy="74" rx="17" ry="8"/><circle cx="251" cy="72" r="6"/><path d="M222 67l-7-13M232 66l0-14M242 67l8-12M222 81l-7 13M232 82l0 14M242 81l8 12" fill="none"/></g>`,
+ `<path d="M104 116L88 64 116 40 140 74 150 24 182-2 202 40 214 4 236-16 258 8 262 42 284 2 312 24 320 74 346 40 372 66 356 116Z" fill="var(--st2)"/><path d="M116 40L140 74 134 116H112ZM182-2L202 40 196 116H168ZM236-16L258 8 252 116H226ZM312 24L320 74 312 116H292ZM372 66L356 116H340L346 40Z" fill="var(--lt)" opacity=".55"/>`];
+function guard(h,open){
+  const eye=(x)=>`<ellipse cx="${x}" cy="194" rx="42" ry="28" fill="var(--st3)"/><ellipse cx="${x}" cy="194" rx="34" ry="21" fill="#07131a"/><circle class="eye" cx="${x}" cy="194" r="18" fill="var(--glow)"/><g class="pup"><circle cx="${x}" cy="194" r="7.5" fill="#07131a"/><circle cx="${x+4}" cy="190" r="2.6" fill="#fff"/></g><rect class="lid" x="${x-35}" y="172" width="70" height="44" rx="20" fill="var(--st2)"/>`;
+  const wh=`<path d="M226 256C190 246 138 250 100 288 78 311 88 342 116 338 138 334 138 312 122 309 128 292 172 290 226 300Z" fill="var(--lt)"/><path d="M212 268C178 264 142 272 116 296" fill="none" stroke="var(--st2)" stroke-width="4" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 -20 460 440"><defs><clipPath id="arch"><path d="M150 416V340Q150 290 230 290T310 340V416Z"/></clipPath><radialGradient id="mg" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="var(--glow)"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient><linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="var(--st)"/><stop offset=".62" stop-color="var(--st)"/><stop offset="1" stop-color="var(--st2)"/></linearGradient></defs>
+  <ellipse cx="230" cy="414" rx="222" ry="14" fill="#000" opacity=".4"/>
+  <g><path d="M34 196a34 34 0 1068 0 34 34 0 10-68 0M358 196a34 34 0 1068 0 34 34 0 10-68 0" fill="var(--st2)"/><g fill="none" stroke="var(--lt)" stroke-width="4" opacity=".7"><circle cx="62" cy="196" r="11"/><circle cx="62" cy="196" r="21"/><circle cx="398" cy="196" r="11"/><circle cx="398" cy="196" r="21"/></g></g>
+  <path d="M46 414L58 340 72 200C74 116 142 82 230 82S386 116 388 200L402 340 414 414Z" fill="url(#bd)"/>
+  <path d="M72 200C74 116 142 82 230 82" fill="none" stroke="var(--lt)" stroke-width="7" opacity=".5" stroke-linecap="round"/>
+  <path d="M388 200L402 340 414 414H372L362 330 366 210Z" fill="var(--st3)" opacity=".45"/>
+  ${CROWN[h]}
+  <path d="M62 356l34-4 8 30M398 330l-30 8-6 34M96 232l-22 8M364 236l20 14" fill="none" stroke="var(--st3)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  ${eye(155)}${eye(305)}
+  <path d="M88 172C112 128 178 130 218 166L230 178 242 166C282 130 348 128 372 172L360 184C326 154 282 160 244 194H216C178 160 134 154 100 184Z" fill="var(--st3)"/><path d="M96 164C120 134 172 136 212 168" fill="none" stroke="var(--lt)" stroke-width="4" opacity=".6" stroke-linecap="round"/>
+  <path d="M136 416V340Q136 276 230 276T324 340V416Z" fill="var(--st3)"/>
+  <g clip-path="url(#arch)"><path d="M140 280h180v140H140z" fill="#04090f"/><rect class="mouthglow" x="140" y="286" width="180" height="134" fill="url(#mg)"/>
+   <g class="exitlight"><path d="M150 416V340Q150 290 230 290T310 340V416Z" fill="#fff4c2"/><path d="M196 416l14-62h40l14 62z" fill="#ffd45e"/></g>
+   <g class="slab"><path d="M146 284h168v136H146z" fill="var(--st2)"/><g fill="none" stroke="var(--lt)" stroke-width="5" opacity=".85" stroke-linecap="round"><path d="M230 366m0 0a6 6 0 0112 0a13 13 0 01-25 3a20 20 0 0138-8a27 27 0 01-52 14"/><path d="M160 402h140M160 330q12-20 34-26M300 330q-12-20-34-26"/></g></g></g>
+  <path d="M212 172L248 172 266 246C256 262 204 262 194 246Z" fill="var(--st)"/><path d="M212 172L230 172 226 256C212 256 200 254 194 246Z" fill="var(--lt)" opacity=".5"/><path d="M204 246q8-9 18 0M238 246q10-9 18 0" fill="none" stroke="var(--st3)" stroke-width="6" stroke-linecap="round"/>
+  ${wh}<g transform="translate(460 0) scale(-1 1)">${wh}</g></svg>`}
+const cubeSvg=l=>`<svg viewBox="0 0 100 100"><path d="M50 8L90 28 90 74 50 94 10 74 10 28Z" fill="#2f6fc4"/><path d="M50 8L90 28 50 48 10 28Z" fill="#6ba6ee"/><path d="M50 48L90 28 90 74 50 94Z" fill="#1f4e92"/><text x="30" y="70" font-size="32" font-weight="800" fill="#fff" text-anchor="middle" transform="skewY(26.5) translate(0 -15)" font-family="sans-serif">${l}</text></svg>`;
+function scaleSvg(v){return `<svg class="sc" viewBox="0 0 250 330"><path d="M125 0v26" stroke="var(--st3)" stroke-width="12"/><path d="M50 26h150l12 20-10 62a12 12 0 01-12 10H60a12 12 0 01-12-10L38 46Z" fill="var(--st2)"/><path d="M50 26h150l6 10H44Z" fill="var(--lt)" opacity=".6"/><rect x="62" y="50" width="126" height="54" rx="8" fill="#0b1118"/><text class="read" id="read" x="125" y="89" text-anchor="middle">${v}</text>
+  <path d="M125 118v16a13 13 0 11-13 13" fill="none" stroke="#c9d4da" stroke-width="7" stroke-linecap="round"/><path d="M125 160L26 298M125 160L224 298" stroke="#1b232b" stroke-width="6"/><path d="M10 296h230l-8 20H18Z" fill="var(--st)"/><path d="M10 296h230v6H11Z" fill="var(--lt)"/></svg>`}
+
+/* ---------- предмети ---------- */
+const item=(id,cls="")=>`<button type="button" class="item ${cls} ${sel===id?"sel":""}" data-id="${id}"><span class="p">${pic(id)}</span><span class="n">${IT[id][1]}</span></button>`;
+const cubeBtn=(c,cls="")=>`<button type="button" class="item cube ${sel==="c"+c.l?"sel":""} ${cls}" data-id="c${c.l}" aria-label="Куб ${c.l}${c.w?", маса "+fmt(c.g)+" г":""}"><span class="p">${cubeSvg(c.l)}</span><span class="n">${c.w?`m = ${fmt(c.g)} г`:"не зважено"}<br>V = ${S.V} см³</span></button>`;
+const sl=(id)=>id?`<span class="slot f" title="${IT[id][1]}">${pic(id)}</span>`:`<span class="slot"></span>`;
+function say(t,k=""){const n=$("say");n.className="say "+k;n.innerHTML=`<span>${t}</span>`}
+const gEl=()=>document.querySelector(".guard");
+function react(c){const g=gEl();if(!g)return;g.classList.remove("yes","no");void g.offsetWidth;g.classList.add(c);setTimeout(()=>g.classList.remove(c),700)}
+
+function draw(){
+  const h=S.hall;document.body.className="h"+(Math.min(h,2)+1);
+  $("gems").innerHTML=HALL.map((x,i)=>`<svg class="gem ${i<h||(i===h&&S.door)?"on":""} ${i===h?"cur":""}" style="--c:${x.c}" viewBox="0 0 26 26" role="img" aria-label="Зала ${i+1}"><path d="M8 3h10l6 8-11 12L2 11Z"/></svg>`).join("");
+  $("pts").textContent=fmt(total())+" / 12";
+  if(h>2){final();return}
+  $("hname").textContent=HALL[h].title;
+  const st=$("stage"),fl=$("floor");st.className="stage a"+(h+1);fl.className="floor"+(h===2?" sm":"");
+  const enter=S.door?`<span class="enter"><button type="button" class="btn pulse" id="bEnter">${h<2?"Увійти":"Вийти"}</button></span>`:"";
+  if(h===0){
+    const w=S.waves[S.wave];
+    st.innerHTML=`<div class="plates">${S.waves.map((x,i)=>`<div class="plate ${!S.door&&i===S.wave?"cur":""} ${x.got.length===4?"done":""}"><h2>${K[x.k].many}</h2><div class="slots">${times(4,j=>sl(x.got[j]))}</div></div>`).join("")}</div>
+     <div class="guard open ${S.door?"door":""}" ${S.door?"":`data-drop="mouth" role="button" tabindex="0" aria-label="Віддати хранителю"`}>${guard(0)}${enter}</div>
+     <div class="side"><button type="button" class="scrollhint" data-scroll><svg viewBox="0 0 190 170"><path d="M34 24h122v122H34z" fill="#efdcae"/><path d="M34 24h122v14H34zM34 132h122v14H34z" fill="#d8bf85"/><rect x="18" y="10" width="154" height="20" rx="10" fill="#b98947"/><rect x="18" y="140" width="154" height="20" rx="10" fill="#b98947"/><g fill="#6d4a1c"><circle cx="20" cy="20" r="9"/><circle cx="170" cy="20" r="9"/><circle cx="20" cy="150" r="9"/><circle cx="170" cy="150" r="9"/></g><path d="M54 58h82M54 76h82M54 94h64M54 112h74" stroke="#8a6a35" stroke-width="5" stroke-linecap="round"/></svg><span>Потрібне означення? Розгорни сувій</span></button></div>`;
+    fl.innerHTML=S.door?done1():w.items.filter(x=>!w.got.includes(x)).map(x=>item(x,w.err.includes(x)?"err":"")).join("");
+  }else if(h===1){
+    const on=S.cubes.find(c=>c.l===S.on&&!c.done);
+    st.innerHTML=`<div class="plates">${S.plates.map(m=>{const c=S.cubes.find(x=>x.m===m&&x.done);return `<button type="button" class="plate mp ${c?"done":"cur"}" ${c?"disabled":`data-drop="p:${m}"`}><span><h2>${cap(m)}</h2><small>${fmt(DENS[m][0])} г/см³</small></span><span class="slot ${c?"f":""}">${c?cubeSvg(c.l):""}</span></button>`}).join("")}</div>
+     <div class="guard ${S.door?"open door":""}">${guard(1)}${enter}</div>
+     <div class="side"><div class="scale" ${S.door?"":`data-drop="scale" role="button" tabindex="0" aria-label="Терези"`}>${scaleSvg(on?fmt(on.g)+" г":"0 г")}<div class="on">${on?cubeBtn(on):""}</div></div></div>`;
+    fl.innerHTML=S.door?done2():S.cubes.map(c=>c.done?`<div class="empty">Куб ${c.l}:<br>${c.m}</div>`:c.l===S.on?`<div class="empty">Куб ${c.l}<br>на терезах</div>`:cubeBtn(c)).join("");
+  }else{
+    const c=S.ch[Math.min(S.cur,3)],d=CH[c.i];
+    const link=(k,id,f)=>`<${k==="t"||f?"div":"button type=\"button\""} class="link lk-${k} ${f?"f":""}" ${k==="t"||f?"":`data-drop="l:${k}"`}><span class="hole">${f?pic(id):"?"}</span><span class="r">${cap(K[k].one)}</span><span class="v">${f?IT[id][1]:"&nbsp;"}</span></${k==="t"||f?"div":"button"}>`;
+    const ar=`<span class="arrow"><svg viewBox="0 0 30 28"><path d="M2 10h14V2l12 12-12 12v-8H2z" fill="var(--gold)"/></svg></span>`;
+    st.innerHTML=`<div class="guard ${S.door?"open door":""}">${guard(2)}${enter}</div>
+     <div class="chain"><div class="links">${link("t",d.t,true)}${ar}${link("m",d.m,c.m)}${ar}${link("r",d.r,c.r)}</div>
+     <div class="runes"><span>Ланцюг ${Math.min(S.cur,3)+1} з 4</span>${S.ch.filter(x=>x.m&&x.r&&x!==c).map(x=>{const q=CH[x.i];return `<span class="dn"><b>${IT[q.t][1]}</b>: ${IT[q.m][1]}, ${IT[q.r][1]}</span>`}).join("")}</div></div>`;
+    fl.innerHTML=S.door?done3():S.pool.filter((x,i)=>!S.used.includes(x)).map(x=>item(x)).join("");
+  }
+  const be=$("bEnter");if(be)be.onclick=()=>{S.hall++;S.door=false;sel=null;save();draw();if(S.hall<3)intro();scrollTo(0,0)};
+}
+const card=t=>`<div class="card"><p>${t}</p></div>`;
+const done1=()=>card(`<b>${fmt(hs[0]())} з 6.</b> Тіло — це предмет. Матеріал — те, з чого предмет виготовили. Речовина має власну формулу й сталі властивості.`);
+const done2=()=>card(`<b>${fmt(hs[1]())} з 2.</b> Форма й об'єм у кубів однакові, а маса різна, бо їх виготовлено з різних матеріалів. Густина — властивість, за якою матеріали й речовини розрізняють.`);
+const done3=()=>card(`<b>${fmt(hs[2]())} з 4.</b> ${CH[S.ch[3].i].why} Тепер ти бачиш, як тіло, матеріал і речовина пов'язані між собою.`);
+function intro(){
+  if(S.hall===0){const w=S.waves[S.wave];if(S.door)say("Браму відчинено. Заходь далі!","ok");else say(`${S.wave===0&&!w.got.length?"Я — Малахіт. ":""}Збери для мене ${K[w.k].need} й поклади мені до пащі.`)}
+  else if(S.hall===1){if(S.door)say("Усі куби на місці. Шлях вільний!","ok");else say(`Я — Бурштин. Усі куби пофарбовані й мають однаковий об'єм: <b>${S.V} см³</b>. Зваж кожен, обчисли густину (маса : об'єм) і поклади на плиту з його матеріалом.`)}
+  else if(S.hall===2){if(S.door)say("Ланцюги складено. Виходь на світло!","ok");else say(`${S.cur===0&&!S.ch[0].m?"Я — Аметист. Склади ланцюг. ":"Наступний ланцюг. "}З якого <b>матеріалу</b> виготовлено це тіло і яка <b>речовина</b> в ньому основна?`)}
+}
+
+/* ---------- ходи ---------- */
+function sparks(x,y){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<12;i++){const s=document.createElement("i");s.className="spark";document.body.append(s);const a=i/12*6.28,d=60+Math.random()*60;
+  s.animate([{transform:`translate(${x}px,${y}px) scale(1.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:650,easing:"ease-out"}).onfinish=()=>s.remove()}}
+const at=q=>{const e=document.querySelector(q);if(!e)return;const r=e.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height*.6)};
+function good(t,q){SND.ok();say(t,"ok");save();draw();react("yes");if(q)at(q)}
+function badm(t){SND.no();say(t,"bad");save();draw();react("no")}
+function openDoor(t){S.door=true;save();busy=true;setTimeout(()=>{const g=gEl();SND.door();draw();const n=gEl();if(S.hall>0){n.classList.remove("open","door");void n.offsetWidth;n.classList.add("open","door")}say(t,"ok");busy=false},1900)}
+function attempt(id,drop){
+  if(busy||S.door)return;sel=null;
+  if(S.hall===0){const w=S.waves[S.wave],[k,n,why]=IT[id];
+    if(k===w.k){w.got.push(id);good(`<b class="w">Так!</b> ${why}`,".guard");
+      if(w.got.length===4){if(S.wave<2){busy=true;setTimeout(()=>{S.wave++;busy=false;save();draw();say(`Чудово! Тепер збери ${K[S.waves[S.wave].k].need}.`)},2600)}else openDoor("Усе зібрано. Брама відчинена!")}}
+    else{if(!w.err.includes(id))w.err.push(id);badm(`<b class="w">Ні.</b> ${why}`)}
+    return}
+  if(S.hall===1){const c=S.cubes.find(x=>"c"+x.l===id);if(!c)return;
+    if(drop==="scale"){S.on=c.l;const was=c.w;c.w=true;save();draw();SND.weigh();const rd=$("read"),t0=performance.now();
+      (function run(t){const p=Math.min(1,(t-t0)/600);if(!rd.isConnected)return;rd.textContent=fmt(p<1?Math.round(c.g*p):c.g)+" г";if(p<1)requestAnimationFrame(run)})(t0);
+      say(`Маса куба ${c.l} — <b>${fmt(c.g)} г</b>, об'єм — <b>${S.V} см³</b>. Яка його густина? Перенеси куб на потрібну плиту.`);return}
+    const m=drop.slice(2);
+    if(!c.w){draw();say(`Спершу зваж куб ${c.l} на терезах.`);react("no");return}
+    if(m===c.m){c.done=true;if(S.on===c.l)S.on=null;good(`<b class="w">Так!</b> ${fmt(c.g)} : ${S.V} = ${fmt(DENS[m][0])} г/см³. Куб ${c.l} — ${m}.`,".guard");
+      if(S.cubes.every(x=>x.done))openDoor("Усі куби на місці. Брама відчинена!")}
+    else{c.errs.push(m);badm(c.errs.length===1?`<b class="w">Ні.</b> Поділи масу куба на його об'єм: ${fmt(c.g)} : ${S.V}. Порівняй результат із числами на плитах.`:`<b class="w">Ні.</b> ${fmt(c.g)} : ${S.V} = ${fmt(DENS[c.m][0])} г/см³. Знайди плиту з таким числом.`)}
+    return}
+  const c=S.ch[S.cur],d=CH[c.i],k=drop.slice(2),[ik,n]=IT[id];
+  if(id===d[k]){c[k]=true;const full=c.m&&c.r;S.used.push(id);
+    good(full?`<b class="w">Так!</b> ${d.why}`:`<b class="w">Так!</b> ${k==="m"?`${cap(n)} — матеріал, з якого виготовлено це тіло. Тепер знайди речовину.`:`${cap(n)} — речовина. Тепер знайди матеріал.`}`,`.lk-${k}`);
+    if(full){if(S.cur<3){busy=true;setTimeout(()=>{S.cur++;busy=false;save();draw();intro()},3600)}else openDoor("Ланцюги складено. Шлях на світло вільний!")}}
+  else if(k==="m"&&id===d.r&&d.near){draw();SND.pick();say(`<b>Майже.</b> ${d.near} <b>Бали не знято.</b>`)}
+  else{c.errs.push(`${n} → ${K[k].one}`);
+    badm(ik!==k?`<b class="w">Ні.</b> ${cap(n)} — це ${K[ik].one}, а тут потрібен${k==="r"?"а":""} ${K[k].one}.`:k==="m"?`<b class="w">Ні.</b> ${cap(n)} — справді матеріал, але не для цього тіла. ${d.from} з іншого.`:`<b class="w">Ні.</b> ${cap(n)} — справді речовина, але не вона основна в цьому матеріалі.`)}
+}
+
+/* ---------- перетягування та дотики ---------- */
+let dr=null,skip=false;
+const dropAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest("[data-drop]")};
+function near(d){document.querySelectorAll(".near").forEach(e=>e!==d&&e.classList.remove("near"));if(d)d.classList.add("near")}
+function look(x,y){document.querySelectorAll(".guard svg").forEach(s=>{const r=s.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height*.48),l=Math.hypot(dx,dy)||1,q=Math.min(8,l/30);s.querySelectorAll(".pup").forEach(p=>p.style.transform=`translate(${dx/l*q}px,${dy/l*q}px)`)})}
+document.addEventListener("pointerdown",e=>{const it=e.target.closest(".item[data-id]");if(!it||busy||e.button)return;dr={it,id:it.dataset.id,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId}});
+document.addEventListener("pointermove",e=>{look(e.clientX,e.clientY);if(!dr||e.pointerId!==dr.pid)return;
+  if(!dr.on){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<7)return;dr.on=true;sel=null;SND.pick();document.querySelectorAll(".item.sel").forEach(x=>x.classList.remove("sel"));
+    dr.g=dr.it.cloneNode(true);dr.g.classList.add("ghost");dr.g.classList.remove("sel");dr.g.removeAttribute("data-id");document.body.append(dr.g);dr.it.classList.add("drag")}
+  dr.g.style.left=e.clientX+"px";dr.g.style.top=e.clientY+"px";near(dropAt(e.clientX,e.clientY))});
+function endDrag(e,ok){if(!dr||e.pointerId!==dr.pid)return;const d=dr;dr=null;near(null);if(!d.on)return;d.g.remove();d.it.classList.remove("drag");skip=true;setTimeout(()=>skip=false,60);
+  if(ok){const t=dropAt(e.clientX,e.clientY);if(t)attempt(d.id,t.dataset.drop)}}
+document.addEventListener("pointerup",e=>endDrag(e,true));document.addEventListener("pointercancel",e=>endDrag(e,false));
+function tap(t){
+  if(t.closest("[data-scroll]")){openScroll();return}
+  const it=t.closest(".item[data-id]");
+  if(it&&S&&!busy){const id=it.dataset.id;
+    if(sel&&sel!==id&&it.closest("[data-drop]")){attempt(sel,it.closest("[data-drop]").dataset.drop);return}
+    sel=sel===id?null:id;SND.pick();document.querySelectorAll(".item[data-id]").forEach(x=>x.classList.toggle("sel",x.dataset.id===sel));return}
+  const d=t.closest("[data-drop]");if(d&&S&&!busy){if(sel)attempt(sel,d.dataset.drop);else toast("Спершу торкнись предмета внизу")}}
+document.addEventListener("click",e=>{if(skip){skip=false;return}tap(e.target)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("div[data-drop]")){e.preventDefault();tap(e.target)}if(e.key==="Escape")$("scr").hidden=true});
+
+/* ---------- сувій ---------- */
+const DEF=[["klyuch","t","Будь-який предмет навколо нас, природний або створений людиною. Має форму, об'єм і масу.","цвях, м'яч, сніжинка"],["bronza","m","Речовина або суміш речовин, з якої виготовляють тіла.","гума, скло, бронза"],["voda","r","Те, з чого складаються матеріали й тіла. Кожна речовина має свій склад і свої властивості.","вода, кисень, цукор"]];
+$("defs").innerHTML=DEF.map(([p,k,d,x])=>`<div>${sl(p)}<b>${cap(K[k].one)}</b><span>${d} Приклади: ${x}.</span></div>`).join("");
+$("intro3").innerHTML=DEF.map(([p,k,d,x])=>`<div>${sl(p)}<b>${cap(K[k].one)}</b><span>${{t:"предмет, який можна описати формою, об'ємом і масою",m:"те, з чого виготовляють предмети",r:"те, з чого складаються матеріали й тіла"}[k]}</span></div>`).join("");
+function openScroll(){if(S){S.scrolls++;save()}$("scr").hidden=false;$("bClose").focus()}
+$("bScroll").onclick=openScroll;$("bClose").onclick=()=>$("scr").hidden=true;$("scr").onclick=e=>{if(e.target===$("scr"))$("scr").hidden=true};
+
+/* ---------- підсумок ---------- */
+function mistakes(){const o=[];
+  S.waves.forEach(w=>w.err.forEach(id=>o.push({t:`${cap(IT[id][1])} — це ${K[IT[id][0]].one}`,c:`${IT[id][1]} ≠ ${K[w.k].one}`,w:IT[id][2]})));
+  S.ch.forEach(c=>c.errs.forEach(e=>{const [n,k]=e.split(" → "),id=Object.keys(IT).find(q=>IT[q][1]===n),d=CH[c.i];if(K[IT[id][0]].one!==k)o.push({t:`${cap(n)} — це ${K[IT[id][0]].one}`,c:`${n} ≠ ${k}`,w:`${cap(n)} — це ${K[IT[id][0]].one}.`});else o.push({t:n,c:`${IT[d.t][1]}: не ${n}`,w:`${cap(IT[d.t][1])}: матеріал — ${IT[d.m][1]}, речовина — ${IT[d.r][1]}.`})}));
+  S.cubes.forEach(c=>{if(c.errs.length)o.push({c:"густина куба",w:`Густина = маса : об'єм. Куб ${c.l}: ${fmt(c.g)} г : ${S.V} см³ = ${fmt(DENS[c.m][0])} г/см³ (${c.m}).`})});
+  return o}
+function final(){
+  $("hname").textContent="Вихід із печери";$("say").hidden=true;$("floor").hidden=true;const st=$("stage");st.className="stage";const sc=total(),ms=[...new Set(mistakes().map(x=>x.w))];
+  st.innerHTML=`<section class="fin"><div class="row" style="justify-content:space-between;gap:20px"><h2>${sc>=10?"Хранителі вклоняються тобі!":sc>=7?"Вихід знайдено!":"Вихід знайдено, але варто повторити § 11"}</h2><div class="big">${fmt(sc)} <small>з 12</small></div></div>
+   <div class="halls">${HALL.map((h,i)=>`<div style="--c:${h.c}"><b>${fmt(hs[i]())} з ${h.max}</b>${["Зібрати тіла, матеріали, речовини","Упізнати матеріал за густиною","Тіло, матеріал, речовина: ланцюги"][i]}</div>`).join("")}</div>
+   ${ms.length?`<div><h3>Повтори</h3><ul class="rep">${ms.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+   ${S.sent?`<p class="msg ok">Результат надіслано вчителю: ${fmt(sc)} з 12.</p><div class="row"><button class="btn" type="button" id="bAgain">Зіграти ще раз з іншим набором</button></div>`:`
+   <label>Останнє слово хранителям. ${S.q} Поясни одним реченням.<textarea id="refl" maxlength="400" placeholder="Напиши своїми словами">${S.refl.replace(/</g,"&lt;")}</textarea></label>
+   <div><h3>Чи відрізниш тіло, матеріал і речовину на уроці?</h3><div class="self">${["Так, упевнено","Іноді плутаю","Треба повторити"].map(x=>`<button type="button" data-v="${x}" aria-pressed="${S.self===x}">${x}</button>`).join("")}</div></div>
+   <p class="msg" id="sm" hidden></p><div class="row"><button class="btn" type="button" id="bSend">Надіслати вчителю</button></div>`}</section>`;
+  if(S.sent){$("bAgain").onclick=()=>{ME=S.me;S=fresh();tick=Date.now();$("say").hidden=false;$("floor").hidden=false;save();draw();intro();scrollTo(0,0)};return}
+  $("refl").oninput=e=>{S.refl=e.target.value;save()};
+  st.querySelectorAll(".self button").forEach(b=>b.onclick=()=>{S.self=b.dataset.v;save();st.querySelectorAll(".self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("bSend").onclick=send}
+function record(){
+  const nm=id=>IT[id][1],sc=total();
+  const qs=S.waves.map(w=>`Зала 1, ${K[w.k].many.toLowerCase()} (${fmt(Math.max(0,2-.5*w.err.length))} з 2): зібрано ${w.got.map(nm).join(", ")}${w.err.length?`; помилково: ${w.err.map(id=>`✗ ${nm(id)} (це ${K[IT[id][0]].one})`).join(", ")}`:"; без помилок"}`)
+   .concat(`Зала 2, куби по ${S.V} см³: `+S.cubes.map(c=>`${c.l} (${fmt(c.g)} г) ✓ ${c.m}${c.errs.length?`, спершу ✗ ${c.errs.join(", ✗ ")}`:""}`).join("; "))
+   .concat(S.ch.map(c=>{const d=CH[c.i];return `Зала 3, ${nm(d.t)} → ${nm(d.m)} → ${nm(d.r)} (${fmt(Math.max(0,1-.25*c.errs.length))} з 1)${c.errs.length?`: ✗ ${c.errs.map(e=>e.replace(" → "," на місце «")+"»").join(", ✗ ")}`:": без помилок"}`})).join(" | ");
+  return {name:S.me.name,cls:S.me.cls,score:Math.round(sc*100)/100,max:12,ts:{".sv":"timestamp"},parts:hs.map(f=>Math.round(f()*100)/100).join(" "),qs,conf:mistakes().map(x=>x.c).join(" | "),
+    self:S.self,refl:`${S.q} — ${S.refl.trim()}`,scrolls:S.scrolls,away:S.ac.away,awaySec:Math.round(S.ac.awayMs/1000),paste:S.ac.paste,copy:S.ac.copy,durSec:Math.round((S.ms+Date.now()-tick)/1000)}}
+async function send(){const m=$("sm"),show=(t,k)=>{m.hidden=false;m.className="msg "+k;m.textContent=t};
+  if(S.refl.trim().length<10){show("Напиши відповідь хранителям, хоча б одне речення.","bad");return}
+  if(!S.self){show("Обери, наскільки впевнено ти це розрізняєш.","bad");return}
+  $("bSend").disabled=true;show("Надсилаю…","");
+  try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(record())});if(!r.ok)throw new Error(r.status);S.sent=true;save();final()}
+  catch(e){$("bSend").disabled=false;show(/^4/.test(e.message)?"Журнал ще не приймає результати. Скажи про це вчителю, а гру не закривай: результат збережено на цьому пристрої.":"Не вдалося надіслати. Перевір інтернет і натисни ще раз. Результат збережено на цьому пристрої.","bad")}}
+
+/* ---------- початок ---------- */
+/* якщо сторінку закрили посеред переходу, доводимо стан до ладу */
+function norm(){if(S.hall===0&&S.waves[S.wave].got.length===4){if(S.wave<2)S.wave++;else S.door=true}
+  if(S.hall===1&&S.cubes.every(c=>c.done))S.door=true;
+  if(S.hall===2){const c=S.ch[S.cur];if(c.m&&c.r){if(S.cur<3)S.cur++;else S.door=true}}}
+wall();
+{const o=load();if(o&&o.me){$("bResume").hidden=false;$("bResume").textContent=`Продовжити: ${o.me.name}`;$("bResume").onclick=()=>{S=o;ME=S.me;tick=Date.now();norm();$("start").hidden=true;draw();if(S.hall<3)intro()}}}
+$("bStart").onclick=()=>{const n=$("pname").value.trim().replace(/\s+/g," "),c=$("pcls").value;if(n.length<3||!c){$("startErr").hidden=false;return}
+  ME={name:n.slice(0,60),cls:c};S=fresh();tick=Date.now();save();$("start").hidden=true;draw();intro()};
+$("stage").innerHTML=`<div></div><div class="guard open">${guard(0)}</div><div></div>`;say("Хто йде до печери? Назви своє ім'я.");
+</script>
+</body>
+</html>

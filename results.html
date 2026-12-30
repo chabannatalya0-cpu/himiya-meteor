@@ -118,6 +118,7 @@ const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.fireba
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
 const STATIONS=["Обладнання","Ризики","Рівняння","Хід роботи","Збирання","Виявлення","Каталізатори","Висновок"];
 const WORKS=[
+  {id:"pechera7",date:"2026-12-30",cls:"7",url:"pechera7.html",type:"Гра",label:"7 кл. · § 11 Печера трьох хранителів",title:"Гра «Печера трьох хранителів» — фізичні тіла, матеріали, речовини (7 клас, § 11)",subject:"Хімія · 7 клас · тіла, матеріали, речовини"},
   {id:"kysl11pr",date:"2026-12-29",cls:"11",url:"kysl11pr.html",type:"Практикум",label:"11 кл. · Практикум «Кислоти»: пишу рівняння (§ 22–23)",title:"Практикум «Кислоти»: досліди, рівняння, електронний баланс, задача (11 клас, § 22–23)",subject:"Хімія · 11 клас · кислоти"},
   {id:"fenol10",date:"2026-12-29",cls:"10",url:"fenol10.html",type:"Інтерактивний аркуш",label:"10 кл. · § 17 Фенол. Справа про дивний запах",title:"Інтерактивний аркуш «Фенол. Справа про дивний запах» (10 клас, § 17)",subject:"Хімія · 10 клас · фенол"},
   {id:"org9",date:"2026-12-29",cls:"9",url:"org9.html",type:"Інтерактивний аркуш",label:"9 кл. · § 16 Справа про життєву силу",title:"Інтерактивний аркуш «Справа про життєву силу» — органічна хімія та органічні речовини (9 клас, § 16)",subject:"Хімія · 9 клас · органічні речовини"},
@@ -445,6 +446,22 @@ function render(){
       <td class="mono">${esc(x.att||"")}</td><td style="font-size:13px;${warn?"color:#b91c1c;font-weight:700":""}">${esc(ac)}</td><td>${esc(x.self||"")}</td>
       <td><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
       :'<tr><td colspan="8" class="muted">Ще ніхто не здав.</td></tr>';
+  } else if(work.id==="pechera7"){
+    $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1).replace(".",","):"0"; $("kAvgT").textContent="середній бал (з 12)";
+    $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
+    const cf={};best.forEach(x=>[...new Set((x.conf||"").split(" | ").filter(Boolean))].forEach(t=>cf[t]=(cf[t]||0)+1));
+    $("hardTitle").textContent="Що клас плутає найчастіше"; $("hardHint").textContent="Запис «гума ≠ речовина» означає: учень поклав гуму до речовин. Число показує, скільки учнів так помилилися (найкращі спроби).";
+    const hm=Object.entries(cf).sort((a,b)=>b[1]-a[1]).slice(0,24);
+    $("hard").innerHTML=hm.length?hm.map(([n,v])=>`<span class="chip">${esc(n)} <small>${v}</small></span>`).join(""):'<span class="muted">Помилок немає 🎉</span>';
+    const mm=s=>s==null?"—":`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бали</th><th title="Зала 1: зібрати тіла, матеріали, речовини (з 6). Зала 2: густина (з 2). Зала 3: ланцюги (з 4)">Зали (з 6 / 2 / 4)</th><th data-k="tries">Спроб</th><th>Самостійність</th><th>Самооцінка й пояснення</th><th>Хід гри</th><th data-k="ts">Коли</th></tr>`;
+    $("tb").innerHTML=out.length?out.map(x=>{const p=x.score>=10?"g":x.score>=7?"m":"b";
+      const warn=(x.away||0)>=3||(x.paste||0)>0;
+      const ac=`${warn?"⚠️ ":"✅ "}виходів: ${x.away||0} (${mm(x.awaySec||0)}) · час: ${mm(x.durSec)}${x.scrolls?` · сувій: ${x.scrolls}`:""}`;
+      return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td><td><span class="pill ${p}" style="white-space:nowrap">${String(x.score).replace(".",",")} / 12</span></td>
+      <td class="mono" style="white-space:nowrap">${esc(String(x.parts||"").replace(/\./g,",").split(" ").join(" / "))}</td><td class="mono">${x.tries}</td><td style="font-size:13px;${warn?"color:#b91c1c;font-weight:700":""}">${esc(ac)}</td><td style="font-size:13px;min-width:200px"><b>${esc(x.self||"")}</b><br>${esc(x.refl||"")}</td>
+      <td style="min-width:230px"><details><summary>Відкрити</summary><div class="work">${(x.qs||"").split(" | ").map(t=>`<div>${esc(t)}</div>`).join("")}</div></details></td><td class="muted">${when(x)}</td></tr>`}).join("")
+      :'<tr><td colspan="9" class="muted">Ще ніхто не здав.</td></tr>';
   } else if(work.id==="skrynka7"){
     $("kAvg").textContent=best.length?(best.reduce((s,x)=>s+x.score,0)/best.length).toFixed(1):"0"; $("kAvgT").textContent="середній бал (з 12)";
     $("kTop").textContent=best.filter(x=>(x.away||0)>=3||(x.paste||0)>0).length; $("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
@@ -1269,6 +1286,8 @@ function csv(){
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.read,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="khto7"||work.id==="khto8vod"){lines=[["Учень","Клас","Бали (з 12)","Бали за ситуації","Спроби","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Ситуації","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.att,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.id==="pechera7"){lines=[["Учень","Клас","Бали (з 12)","Збір (з 6)","Густина (з 2)","Ланцюги (з 4)","Спроб","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Пояснення своїми словами","Що плутає","Хід гри","Дата"]]
+    .concat(out.map(x=>{const cm=v=>String(v??"").replace(".",","),q=(x.parts||"").split(" ").map(cm);return [x.name,x.cls,cm(x.score),q[0],q[1],q[2],x.tries,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.refl,x.conf,x.qs,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]}))}
   else if(work.id==="skrynka7"){lines=[["Учень","Клас","Бали (з 12)","Бали за скриньки","Підказок до відгадки","Виходів","Поза сторінкою, с","Тривалість, с","Самооцінка","Скриньки","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.score,x.parts,x.clues,x.away||0,x.awaySec||0,x.durSec||"",x.self,x.boxes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.id==="ph9tekst"){lines=[["Учень","Клас","Бали (з 12)","Ст.1 (з 2)","Ст.2 (з 2,5)","Ст.3 (з 3)","Ст.4 (з 1,5)","Фактчекінг (з 2,5)","Етикетки (з 0,5)","Виходів","Поза сторінкою, с","Вставлень","Тривалість, с","Самооцінка","Гіпотеза","Ст.1","Ст.2","Ст.3","Ст.4","Фактчекінг","Етикетки","Одна фраза","Дата"]]
