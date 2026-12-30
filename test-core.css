@@ -1,0 +1,55 @@
+/* Спільний вигляд «Тестів із розв'язком».
+   Зелене = відповідь, жовте = запис розв'язку, червоне = позначки вчителя. Папір — зошит у клітинку. */
+:root{color-scheme:light;--ink:#14213d;--mut:#5a6780;--line:#d3dde9;--bg:#edf2f7;--card:#fff;--go:#0b7a5b;--go2:#07573f;--go-s:#e2f4ed;--pen:#ffc928;--pen2:#c99700;--pen-s:#fff6d6;--pen-i:#6a4b00;--red:#c9302c;--red-s:#fdeaea;--cell:#dbe6f3;
+ --fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--fb);min-height:100vh;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+sup,sub{line-height:0;font-size:.72em}
+.btn{min-height:46px;border:0;border-radius:13px;padding:9px 18px;font-weight:700;background:var(--go);color:#fff;box-shadow:0 3px 0 var(--go2);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--go2)}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sec:hover{box-shadow:inset 0 0 0 1.5px var(--go)}
+.btn.yel{background:var(--pen);color:var(--pen-i);box-shadow:0 3px 0 var(--pen2)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:15px;border-radius:11px}
+.btn.red{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px #f0c4c3}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.btn[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid #7cc4f5;outline-offset:2px}
+.fi{width:100%;min-height:46px;border:1.5px solid #b9c8da;border-radius:12px;padding:9px 13px;background:#fff;font-weight:500}
+textarea.fi{resize:vertical;min-height:84px;line-height:1.5}
+.lb{display:grid;gap:5px;font-size:15px;font-weight:700}.lb small{font-weight:500;color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;font-weight:600;border-radius:13px;padding:11px 18px;max-width:calc(100% - 28px);text-align:center}
+.msg{border-radius:12px;padding:11px 14px;font-weight:600}.msg.bad{background:var(--red-s);color:#8f1f1c}.msg.ok{background:var(--go-s);color:var(--go2)}.msg.inf{background:var(--pen-s);color:var(--pen-i)}
+.veil{position:fixed;inset:0;z-index:60;background:rgba(20,33,61,.62);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.dlg{background:#fff;border-radius:22px;padding:24px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:14px;margin:auto}
+.dlg h2{margin:0;font:800 21px/1.25 var(--fd)}.dlg p{margin:0}
+/* питання */
+.tz-mut{color:var(--mut)}.tz-tip{margin:0;font-variant-ligatures:none;color:var(--mut);font-size:15px}
+.tz-stem{font-size:clamp(19px,1.7vw,23px);font-weight:600;line-height:1.42;text-wrap:pretty;overflow-wrap:break-word}
+.tz-img{display:block;max-width:100%;max-height:300px;border-radius:12px;border:1px solid var(--line)}
+.tz-opts{display:grid;gap:9px}.tz-opts.two{grid-template-columns:1fr 1fr}
+.tz-opt{position:relative;display:flex;gap:12px;align-items:center;min-height:54px;padding:8px 14px 8px 9px;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-size:18px}
+.tz-opt:hover{border-color:#9fcdbd}
+.tz-opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tz-opt b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:800}
+.tz-opt:has(input[type=checkbox]) b{border-radius:10px}
+.tz-opt:has(:checked){border-color:var(--go);background:var(--go-s)}.tz-opt:has(:checked) b{background:var(--go);color:#fff}
+.tz-opt:has(:focus-visible){outline:3px solid #7cc4f5;outline-offset:2px}
+.tz-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}.tz-in input{flex:1 1 160px;max-width:340px;min-height:52px;font-size:20px;border:2px solid #b9c8da;border-radius:13px;padding:8px 14px}.tz-in em{font-style:normal;font-size:19px}
+.tz-text{font-size:19px;line-height:2.5}
+.tz-text input,.tz-text select,.tz-pair select{min-height:44px;border:2px solid #b9c8da;border-radius:11px;padding:4px 10px;background:#fff;font-size:17px;max-width:100%}.tz-text input{width:9em;margin:0 4px}.tz-text select{margin:0 4px}
+.tz-text :is(input,select):focus,.tz-in input:focus,.tz-pair select:focus{border-color:var(--go)}
+.tz-rows{display:grid;gap:9px}
+.tz-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;font-size:18px;padding:7px 7px 7px 13px;border:1.5px solid var(--line);border-radius:14px}.tz-pair select{width:100%}
+.tz-seq{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:7px 13px 7px 9px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:18px}.tz-seq b{flex:none;width:36px;height:36px;border-radius:50%;border:2px dashed #b9c8da;display:grid;place-items:center}.tz-seq.on{border-color:var(--go);background:var(--go-s)}.tz-seq.on b{background:var(--go);border:0;color:#fff}
+.tz-sort{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:9px 11px 9px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:18px}.tz-sort>div{display:flex;flex-wrap:wrap;gap:6px}.tz-sort button{min-height:42px;border:1.5px solid #b9c8da;border-radius:99px;background:#fff;padding:5px 14px;font-size:16px;font-weight:600}.tz-sort button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
+.tz-a{display:inline-block;border-radius:9px;padding:2px 9px;margin:2px 0;font-weight:600}.tz-a.y{background:var(--go-s);color:var(--go2)}.tz-a.n{background:var(--red-s);color:#8f1f1c}
+/* аркуш у клітинку */
+.cells{background:linear-gradient(var(--cell) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--cell) 1px,transparent 1px) 0 0/22px 22px,#fff}
+@media (max-width:480px){.tz-opt,.tz-pair,.tz-seq,.tz-sort{font-size:17px}.dlg{padding:19px}.tz-pair{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

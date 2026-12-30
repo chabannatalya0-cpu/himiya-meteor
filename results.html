@@ -79,7 +79,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:800}
     <section class="card stack" id="overview" style="gap:12px">
       <div class="row" style="justify-content:space-between">
         <strong style="font-size:18px">Журнал опублікованих робіт</strong>
-        <span class="muted" id="oupd"></span>
+        <span class="row"><a href="test-konstruktor.html" target="_blank" rel="opener" style="color:var(--acc);font-weight:800">✏️ Тести із розв'язком ↗</a><span class="muted" id="oupd"></span></span>
       </div>
       <div class="row"><div class="tabs" id="clsTabs"></div><input type="search" id="q" placeholder="Пошук за назвою…" style="max-width:260px"><button id="oreload" class="small">Оновити</button></div>
       <div class="tbl"><table class="reg"><thead><tr><th>Опубліковано</th><th>Клас</th><th>Робота</th><th>Здали</th><th class="hm">Середній бал</th><th class="hm">Остання здача</th><th>Учням</th></tr></thead><tbody id="regBody"></tbody></table></div>
@@ -113,6 +113,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:800}
     </div>
   </div>
 </div>
+<script src="test-core.js?v=1"></script>
 <script>
 const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
@@ -226,7 +227,7 @@ async function ensureWorks(){
 const SITE="https://chabannatalya0-cpu.github.io/himiya-meteor/";
 /* ---------- Водоспади відповідей: кожен водоспад — окремий рядок журналу; бали ставить учитель на екрані водоспаду ---------- */
 let VW=[],VG={};
-const allWorks=()=>WORKS.concat(VW);
+const allWorks=()=>WORKS.concat(VW,TW);
 const fullUrl=u=>/^https?:/.test(u)?u:SITE+u;
 const vnode=s=>s.n||("vodospad_"+s.id);
 function gkey(x){const s=(String(x.name||"").trim().toLowerCase()+"|"+String(x.cls||"").trim().toLowerCase()).replace(/\s+/g," ");let a=5381,b=2166136261;
@@ -247,18 +248,33 @@ async function loadVods(){
         title:`Водоспад відповідей «${s.t}»${s.c?" ("+s.c+")":""}`,subject:"Хімія · водоспад відповідей"+(s.c?" · "+s.c:"")}});
   }catch(e){}
 }
+/* ---------- Тести із розв'язком (test-konstruktor.html): кожен тест — окремий рядок. Записи учнів важкі, тому в загальному списку їх не завантажуємо, а беремо підсумок ---------- */
+let TW=[];const TZC={};
+const tzGet=async(p,q)=>{const r=await fetch(`${FIREBASE_URL}/${p}.json?${q?q+"&":""}auth=${token}`);if(!r.ok)throw new Error(r.status);return r.json()};
+async function loadTests(){
+  try{const P="worksheets/"+TZ.PRIV,[m,s]=await Promise.all([tzGet(P+"/meta"),tzGet(P+"/sum")]),arr=Object.values(m||{}).filter(t=>t&&t.id);
+    const n=await Promise.all(arr.map(t=>tzGet("results/"+t.id,"shallow=true").then(k=>k?Object.keys(k).length:0).catch(()=>null)));
+    TW=arr.map((t,i)=>{const d=new Date(t.created||Date.now()),cls=((t.cls||"").match(/\d+/)||[""])[0],u=(s||{})[t.id]||{};
+      return {id:"tz-"+t.id,tz:t,node:t.id,cls,sum:{n:n[i]==null?(u.n||0):Math.max(0,n[i]-(u.rep||0)),avg:u.avg??null,last:u.last||0},
+        date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,url:SITE+"test.html?t="+t.id,
+        type:"Тест із розв'язком",label:(cls?cls+" кл. · ":"")+"✏️ "+t.title,title:`Тест із розв'язком «${t.title}»${t.cls?" ("+t.cls+")":""}`,subject:"Хімія"+(t.cls?" · "+t.cls:"")}});
+  }catch(e){}
+}
+const tzLink=(rid,txt)=>`<a href="${SITE}test-konstruktor.html?r=${work.tz.id}${rid?"&w="+rid:""}" target="_blank" rel="opener">${txt}</a>`;
 let RES={},clsF="",inDetail=false;
 const MONTHS=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
 const fdate=d=>{const [y,m,dd]=d.split("-");return `${dd}.${m}.${y}`};
 const shortTitle=w=>w.label.replace(/^\d+ кл\. · /,"");
 async function loadAll(){
   $("oupd").textContent="Завантажую…";
-  try{const r=await fetch(`${FIREBASE_URL}/results.json?auth=${token}`);if(!r.ok)throw new Error(r.status);RES=await r.json()||{};await loadVods();
+  try{let r=await fetch(`${FIREBASE_URL}/results.json?orderBy=${encodeURIComponent('"$key"')}&endAt=${encodeURIComponent('"'+TZ.PREFIX+'"')}&auth=${token}`); // усе, крім вузлів тестів (zz…)
+    if(!r.ok)r=await fetch(`${FIREBASE_URL}/results.json?auth=${token}`);if(!r.ok)throw new Error(r.status);RES=await r.json()||{};await Promise.all([loadVods(),loadTests()]);
     $("oupd").textContent="Оновлено о "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});}
   catch(e){$("oupd").textContent="Не вдалося завантажити ("+e.message+")"}
   renderReg();
 }
 function stats(w){
+  if(w.tz)return w.sum;
   if(w.vod){const list=vlist(RES[w.node],w.vid),ms=list.map(x=>vMark((VG[w.vid]||{})[gkey(x)],w.vod.q.length)).filter(Boolean).map(m=>m.mark);
     return {n:list.length,avg:ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null,last:Math.max(0,...list.map(x=>+x.ts||0))}}
   const list=Object.values(RES[w.id]||{});
@@ -289,12 +305,17 @@ function renderReg(){
 }
 function openWork(id){work=allWorks().find(w=>w.id===id);if(!work)return;sortK="name";sortDir=1;inDetail=true;
   $("overview").hidden=true;$("detail").hidden=false;$("dTitle").textContent=work.title;
-  $("dMeta").innerHTML=`Опубліковано ${fdate(work.date)} · ${esc(work.type)} · <a href="${esc(fullUrl(work.url))}" target="_blank" rel="noopener">відкрити як учень ↗</a>${work.vod?` · <a href="${SITE}vodospad-ekran.html" target="_blank" rel="noopener">екран водоспаду (там ставите бали) ↗</a>`:""}`;
+  $("dMeta").innerHTML=`Опубліковано ${fdate(work.date)} · ${esc(work.type)} · <a href="${esc(fullUrl(work.url))}" target="_blank" rel="noopener">відкрити як учень ↗</a>${work.vod?` · <a href="${SITE}vodospad-ekran.html" target="_blank" rel="noopener">екран водоспаду (там ставите бали) ↗</a>`:""}${work.tz?` · ${tzLink("","перевірити записи й поставити бали ↗")}`:""}`;
   $("fcls").value="";load();scrollTo(0,0)}
 $("back").onclick=()=>{inDetail=false;$("detail").hidden=true;$("overview").hidden=false;loadAll()};
 $("q").oninput=renderReg;$("oreload").onclick=loadAll;
 async function load(){
   $("upd").textContent="Завантажую…";
+  if(work.tz){const w=work,id=w.tz.id,P="worksheets/"+TZ.PRIV;try{const c=TZC[id]=TZC[id]||{},[t,k,g]=await Promise.all([tzGet(`worksheets/${id}/t`),tzGet(`${P}/key/${id}`),tzGet(`${P}/g/${id}`)]);await TZ.sync(id,tzGet,c);if(work!==w)return;t.q=TZ.arr(t.q);w.T=t;
+      all=TZ.works(c).map(x=>{const gr=TZ.grade(t,k||{},x,(g||{})[x.rid]);return {...x,gr,score:gr.pend?-1:gr.mark}});
+      const cl=[...new Set(all.map(x=>x.cls).filter(Boolean))].sort(),sel=$("fcls"),keep=sel.value;sel.innerHTML='<option value="">усі</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=cl.includes(keep)?keep:"";
+      $("upd").textContent="Оновлено о "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});render()}
+    catch(e){if(work===w)$("upd").textContent="Не вдалося прочитати роботи. Натисніть «Оновити»"}return}
   const r=await fetch(`${FIREBASE_URL}/results/${work.node||work.id}.json?auth=${token}`);
   if(!r.ok){$("upd").textContent=r.status===401?"Сесія завершилася — оновіть сторінку й увійдіть знову":"Не вдалося прочитати результати ("+r.status+")";
     all=[];["kStud","kTries","kAvg","kTop"].forEach(id=>{const e=$(id);if(e)e.textContent="—"});const h=$("hard");if(h)h.innerHTML="";const th=$("th");if(th)th.innerHTML="";
@@ -349,6 +370,7 @@ const when=x=>x.ts?new Date(x.ts).toLocaleString("uk-UA",{day:"2-digit",month:"2
 function render(){
   $("kTries").nextElementSibling.textContent="спроб усього";
   if(work.vod){$("fview").parentElement.hidden=true;renderVod();return}
+  if(work.tz){$("fview").parentElement.hidden=true;renderTz();return}
   if(work.id==="rozchyny9"){ $("fview").parentElement.hidden=true; renderTimer(); return; }
   $("fview").parentElement.hidden=false;
   const {list,out}=rows(); const studs=new Set(list.map(key));
@@ -1271,9 +1293,31 @@ function renderVod(){
     :'<tr><td colspan="7" class="muted">Ще ніхто не здав. Учні з\'являться тут, щойно натиснуть «Здати відповіді».</td></tr>';
   document.querySelectorAll("#th th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:(["score","ts"].includes(k)?-1:1);sortK=k;render()});
 }
+function tzRows(){const f=$("fcls").value;return all.filter(x=>x.gr&&(!f||x.cls===f)).sort((a,b)=>{const A=a[sortK],B=b[sortK];return (typeof A==="number"?A-B:String(A||"").localeCompare(String(B||""),"uk"))*sortDir})}
+function renderTz(){
+  const out=tzRows(),Q=work.T?work.T.q:[],first=out.filter(x=>x.try===1),done=first.filter(x=>!x.gr.pend),mx=q=>q.p+(q.w?q.wp:0),f=TZ.n1;
+  $("kStud").textContent=first.length;$("kTries").textContent=done.length;$("kTries").nextElementSibling.textContent="учнів перевірено";
+  $("kAvg").textContent=done.length?f(done.reduce((s,x)=>s+x.gr.mark,0)/done.length):"—";$("kAvgT").textContent="середній бал (з 12)";
+  $("kTop").textContent=out.filter(TZ.flag).length;$("kTopT").textContent="учнів з ⚠️ (виходи / вставлення)";
+  const per=Q.map((q,i)=>{const v=first.filter(x=>x.gr.it[i].W!=null);return [i,v.length&&mx(q)?Math.round(v.reduce((s,x)=>s+x.gr.it[i].A+x.gr.it[i].W,0)/(v.length*mx(q))*100):null]}).filter(p=>p[1]!=null).sort((a,b)=>a[1]-b[1]);
+  $("hardTitle").textContent="Питання, з якими клас упорався найгірше";$("hardHint").textContent="Частка набраних балів (відповідь і запис) серед перевірених робіт.";
+  $("hard").innerHTML=per.length?per.map(([i,p])=>`<span class="chip" title="${esc(TZ.fmtU(Q[i].q||""))}">П.${i+1} <small>${p}%</small></span>`).join(""):'<span class="muted">Поки немає даних</span>';
+  $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бал</th><th>За питаннями 1–${Q.length}</th><th>Самостійність</th><th>Робота</th><th data-k="ts">Коли</th></tr>`;
+  $("tb").innerHTML=out.length?out.map(x=>{const g=x.gr;
+    return `<tr><td><strong>${esc(x.name)}</strong>${x.try>1?`<div class="muted" style="font-size:12px">спроба ${x.try}, не враховано</div>`:""}</td><td>${esc(x.cls)}</td>
+      <td>${g.pend?`<span class="muted">перевірте записів: ${g.pend}</span>`:`<span class="pill ${g.mark>=10?"g":g.mark>=7?"m":"b"}" style="white-space:nowrap">${g.mark} / 12</span>`}</td>
+      <td class="mono">${g.it.map(t=>t.q.w&&t.W==null?"✎":f(t.A+(t.W||0))).join(" ")} <span class="muted">(${f(g.got)} з ${f(g.max)})</span></td>
+      <td style="font-size:13px">${TZ.flag(x)?"⚠️ ":""}<span class="muted">виходів ${+x.away||0}${+x.awaySec?` (${+x.awaySec} с)`:""} · вставлень ${+x.paste||0}</span></td>
+      <td>${tzLink(x.rid,"Відповіді й записи ↗")}</td><td class="muted">${when(x)}</td></tr>`}).join("")
+    :'<tr><td colspan="7" class="muted">Ще ніхто не здав цей тест.</td></tr>';
+  document.querySelectorAll("#th th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:(["score","ts"].includes(k)?-1:1);sortK=k;render()});
+}
 function csv(){
-  const {out}=rows(); let lines;
-  if(work.vod){const Q=work.vod.q,t=x=>x.ts?new Date(x.ts).toLocaleString("uk-UA"):"";
+  const {out}=work.tz?{out:tzRows()}:rows(); let lines;
+  if(work.tz){const Q=work.T?work.T.q:[],f=TZ.n1;
+    lines=[["Учень","Клас","Спроба","Бал (з 12)","Сума","Максимум","Не перевірено записів",...Q.map((q,i)=>`П.${i+1} (з ${f(q.p+(q.w?q.wp:0))})`),...Q.map((q,i)=>`Відповідь ${i+1}`),"Виходів зі сторінки","Поза сторінкою, с","Спроб вставлення","Тривалість, с","Дата"]]
+    .concat(out.map(x=>[x.name,x.cls,x.try,x.gr.pend?"":x.gr.mark,f(x.gr.got),f(x.gr.max),x.gr.pend,...x.gr.it.map(t=>t.q.w&&t.W==null?"":f(t.A+(t.W||0))),...x.gr.it.map(t=>TZ.ansText(t.q,t.a)),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else if(work.vod){const Q=work.vod.q,t=x=>x.ts?new Date(x.ts).toLocaleString("uk-UA"):"";
     lines=[["Учень","Клас","Бал (з 12)","Сума балів","Оцінено питань",...Q.map((q,i)=>`П.${i+1} (з 2)`),...Q.map((q,i)=>`Відповідь ${i+1}: ${q}`),"Виходів зі сторінки","Поза сторінкою, с","Спроб вставлення","Тривалість, с","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.m?x.m.mark:"",x.m?x.m.sum:"",x.m?x.m.n:0,...Q.map((q,i)=>x.gr[i]??""),...Q.map((q,i)=>(x.ans||[])[i]||""),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",t(x)]))}
   else if(work.id==="rozchyny9"){const t=ts=>ts?new Date(ts).toLocaleString("uk-UA"):"";
@@ -1401,11 +1445,11 @@ function csv(){
   else lines=[["Учень","Клас","Режим","Збито","З","Влучність %","Бали","Спроб","Помилки","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.mode,x.score,x.max,x.acc,x.points,x.tries,x.mistakes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]));
   const text="﻿"+lines.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=(work.vod?"vodospad-"+work.vid:work.id)+"-rezultaty.csv";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=(work.vod?"vodospad-"+work.vid:work.tz?"test-"+work.tz.id:work.id)+"-rezultaty.csv";a.click();
 }
 $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lerr").hidden=true;
   try{token=await signIn($("em").value.trim(),$("pw").value);await ensureWorks();
-    $("login").hidden=true;$("app").hidden=false;loadAll();setInterval(()=>inDetail?load():loadAll(),60000);
+    $("login").hidden=true;$("app").hidden=false;try{sessionStorage.setItem("tz:ref",REFRESH)}catch(_){}loadAll();setInterval(()=>inDetail?load():loadAll(),60000);
   }catch(err){$("lerr").hidden=false;$("lerr").textContent=/PASSWORD|EMAIL|CREDENTIAL/.test(err.message)?"Неправильний email або пароль.":"Не вдалося увійти: "+err.message}});
 $("fcls").onchange=render;$("fview").onchange=render;$("reload").onclick=load;$("csv").onclick=csv;
 </script>
