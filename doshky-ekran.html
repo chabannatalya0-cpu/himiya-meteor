@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Живі дошки — екран вчителя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="test-core.css?v=2">
+<style>
+/* Екран учителя: угорі завдання й керування, нижче стіна дощок усього класу. Рамка дошки показує, хто пише, хто готовий, хто мовчить. */
+.bar{background:#fff;border-bottom:1.5px solid var(--line)}.bar .in{max-width:1640px;margin:0 auto;padding:11px 16px;display:flex;gap:9px 11px;align-items:center;flex-wrap:wrap}
+.bar h1{margin:0;font:800 clamp(17px,1.8vw,22px)/1.2 var(--fd);flex:1 1 220px}
+.wrap{max-width:1640px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:14px}.nar{max-width:1040px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h2{margin:0;font:800 clamp(18px,1.9vw,23px)/1.25 var(--fd)}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:clamp(15px,1.7vw,24px);display:flex;flex-direction:column;gap:13px}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.tr{display:grid;grid-template-columns:38px minmax(0,1fr) 40px;gap:9px;align-items:start}.tr b{width:38px;height:38px;margin-top:4px;border-radius:11px;background:var(--go);color:#fff;display:grid;place-items:center}.tr textarea{min-height:46px;height:46px;overflow:hidden}
+.x{width:40px;height:44px;border:0;border-radius:11px;background:none;color:var(--mut);font-size:18px}.x:hover{background:var(--red-s);color:var(--red)}
+.les{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:15px 18px}.les>div:first-child{flex:1 1 260px}.les h3{margin:0;font-size:19px}.les p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.steps{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.steps button{min-width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;padding:0 10px}.steps .was{background:var(--go-s);border-color:#a9d6c7}.steps .live{background:var(--go);border-color:var(--go);color:#fff}.steps [aria-current=true]{outline:3px solid var(--ink);outline-offset:2px}
+.now{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:15px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center}.now .q{font-size:clamp(20px,1.9vw,28px);font-weight:700;line-height:1.35;text-wrap:pretty}.now .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.clock{font:800 25px var(--fd);font-variant-numeric:tabular-nums}.clock.low{color:var(--red)}
+.sel{min-height:46px;border:1.5px solid #b9c8da;border-radius:12px;background:#fff;padding:4px 10px;font-weight:700}
+.flt{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.flt button{min-height:40px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:3px 14px;font-weight:700;font-size:15px;display:inline-flex;gap:8px;align-items:center}.flt button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.flt i{width:12px;height:12px;border-radius:50%}
+.sw{display:inline-flex;gap:9px;align-items:center;font-weight:700;font-size:15px;cursor:pointer}.sw input{width:21px;height:21px;accent-color:var(--go)}
+#air:empty{display:none}.onair{background:var(--ink);color:#fff;border-radius:18px;padding:11px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;font-weight:600}.onair .sel{color:var(--ink);min-height:40px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.wall.big{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+.ti{--s:#b9c8da;background:#fff;border:3px solid var(--s);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}
+.ti .bd{border:0;padding:0;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;cursor:zoom-in;overflow:hidden;position:relative;width:100%;background-color:#fff}
+.ti canvas{width:100%;height:auto;display:block}.ti .bd:has(.tx){flex-direction:column;justify-content:space-between}.ti .bd .tx{position:static;width:100%}.ti .tx{background:#ffffffe8;padding:5px 11px;font-size:18px;font-weight:700;text-align:left;overflow-wrap:anywhere}
+.ti .none{color:var(--mut);font-weight:600}
+.ti .nm{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:7px 11px 0;font-weight:700;line-height:1.25}.ti .nm small{font-weight:600;color:var(--mut);font-size:14px;white-space:nowrap}
+.ti .ac{display:flex;gap:5px;padding:7px 9px 9px;align-items:center}
+.ge{width:44px;height:40px;border:2px solid var(--line);border-radius:11px;background:#fff;font-weight:800;font-size:17px;padding:0}.ge:hover{border-color:var(--ink)}.ge[data-v="2"][aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}.ge[data-v="1"][aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--pen-i)}.ge[data-v="0"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.sh{margin-left:auto;min-height:40px;border:0;border-radius:11px;background:var(--pen-s);color:var(--pen-i);font-weight:700;font-size:15px;padding:0 12px}.sh:hover{background:var(--pen)}
+.fix{background:var(--pen);color:var(--pen-i);font-size:13px;font-weight:700;border-radius:7px;padding:1px 7px}
+.ti.write{--s:#3f8fe0}.ti.done{--s:var(--go)}.ti.idle{--s:var(--pen)}.ti.gone{--s:var(--red)}.ti.air{outline:4px solid var(--ink);outline-offset:1px}
+.pop{background:#fff;border-radius:20px;max-width:1150px;width:100%;margin:auto;overflow:hidden}.pop .pic{background-color:#fff}.pop canvas{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain}.pop .tx{padding:11px 20px;font-size:27px;font-weight:700}.pop .hd{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:12px 16px}.pop .hd b{font-size:20px}.pop .ge{width:58px;height:48px;font-size:20px}
+@media (max-width:760px){.now,.g2{grid-template-columns:minmax(0,1fr)}.now .ctl{justify-content:flex-start}.wall,.wall.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in"><h1 id="ttl">Живі дошки</h1><span id="hb" style="display:contents"></span><a class="btn sec sm" href="results.html" target="_blank" rel="noopener">Журнал</a><button class="btn sec sm" id="out" hidden>Вийти</button></div></header>
+<main class="wrap" id="root"></main>
+<div class="veil" id="login"><form class="dlg" id="lf"><h2>Вхід для вчителя</h2><p class="tz-mut">Той самий email і пароль, що й у журналі результатів. Учням входити не потрібно.</p>
+<label class="lb">Email<input class="fi" type="email" id="em" autocomplete="username" required></label><label class="lb">Пароль<input class="fi" type="password" id="pw" autocomplete="current-password" required></label>
+<p class="msg bad" id="le" hidden></p><button class="btn" type="submit">Увійти</button></form></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="test-core.js?v=2"></script>
+<script src="doshky-core.js?v=1"></script>
+<script>
+{const {FB,API_KEY,esc,fmt,arr}=TZ,PRIV=DK.PRIV,$=id=>document.getElementById(id),root=$("root"),all=(s,b=root)=>[...b.querySelectorAll(s)];
+const SITE=location.href.replace(/doshky-ekran\.html.*$/,""),link=id=>SITE+"doshka.html?d="+id;
+function toast(t,ms=2800){const n=$("toast");n.textContent=t;n.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>n.hidden=true,ms)}
+function ask(t,p,yes,fn){const v=document.createElement("div");v.className="veil";v.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h2>${t}</h2><p>${p}</p><div class="row"><button class="btn sec" data-n>Скасувати</button><span class="sp"></span><button class="btn" data-y>${yes}</button></div></div>`;document.body.append(v);v.onclick=e=>{if(e.target===v||e.target.dataset.n!=null)v.remove();if(e.target.dataset.y!=null){v.remove();fn()}}}
+
+/* ---------- вхід і база ---------- */
+let token=null,REF=null;const SK="tz:ref",keep=v=>{REF=v;try{v?sessionStorage.setItem(SK,v):sessionStorage.removeItem(SK)}catch(e){}};
+async function renew(){if(!REF)return false;try{const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(REF)});const j=await r.json();if(!j.id_token)return false;token=j.id_token;keep(j.refresh_token);return true}catch(e){return false}}
+async function api(p,q,opt){const go=()=>fetch(`${FB}/${p}.json?${q?q+"&":""}auth=${token}`,opt);let r=await go();if(r.status===401&&await renew())r=await go();if(!r.ok)throw new Error(r.status);return r.json()}
+const get=(p,q)=>api(p,q),put=(p,v)=>api(p,"",{method:v==null?"DELETE":"PUT",body:v==null?undefined:JSON.stringify(v)}),patch=(p,v)=>api(p,"",{method:"PATCH",body:JSON.stringify(v)});
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").hidden=true;try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("em").value.trim(),password:$("pw").value,returnSecureToken:true})});const j=await r.json();
+  if(!r.ok)throw new Error("Неправильний email або пароль.");token=j.idToken;keep(j.refreshToken);$("pw").value="";await enter()}catch(x){$("le").hidden=false;$("le").textContent=x.message==="Failed to fetch"?"Немає зв'язку. Перевірте інтернет.":/^40/.test(x.message)?"Цей акаунт не має доступу до бази.":x.message}};
+$("out").onclick=()=>{keep(null);location.href=location.pathname};
+let META={},SUM={};
+async function enter(){[META,SUM]=(await Promise.all([get(`worksheets/${PRIV}/meta`),get(`worksheets/${PRIV}/sum`)])).map(x=>x||{});$("login").hidden=true;$("out").hidden=false;setInterval(renew,45*60000);const r=new URLSearchParams(location.search).get("r");r&&META[r]?lesson(r):list()}
+(async()=>{let s=null;try{s=sessionStorage.getItem(SK)}catch(e){}if(s){REF=s;if(await renew())try{await enter()}catch(e){}}})();
+
+/* ---------- мої уроки ---------- */
+const SAMPLE={title:"Вуглекислий газ: пишемо рівняння",cls:"8-А, 8-Б",tasks:["На кухні горить метан CH4. Запишіть рівняння повного згоряння.","Соду NaHCO3 залили хлоридною кислотою, і вона закипіла. Запишіть рівняння.","Камінь шипить від хлоридної кислоти. Це вапняк CaCO3. Запишіть рівняння.","Подихали у вапняну воду Ca(OH)2, і вона помутніла. Запишіть рівняння.","Вапняк CaCO3 сильно нагріли. Запишіть рівняння розкладу.","Чому лакмус у газованій воді червоніє? Доведіть рівнянням."]};
+const uid=()=>"t"+Math.random().toString(36).slice(2,7),nid=()=>TZ.PREFIX+Array.from({length:6},()=>"abcdefghijkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*32)]).join("");
+let ED=null;
+function list(){close();$("hb").innerHTML="";$("ttl").textContent="Живі дошки";const l=Object.values(META).sort((a,b)=>b.created-a.created);
+  root.innerHTML=`<div class="nar"><div class="row"><h2>Мої уроки</h2><span class="sp"></span><button class="btn" id="new">＋ Новий урок</button></div>
+  ${l.map(m=>{const s=SUM[m.id];return`<article class="les"><div><h3>${esc(m.title)}</h3><p>${[m.cls,`завдань ${arr(m.tasks).length}`,s&&s.n?`учнів ${s.n}`:"",m.open===false?"завершено":""].filter(Boolean).map(esc).join(", ")}</p></div><div class="row"><button class="btn sm" data-a="go" data-id="${m.id}">${m.open===false?"Дошки уроку":"▶ Провести"}</button><button class="btn yel sm" data-a="copy" data-id="${m.id}">Посилання для учнів</button><button class="btn sec sm" data-a="edit" data-id="${m.id}">Редагувати</button><button class="btn sec sm" data-a="dup" data-id="${m.id}">Копія</button><button class="btn red sm" data-a="del" data-id="${m.id}">Видалити</button></div></article>`}).join("")
+   ||`<section class="box" style="align-items:flex-start"><h2>Увесь клас біля дошки одночасно</h2><p style="margin:0;max-width:64ch">Ви даєте завдання, кожен пише відповідь від руки на своєму екрані, а ви бачите всі дошки поруч і можете показати класу будь-яку без імені. Для першого разу є готовий урок із шести рівнянь.</p><button class="btn yel" id="smp">Взяти «Вуглекислий газ»</button></section>`}</div>`;
+  $("new").onclick=()=>edit({title:"",cls:"",tasks:[]});if($("smp"))$("smp").onclick=()=>edit({...SAMPLE,tasks:SAMPLE.tasks.map(q=>({id:uid(),q}))});all("[data-a]").forEach(b=>b.onclick=()=>act[b.dataset.a](b.dataset.id))}
+const act={go:id=>lesson(id),edit:id=>edit(JSON.parse(JSON.stringify(META[id]))),dup:id=>{const m=META[id];edit({title:m.title+" (копія)",cls:m.cls,tasks:arr(m.tasks).map(t=>({id:uid(),q:t.q}))})},
+  async copy(id){try{await navigator.clipboard.writeText(link(id));toast("Посилання скопійовано. Вставте його в чат Meet або Клас")}catch(e){prompt("Посилання для учнів:",link(id))}},
+  del:id=>ask("Видалити урок?",`«${esc(META[id].title)}» зникне зі списку й журналу разом з оцінками. Повернути не можна.`,"Видалити",async()=>{try{await patch("worksheets",{[id]:null,[`${PRIV}/meta/${id}`]:null,[`${PRIV}/sum/${id}`]:null});delete META[id];list()}catch(e){toast("Не вдалося видалити. Перевірте інтернет")}})};
+function edit(m){close();ED={...m,tasks:arr(m.tasks)};if(!ED.tasks.length)ED.tasks=[{id:uid(),q:""}];const given=m.given||{};
+  root.innerHTML=`<div class="nar"><h2>${m.id?"Редагування уроку":"Новий урок"}</h2><section class="box"><div class="g2"><label class="lb">Тема<input class="fi" id="et" maxlength="90" value="${esc(ED.title)}" placeholder="Вуглекислий газ: пишемо рівняння"></label><label class="lb">Клас<input class="fi" id="ec" maxlength="60" value="${esc(ED.cls||"")}" placeholder="8-А, 8-Б"></label></div>
+   <b>Завдання</b><div id="tl" style="display:grid;gap:9px"></div><div class="row"><button class="btn sec sm" id="ta">＋ Завдання</button><span class="tz-mut" style="font-size:15px">Можна вставити одразу кілька: кожне з нового рядка. Формули: H2SO4, SO4^2-</span></div></section>
+   <p class="msg bad" id="ee" hidden style="margin:0"></p><div class="row"><button class="btn sec" id="ex">Скасувати</button><span class="sp"></span><button class="btn" id="es">Зберегти</button></div></div>`;
+  const grow=t=>{t.style.height="46px";t.style.height=Math.max(46,t.scrollHeight+3)+"px"};
+  const draw=f=>{$("tl").innerHTML=ED.tasks.map((t,i)=>`<div class="tr"><b>${i+1}</b><textarea class="fi" rows="1" maxlength="400" data-i="${i}">${esc(t.q)}</textarea>${given[t.id]?'<span title="Учні вже писали це завдання"></span>':`<button class="x" data-d="${i}" aria-label="Прибрати завдання">✕</button>`}</div>`).join("");
+    all("textarea").forEach(t=>{grow(t);const i=+t.dataset.i;t.oninput=()=>{ED.tasks[i].q=t.value;grow(t)};t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ED.tasks.splice(i+1,0,{id:uid(),q:""});draw(i+1)}};
+      t.onpaste=e=>{const l=(e.clipboardData.getData("text")||"").split(/\r?\n/).map(x=>x.replace(/^\s*\d+[.)]\s*/,"").trim()).filter(Boolean);if(l.length<2)return;e.preventDefault();const rest=l.map(q=>({id:uid(),q}));if(!t.value.trim()&&!given[ED.tasks[i].id])ED.tasks.splice(i,1,...rest);else ED.tasks.splice(i+1,0,...rest);draw()}});
+    all("[data-d]").forEach(b=>b.onclick=()=>{ED.tasks.splice(+b.dataset.d,1);if(!ED.tasks.length)ED.tasks=[{id:uid(),q:""}];draw()});if(f!=null){const t=root.querySelector(`textarea[data-i="${f}"]`);if(t)t.focus()}};draw();
+  $("ta").onclick=()=>{ED.tasks.push({id:uid(),q:""});draw(ED.tasks.length-1)};$("ex").onclick=list;
+  $("es").onclick=async()=>{const title=$("et").value.trim(),cls=$("ec").value.trim(),tasks=ED.tasks.map(t=>({id:t.id,q:t.q.trim()})).filter(t=>t.q||given[t.id]),er=t=>{$("ee").hidden=false;$("ee").textContent=t};if(!title)return er("Впишіть тему уроку.");if(!tasks.length)return er("Додайте хоча б одне завдання.");
+    const id=m.id||nid(),now=Date.now(),old=META[id]||{},n={id,title,cls,tasks,created:old.created||now,open:old.open!==false,given:old.given||null},up={[`${PRIV}/meta/${id}`]:n,[`${PRIV}/title`]:"🔑 Живі дошки: уроки — НЕ ВИДАЛЯТИ",[`${PRIV}/subject`]:"Службовий запис",[`${PRIV}/game`]:true,[`${PRIV}/open`]:false,[`${PRIV}/created`]:1};
+    if(m.id){up[id+"/name"]=title;up[id+"/title"]="Живі дошки: "+title;up[id+"/cls"]=cls}else up[id]={title:"Живі дошки: "+title,subject:"Хімія · живі дошки"+(cls?" · "+cls:""),open:true,game:true,created:now,name:title,cls};
+    $("es").disabled=true;try{await patch("worksheets",up);META[id]=n;m.id?list():lesson(id)}catch(e){$("es").disabled=false;er("Не вдалося зберегти. Перевірте інтернет.")}}}
+
+/* ---------- урок наживо ---------- */
+let R=null;
+function close(){if(R){R.off.forEach(f=>f());clearInterval(R.tm);R=null}all(".veil[data-pop]",document).forEach(x=>x.remove());scrollTo(0,0)}
+const TL=[[0,"без часу"],[60,"1 хв"],[120,"2 хв"],[180,"3 хв"],[300,"5 хв"]];
+async function lesson(id){close();const m=META[id];m.tasks=arr(m.tasks);const me=R={id,m,W:{},recs:{},P:{},t:null,flt:"",anon:false,big:false,dur:+(localStorage.getItem("dk:dur")||0),dirty:new Set(),skew:0,off:[],net:"live"};
+  $("ttl").textContent=m.title;$("hb").innerHTML=`<button class="btn sec sm" id="hl">← Мої уроки</button><button class="btn yel sm" id="hk">Посилання для учнів</button><button class="btn sec sm" id="hf"></button>`;$("hl").onclick=()=>{saveSum(true);list()};$("hk").onclick=()=>act.copy(id);$("hf").onclick=finish;
+  root.innerHTML=`<div class="steps" id="steps"></div><section class="now" id="now"></section><div id="air"></div><div class="flt" id="flt"></div><div class="wall" id="wall"></div>`;
+  const rec=(k,r)=>{if(!/^p[\w]{4,20}-[\w]{2,12}(-\d{4,6})?$/.test(k)||!r||!r.name)return;me.recs[k]=1;const p=k.split("-")[0],s=me.P[p]=me.P[p]||{p,h:DK.hid(p),name:String(r.name).slice(0,80),cls:String(r.cls||"").slice(0,20),t0:+r.ts||0,b:{},gn:-1,g:0,aw:0,last:0};s.aw=Math.max(s.aw,+r.aw||0);s.last=Math.max(s.last,+r.ts||0);
+    if(r.t&&/^t\w+$/.test(r.t)){(s.b[r.t]=s.b[r.t]||{r:{}}).r[+r.k||0]=r;s.b[r.t].c=null}else{const n=+k.split("-g")[1]||0;if(n>s.gn){s.gn=n;s.g=+r.g||0}}me.dirty.add(p)};
+  me.off.push(DK.listen(()=>`${FB}/results/${id}.json?auth=${token}`,(path,d)=>{const k=path.split("/").filter(Boolean);if(!k.length)Object.entries(d||{}).forEach(([a,b])=>rec(a,b));else if(k.length===1&&d){rec(k[0],d);if(d.ts)me.skew=d.ts-Date.now()}queue()},
+    {renew,state:s=>{me.net=s},poll:async()=>{const c={};Object.keys(me.recs).forEach(k=>c[k]=1);await TZ.sync(id,get,c);Object.entries(c).forEach(([k,r])=>{if(r!==1)rec(k,r)});queue()}}));
+  me.off.push(DK.listen(()=>`${FB}/worksheets/${id}.json?auth=${token}`,(path,d)=>{me.W=DK.put(me.W,path,d)||{};first()},{renew,poll:async()=>{me.W=await get(`worksheets/${id}`)||{};first()}}));
+  let f=0;function first(){if(R!==me)return;if(!f){f=1;me.t=me.W.live&&me.m.tasks.some(t=>t.id===me.W.live.t)?me.W.live.t:(me.m.tasks[0]||{}).id}head();Object.keys(me.P).forEach(p=>me.dirty.add(p));queue()}
+  me.tm=setInterval(tick,1000)}
+let qf=0;function queue(){if(!qf)qf=requestAnimationFrame(()=>{qf=0;if(R&&R.t)wall()})}
+const live=()=>R.W.live||{},now=()=>Date.now()+R.skew,left=()=>live().end&&live().st==="w"?Math.ceil((live().end-Date.now())/1000):null;
+const bd=(s,t)=>{const b=s.b[t];if(!b)return null;return b.c||(b.c=DK.board(Object.values(b.r)))};
+const mk=(s,t)=>{const m=R.W.mk&&R.W.mk[s.h];return m&&m[t]||null};
+function status(s,t){const b=bd(s,t),on=live().t===t;if(s.g&&on&&!(b&&b.d))return["gone","вийшов зі сторінки"];if(!b||b.empty)return["none","не почав"];if(b.d)return["done","готово"];if(!on)return["none",""];const q=Math.round((now()-b.ts)/1000);return q<9?["write","пише"]:["idle",q<60?`мовчить ${q} с`:`мовчить ${Math.floor(q/60)} хв`]}
+const who=s=>R.anon?"Учень "+(order().indexOf(s)+1):s.name;
+const order=()=>Object.values(R.P).sort((a,b)=>a.name.localeCompare(b.name,"uk")||a.t0-b.t0);
+function head(){const L=live(),m=R.m,i=m.tasks.findIndex(t=>t.id===R.t),t=m.tasks[i],on=L.t===R.t&&L.st!=="x",end=R.W.open===false;$("hf").textContent=end?"Відкрити урок знову":"Завершити урок";
+  $("steps").innerHTML=m.tasks.map((x,k)=>`<button data-t="${x.id}" class="${L.t===x.id&&!end?"live":m.given&&m.given[x.id]?"was":""}" ${x.id===R.t?'aria-current="true"':""} title="${esc(TZ.fmtU(x.q))}">${k+1}</button>`).join("")+`<button id="qa" style="padding:0 14px">＋ Швидке завдання</button>`;
+  all("[data-t]",$("steps")).forEach(b=>b.onclick=()=>sel(b.dataset.t));$("qa").onclick=quick;
+  $("now").innerHTML=`<div class="q">${t?fmt(t.q):""}</div><div class="ctl"><span class="clock" id="clock"></span>${end?'<span class="tz-mut">Урок завершено. Дошки можна переглядати й оцінювати.</span>':on?(L.st==="w"?'<button class="btn sec" id="c1">＋1 хв</button><button class="btn" id="cs">✋ Стоп</button>':'<button class="btn sec" id="cw">Продовжити писати</button>')+(i<m.tasks.length-1?'<button class="btn sec" id="cn">Далі →</button>':""):`<select class="sel" id="du" aria-label="Час на завдання">${TL.map(([v,n])=>`<option value="${v}" ${v===R.dur?"selected":""}>${n}</option>`).join("")}</select><button class="btn" id="gv">▶ Дати класу</button>`}</div>`;
+  const on1=(k,f)=>{if($(k))$(k).onclick=f};on1("gv",give);on1("cs",()=>setL({st:"s"}));on1("cw",()=>setL({st:"w",end:null}));on1("c1",()=>setL({end:Math.max(Date.now(),L.end||Date.now())+60000}));on1("cn",()=>sel(m.tasks[i+1].id));if($("du"))$("du").onchange=e=>{R.dur=+e.target.value;try{localStorage.setItem("dk:dur",R.dur)}catch(_){}};
+  const s=L.show;$("air").innerHTML=s?`<div class="onair"><span>Учні бачать на своїх екранах дошку${s.nm?": "+esc(s.nm):" без імені"}</span><select class="sel" id="ah" aria-label="Підпис">${["Вдалий запис","Знайдіть помилку","Погляньмо разом"].map(h=>`<option ${h===s.h?"selected":""}>${h}</option>`).join("")}</select><span class="sp"></span><button class="btn yel sm" id="ax">Сховати</button></div>`:"";
+  if(s){$("ah").onchange=e=>setL({"show/h":e.target.value});$("ax").onclick=()=>setL({show:null})}clock()}
+function sel(t){R.t=t;head();Object.keys(R.P).forEach(p=>R.dirty.add(p));$("wall").innerHTML="";queue()}
+async function setL(o){const u={};Object.entries(o).forEach(([k,v])=>{u["live/"+k]=v;R.W=DK.put(R.W,"live/"+k,v)});head();queue();try{await patch("worksheets/"+R.id,u)}catch(e){toast("⚠️ Не вдалося передати учням. Перевірте інтернет і натисніть ще раз",4500)}}
+async function give(){const m=R.m,t=m.tasks.find(x=>x.id===R.t),n=m.tasks.indexOf(t)+1,L={t:t.id,n,q:t.q,st:"w",end:R.dur?Date.now()+R.dur*1000:null,at:{".sv":"timestamp"}};m.given={...(m.given||{}),[t.id]:true};R.W=DK.put(R.W,"live",{...L,at:Date.now()});head();queue();
+  try{await patch("worksheets",{[R.id+"/live"]:L,[`${PRIV}/meta/${R.id}/given/${t.id}`]:true});toast("Завдання на екранах учнів")}catch(e){toast("⚠️ Не вдалося дати завдання. Перевірте інтернет і натисніть ще раз",4500)}}
+function quick(){const v=document.createElement("div");v.className="veil";v.dataset.pop=1;v.innerHTML=`<form class="dlg"><h2>Швидке завдання</h2><textarea class="fi" rows="3" maxlength="400" placeholder="Запишіть рівняння: Na2CO3 + HCl"></textarea><div class="row"><button type="button" class="btn sec" data-n>Скасувати</button><span class="sp"></span><button class="btn">Дати класу</button></div></form>`;document.body.append(v);const a=v.querySelector("textarea");a.focus();v.querySelector("[data-n]").onclick=()=>v.remove();
+  v.firstChild.onsubmit=async e=>{e.preventDefault();const q=a.value.trim();if(!q)return;v.remove();const t={id:uid(),q};R.m.tasks.push(t);R.t=t.id;$("wall").innerHTML="";try{await put(`worksheets/${PRIV}/meta/${R.id}/tasks`,R.m.tasks);if(R.W.open!==false)give();else head()}catch(x){toast("Не вдалося зберегти завдання")}}}
+async function finish(){const end=R.W.open===false,go=async()=>{try{await patch("worksheets",end?{[R.id+"/open"]:true,[R.id+"/live"]:null,[`${PRIV}/meta/${R.id}/open`]:true}:{[R.id+"/live/st"]:"x",[R.id+"/live/show"]:null,[R.id+"/open"]:false,[`${PRIV}/meta/${R.id}/open`]:false});R.m.open=end;saveSum(true)}catch(e){toast("Не вдалося. Перевірте інтернет")}};end?go():ask("Завершити урок?","Учні більше не зможуть писати. Дошки й оцінки збережуться, урок можна відкрити знову.","Завершити",go)}
+
+/* ---------- стіна дощок ---------- */
+const NM={write:["Пишуть","#3f8fe0"],idle:["Мовчать","var(--pen)"],done:["Готово","var(--go)"],none:["Не почали","#b9c8da"],gone:["Вийшли","var(--red)"]};
+function wall(){const w=$("wall");if(!w)return;const l=order(),t=R.t,st=new Map(l.map(s=>[s,status(s,t)])),c={};st.forEach(([k])=>c[k]=(c[k]||0)+1);
+  if(!l.length){w.innerHTML=`<div class="box" style="grid-column:1/-1;align-items:flex-start"><h2>Чекаємо на учнів</h2><p style="margin:0">Надішліть посилання в чат Meet. Щойно учень впише ім'я, тут з'явиться його дошка.</p><button class="btn yel" id="wl">Скопіювати посилання</button></div>`;$("wl").onclick=()=>act.copy(R.id);$("flt").innerHTML="";return}
+  const box=w.querySelector(".box");if(box)box.remove();
+  const fh=`<button data-f="" aria-pressed="${!R.flt}">Усі ${l.length}</button>`+Object.entries(NM).filter(([k])=>c[k]||R.flt===k).map(([k,[n,col]])=>`<button data-f="${k}" aria-pressed="${R.flt===k}"><i style="background:${col}"></i>${n} ${c[k]||0}</button>`).join("")+`<span class="sp"></span><label class="sw"><input type="checkbox" id="an" ${R.anon?"checked":""}>Без імен</label><label class="sw"><input type="checkbox" id="bg" ${R.big?"checked":""}>Більші дошки</label>${R.net==="live"?"":`<span class="tz-mut" style="font-size:15px">${R.net==="off"?"⚠️ Немає зв'язку, під'єднуюся…":"Оновлення раз на 3 с"}</span>`}`;
+  if($("flt").dataset.h!==fh){$("flt").dataset.h=fh;$("flt").innerHTML=fh;all("[data-f]").forEach(b=>b.onclick=()=>{R.flt=b.dataset.f;wall()});$("an").onchange=e=>{R.anon=e.target.checked;l.forEach(s=>R.dirty.add(s.p));wall()};$("bg").onchange=e=>{R.big=e.target.checked;l.forEach(s=>R.dirty.add(s.p));wall()}}
+  w.classList.toggle("big",R.big);let prev=null;
+  l.forEach(s=>{let n=document.getElementById("b-"+s.p);if(!n){n=document.createElement("article");n.id="b-"+s.p;n.innerHTML=`<button class="bd cells" aria-label="Збільшити дошку"></button><div class="nm"><span></span><small></small></div><div class="ac"></div>`;R.dirty.add(s.p);n.querySelector(".bd").onclick=()=>pop(s.p)}
+    if((prev?prev.nextSibling:w.firstChild)!==n)w.insertBefore(n,prev?prev.nextSibling:w.firstChild);prev=n;const [k,tx]=st.get(s),L=live();
+    const cl=`ti ${k}${L.show&&L.show.k===s.h&&L.t===t?" air":""}`;if(n.className!==cl)n.className=cl;n.hidden=!!R.flt&&R.flt!==k;const sm=n.querySelector("small");const lb=tx+(s.aw?`${tx?", ":""}виходів ${s.aw}`:"");if(sm.textContent!==lb)sm.textContent=lb;
+    if(R.dirty.has(s.p)){R.dirty.delete(s.p);n.querySelector(".nm span").textContent=who(s);const b=bd(s,t),d=n.querySelector(".bd");if(!b||b.empty)d.innerHTML='<span class="none">чиста дошка</span>';else{d.innerHTML=(b.e.length?"<canvas></canvas>":"")+(b.x.trim()?`<div class="tx" ${b.e.length?"":'style="background:none;font-size:22px;text-align:center;margin:auto"'}>${fmt(b.x)}</div>`:"");if(b.e.length)DK.paint(d.firstChild,b,d.clientWidth||270,b.x.trim()?2.3:1.6)}acts(n.querySelector(".ac"),s,b)}});
+  [...w.children].forEach(n=>{if(n.id&&!R.P[n.id.slice(2)])n.remove()});if(R.pop)popDraw();sumLater()}
+const GN=[[2,"✓","Правильно"],[1,"≈","Є неточність"],[0,"✗","Помилка"]];
+function acts(a,s,b){const m=mk(s,R.t),e=!b||b.empty,fx=m&&b&&+m.v<2&&b.k>(+m.k||0);a.innerHTML=GN.map(([v,i,n])=>`<button class="ge" data-v="${v}" aria-pressed="${!!m&&+m.v===v}" title="${n}" aria-label="${n}" ${e?"disabled":""}>${i}</button>`).join("")+(fx?'<span class="fix">виправлено</span>':"")+(e?"":'<button class="sh" title="Показати дошку на екранах усіх учнів без імені">Показати</button>');
+  all(".ge",a).forEach(x=>x.onclick=()=>mark(s,+x.dataset.v));const h=a.querySelector(".sh");if(h)h.onclick=()=>show(s)}
+async function mark(s,v){const t=R.t,b=bd(s,t);if(!b)return;const m=mk(s,t),fresh=m&&b.k>(+m.k||0),n=m&&+m.v===v&&!fresh?null:{v,k:b.k};R.W=DK.put(R.W,`mk/${s.h}/${t}`,n);R.dirty.add(s.p);wall();try{await put(`worksheets/${R.id}/mk/${s.h}/${t}`,n)}catch(e){R.W=DK.put(R.W,`mk/${s.h}/${t}`,m);R.dirty.add(s.p);wall();toast("⚠️ Оцінку не збережено. Натисніть ще раз",4000)}}
+/* Показуємо всім копію дошки. Підпис добираємо за оцінкою, його можна змінити */
+function show(s,name){const t=R.t,b=bd(s,t);if(!b)return;const m=mk(s,t);if(live().t!==t)return toast("Показати можна дошку того завдання, яке зараз на екранах учнів");setL({show:{k:s.h,h:!m?"Погляньмо разом":+m.v===2?"Вдалий запис":"Знайдіть помилку",nm:name?s.name:null,w:b.w,hh:b.h,s:b.e.join(";")||null,x:b.x.trim()||null}});toast("Дошка на екранах учнів")}
+
+/* ---------- одна дошка великою ---------- */
+function pop(p){R.pop=p;let v=document.querySelector(".veil[data-pop]");if(!v){v=document.createElement("div");v.className="veil";v.dataset.pop=1;v.innerHTML='<div class="pop"><div class="hd"></div><div class="pic cells"></div></div>';document.body.append(v);v.onclick=e=>{if(e.target===v)popX()}}popDraw(true)}
+function popX(){R&&(R.pop=null);const v=document.querySelector(".veil[data-pop]");if(v)v.remove()}
+function popDraw(f){const v=document.querySelector(".veil[data-pop] .pop"),s=R.P[R.pop];if(!v||!s)return;const b=bd(s,R.t),m=mk(s,R.t),[,tx]=status(s,R.t),sg=[R.pop,R.t,b&&b.k,m&&m.v,m&&m.k].join();if(!f&&v.dataset.g===sg){const q=v.querySelector(".sx");if(q)q.textContent=tx;return}v.dataset.g=sg;const l=order(),i=l.indexOf(s);
+  v.querySelector(".hd").innerHTML=`<button class="btn sec sm" data-go="${i-1}" ${i?"":"disabled"} aria-label="Попередня">←</button><b>${esc(who(s))}</b><span class="tz-mut sx">${esc(tx)}</span><button class="btn sec sm" data-go="${i+1}" ${i<l.length-1?"":"disabled"} aria-label="Наступна">→</button><span class="sp"></span><span class="ac row" style="gap:6px"></span><button class="btn sec sm" data-x>Закрити</button>`;
+  acts(v.querySelector(".ac"),s,b);all("[data-go]",v).forEach(x=>x.onclick=()=>pop(l[+x.dataset.go].p));v.querySelector("[data-x]").onclick=popX;const d=v.querySelector(".pic");d.innerHTML=!b||b.empty?'<p class="tz-mut" style="padding:60px;text-align:center;margin:0">Дошка чиста</p>':(b.e.length?"<canvas></canvas>":"")+(b.x.trim()?`<div class="tx">${fmt(b.x)}</div>`:"");if(b&&b.e.length)DK.paint(d.firstChild,b,d.clientWidth||1100,0)}
+document.addEventListener("keydown",e=>{if(!R||!R.pop)return;if(e.key==="Escape")popX();const l=order(),i=l.findIndex(s=>s.p===R.pop);if(e.key==="ArrowRight"&&l[i+1])pop(l[i+1].p);if(e.key==="ArrowLeft"&&l[i-1])pop(l[i-1].p);if(/^[012]$/.test(e.key))mark(l[i],+e.key)});
+
+function clock(){const c=$("clock");if(!c)return;const l=left();c.textContent=l===null||live().t!==R.t?"":Math.floor(Math.max(0,l)/60)+":"+String(Math.max(0,l)%60).padStart(2,"0");c.classList.toggle("low",l!==null&&l<=15)}
+function tick(){if(!R||!R.t)return;clock();const l=left();if(l!==null&&l<=0){setL({st:"s",end:null});toast("Час вийшов, учні більше не пишуть")}wall()}
+/* підсумок для журналу */
+let sl=0;function sumLater(){clearTimeout(sl);const r=R;sl=setTimeout(()=>{if(R===r)saveSum()},5000)}
+async function saveSum(){const r=R;if(!r||!Object.keys(r.P).length)return;clearTimeout(sl);const li={};let sm=0,sn=0,last=0;Object.values(r.P).forEach(s=>{const m={};let q=0,n=0,w=0;r.m.tasks.forEach(t=>{const b=bd(s,t.id),g=mk(s,t.id);if(b&&!b.empty)w++;if(g){m[t.id]=+g.v;q+=+g.v;n++}});const k=n?Math.max(1,Math.round(q/(2*n)*12)):null;if(k){sm+=k;sn++}last=Math.max(last,s.last);li[s.h]={name:s.name,cls:s.cls,m,w,aw:s.aw,mark:k,n,ts:s.last}});
+  const o={n:Object.keys(li).length,avg:sn?Math.round(sm/sn*100)/100:null,last,given:Object.keys(r.m.given||{}).length,list:li},j=JSON.stringify(o);if(j===r.sj)return;r.sj=j;SUM[r.id]=o;try{await put(`worksheets/${PRIV}/sum/${r.id}`,o)}catch(e){r.sj=""}}
+}
+</script>
+</body>
+</html>

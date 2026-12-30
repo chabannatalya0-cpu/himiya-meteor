@@ -79,7 +79,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:800}
     <section class="card stack" id="overview" style="gap:12px">
       <div class="row" style="justify-content:space-between">
         <strong style="font-size:18px">Журнал опублікованих робіт</strong>
-        <span class="row"><a href="test-konstruktor.html" target="_blank" rel="opener" style="color:var(--acc);font-weight:800">✏️ Тести із розв'язком ↗</a><span class="muted" id="oupd"></span></span>
+        <span class="row"><a href="test-konstruktor.html" target="_blank" rel="opener" style="color:var(--acc);font-weight:800">✏️ Тести із розв'язком ↗</a><a href="doshky-ekran.html" target="_blank" rel="opener" style="color:var(--acc);font-weight:800">🖊️ Живі дошки ↗</a><span class="muted" id="oupd"></span></span>
       </div>
       <div class="row"><div class="tabs" id="clsTabs"></div><input type="search" id="q" placeholder="Пошук за назвою…" style="max-width:260px"><button id="oreload" class="small">Оновити</button></div>
       <div class="tbl"><table class="reg"><thead><tr><th>Опубліковано</th><th>Клас</th><th>Робота</th><th>Здали</th><th class="hm">Середній бал</th><th class="hm">Остання здача</th><th>Учням</th></tr></thead><tbody id="regBody"></tbody></table></div>
@@ -113,7 +113,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:800}
     </div>
   </div>
 </div>
-<script src="test-core.js?v=1"></script>
+<script src="test-core.js?v=2"></script>
 <script>
 const FIREBASE_URL="https://batareya-znan-daa00-default-rtdb.europe-west1.firebasedatabase.app";
 const API_KEY="AIzaSyAGOncvJIlGaJu14uqEWy6rQxdF7-pQYUI";
@@ -227,7 +227,7 @@ async function ensureWorks(){
 const SITE="https://chabannatalya0-cpu.github.io/himiya-meteor/";
 /* ---------- Водоспади відповідей: кожен водоспад — окремий рядок журналу; бали ставить учитель на екрані водоспаду ---------- */
 let VW=[],VG={};
-const allWorks=()=>WORKS.concat(VW,TW);
+const allWorks=()=>WORKS.concat(VW,TW,DW);
 const fullUrl=u=>/^https?:/.test(u)?u:SITE+u;
 const vnode=s=>s.n||("vodospad_"+s.id);
 function gkey(x){const s=(String(x.name||"").trim().toLowerCase()+"|"+String(x.cls||"").trim().toLowerCase()).replace(/\s+/g," ");let a=5381,b=2166136261;
@@ -260,6 +260,16 @@ async function loadTests(){
         type:"Тест із розв'язком",label:(cls?cls+" кл. · ":"")+"✏️ "+t.title,title:`Тест із розв'язком «${t.title}»${t.cls?" ("+t.cls+")":""}`,subject:"Хімія"+(t.cls?" · "+t.cls:"")}});
   }catch(e){}
 }
+/* ---------- Живі дошки (doshky-ekran.html): кожен урок — окремий рядок; підсумок записує екран учителя ---------- */
+let DW=[];
+async function loadDoshky(){
+  try{const P="worksheets/doshky_uroky",[m,s]=await Promise.all([tzGet(P+"/meta"),tzGet(P+"/sum")]);
+    DW=Object.values(m||{}).filter(t=>t&&t.id&&(s||{})[t.id]).map(t=>{const d=new Date(t.created||Date.now()),cls=((t.cls||"").match(/\d+/)||[""])[0],u=s[t.id];
+      return {id:"dk-"+t.id,dk:t,ds:u,node:t.id,cls,sum:{n:u.n||0,avg:u.avg??null,last:u.last||0},
+        date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,url:SITE+"doshka.html?d="+t.id,
+        type:"Живі дошки",label:(cls?cls+" кл. · ":"")+"🖊️ "+t.title,title:`Живі дошки «${t.title}»${t.cls?" ("+t.cls+")":""}`,subject:"Хімія"+(t.cls?" · "+t.cls:"")}});
+  }catch(e){}
+}
 const tzLink=(rid,txt)=>`<a href="${SITE}test-konstruktor.html?r=${work.tz.id}${rid?"&w="+rid:""}" target="_blank" rel="opener">${txt}</a>`;
 let RES={},clsF="",inDetail=false;
 const MONTHS=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
@@ -268,13 +278,13 @@ const shortTitle=w=>w.label.replace(/^\d+ кл\. · /,"");
 async function loadAll(){
   $("oupd").textContent="Завантажую…";
   try{let r=await fetch(`${FIREBASE_URL}/results.json?orderBy=${encodeURIComponent('"$key"')}&endAt=${encodeURIComponent('"'+TZ.PREFIX+'"')}&auth=${token}`); // усе, крім вузлів тестів (zz…)
-    if(!r.ok)r=await fetch(`${FIREBASE_URL}/results.json?auth=${token}`);if(!r.ok)throw new Error(r.status);RES=await r.json()||{};await Promise.all([loadVods(),loadTests()]);
+    if(!r.ok)r=await fetch(`${FIREBASE_URL}/results.json?auth=${token}`);if(!r.ok)throw new Error(r.status);RES=await r.json()||{};await Promise.all([loadVods(),loadTests(),loadDoshky()]);
     $("oupd").textContent="Оновлено о "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});}
   catch(e){$("oupd").textContent="Не вдалося завантажити ("+e.message+")"}
   renderReg();
 }
 function stats(w){
-  if(w.tz)return w.sum;
+  if(w.tz||w.dk)return w.sum;
   if(w.vod){const list=vlist(RES[w.node],w.vid),ms=list.map(x=>vMark((VG[w.vid]||{})[gkey(x)],w.vod.q.length)).filter(Boolean).map(m=>m.mark);
     return {n:list.length,avg:ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null,last:Math.max(0,...list.map(x=>+x.ts||0))}}
   const list=Object.values(RES[w.id]||{});
@@ -305,12 +315,17 @@ function renderReg(){
 }
 function openWork(id){work=allWorks().find(w=>w.id===id);if(!work)return;sortK="name";sortDir=1;inDetail=true;
   $("overview").hidden=true;$("detail").hidden=false;$("dTitle").textContent=work.title;
-  $("dMeta").innerHTML=`Опубліковано ${fdate(work.date)} · ${esc(work.type)} · <a href="${esc(fullUrl(work.url))}" target="_blank" rel="noopener">відкрити як учень ↗</a>${work.vod?` · <a href="${SITE}vodospad-ekran.html" target="_blank" rel="noopener">екран водоспаду (там ставите бали) ↗</a>`:""}${work.tz?` · ${tzLink("","перевірити записи й поставити бали ↗")}`:""}`;
+  $("dMeta").innerHTML=`Опубліковано ${fdate(work.date)} · ${esc(work.type)} · <a href="${esc(fullUrl(work.url))}" target="_blank" rel="noopener">відкрити як учень ↗</a>${work.vod?` · <a href="${SITE}vodospad-ekran.html" target="_blank" rel="noopener">екран водоспаду (там ставите бали) ↗</a>`:""}${work.tz?` · ${tzLink("","перевірити записи й поставити бали ↗")}`:""}${work.dk?` · <a href="${SITE}doshky-ekran.html?r=${work.dk.id}" target="_blank" rel="opener">відкрити дошки уроку ↗</a>`:""}`;
   $("fcls").value="";load();scrollTo(0,0)}
 $("back").onclick=()=>{inDetail=false;$("detail").hidden=true;$("overview").hidden=false;loadAll()};
 $("q").oninput=renderReg;$("oreload").onclick=loadAll;
 async function load(){
   $("upd").textContent="Завантажую…";
+  if(work.dk){const w=work,id=w.dk.id;try{const [t,u]=await Promise.all([tzGet("worksheets/doshky_uroky/meta/"+id),tzGet("worksheets/doshky_uroky/sum/"+id)]);if(work!==w)return;w.dk=t||w.dk;
+      all=Object.values((u||{}).list||{}).map(x=>({...x,m:x.m||{},ts:+x.ts||0,score:x.mark==null?-1:+x.mark}));
+      const cl=[...new Set(all.map(x=>x.cls).filter(Boolean))].sort(),sel=$("fcls"),keep=sel.value;sel.innerHTML='<option value="">усі</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=cl.includes(keep)?keep:"";
+      $("upd").textContent="Оновлено о "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});render()}
+    catch(e){if(work===w)$("upd").textContent="Не вдалося прочитати підсумок. Натисніть «Оновити»"}return}
   if(work.tz){const w=work,id=w.tz.id,P="worksheets/"+TZ.PRIV;try{const c=TZC[id]=TZC[id]||{},[t,k,g]=await Promise.all([tzGet(`worksheets/${id}/t`),tzGet(`${P}/key/${id}`),tzGet(`${P}/g/${id}`)]);await TZ.sync(id,tzGet,c);if(work!==w)return;t.q=TZ.arr(t.q);w.T=t;
       all=TZ.works(c).map(x=>{const gr=TZ.grade(t,k||{},x,(g||{})[x.rid]);return {...x,gr,score:gr.pend?-1:gr.mark}});
       const cl=[...new Set(all.map(x=>x.cls).filter(Boolean))].sort(),sel=$("fcls"),keep=sel.value;sel.innerHTML='<option value="">усі</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join("");sel.value=cl.includes(keep)?keep:"";
@@ -368,9 +383,10 @@ function rows(){
 }
 const when=x=>x.ts?new Date(x.ts).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
 function render(){
-  $("kTries").nextElementSibling.textContent="спроб усього";
+  $("kTries").nextElementSibling.textContent="спроб усього";$("kStud").nextElementSibling.textContent="учнів здали";
   if(work.vod){$("fview").parentElement.hidden=true;renderVod();return}
   if(work.tz){$("fview").parentElement.hidden=true;renderTz();return}
+  if(work.dk){$("fview").parentElement.hidden=true;renderDk();return}
   if(work.id==="rozchyny9"){ $("fview").parentElement.hidden=true; renderTimer(); return; }
   $("fview").parentElement.hidden=false;
   const {list,out}=rows(); const studs=new Set(list.map(key));
@@ -1312,9 +1328,28 @@ function renderTz(){
     :'<tr><td colspan="7" class="muted">Ще ніхто не здав цей тест.</td></tr>';
   document.querySelectorAll("#th th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:(["score","ts"].includes(k)?-1:1);sortK=k;render()});
 }
+const dkTasks=()=>{const g=work.dk.given||{};return TZ.arr(work.dk.tasks).filter(t=>g[t.id])};
+function dkRows(){const f=$("fcls").value;return all.filter(x=>x.m&&(!f||x.cls===f)).sort((a,b)=>{const A=a[sortK],B=b[sortK];return (typeof A==="number"?A-B:String(A||"").localeCompare(String(B||""),"uk"))*sortDir})}
+function renderDk(){
+  const out=dkRows(),Q=dkTasks(),done=out.filter(x=>x.mark!=null);
+  $("kStud").textContent=out.length;$("kStud").nextElementSibling.textContent="учнів на уроці";$("kTries").textContent=done.length;$("kTries").nextElementSibling.textContent="учнів оцінено";
+  $("kAvg").textContent=done.length?TZ.n1(done.reduce((s,x)=>s+x.mark,0)/done.length):"—";$("kAvgT").textContent="середній бал (з 12)";
+  $("kTop").textContent=out.filter(x=>(+x.aw||0)>=3).length;$("kTopT").textContent="учнів виходили 3 рази або більше";
+  const per=Q.map((q,i)=>{const v=out.filter(x=>x.m[q.id]!=null);return [i,v.length?Math.round(v.reduce((s,x)=>s+(+x.m[q.id]),0)/(2*v.length)*100):null]}).filter(p=>p[1]!=null).sort((a,b)=>a[1]-b[1]);
+  $("hardTitle").textContent="Завдання, з якими клас упорався найгірше";$("hardHint").textContent="Частка набраних балів серед оцінених дощок: ✓ — 2, ≈ — 1, ✗ — 0.";
+  $("hard").innerHTML=per.length?per.map(([i,p])=>`<span class="chip" title="${esc(TZ.fmtU(Q[i].q))}">№ ${i+1} <small>${p}%</small></span>`).join(""):'<span class="muted">Ще нічого не оцінено. Оцінки ставлять на екрані дощок: ✓ ≈ ✗.</span>';
+  $("th").innerHTML=`<tr><th data-k="name">Учень</th><th data-k="cls">Клас</th><th data-k="score">Бал</th><th>За завданнями 1–${Q.length}</th><th data-k="w">Написав</th><th data-k="aw">Виходів</th><th data-k="ts">Коли</th></tr>`;
+  $("tb").innerHTML=out.length?out.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.cls)}</td>
+      <td>${x.mark==null?'<span class="muted">не оцінено</span>':`<span class="pill ${x.mark>=10?"g":x.mark>=7?"m":"b"}" style="white-space:nowrap">${+x.mark} / 12</span>${+x.n<Q.length?`<div class="muted" style="font-size:12px">оцінено ${+x.n} з ${Q.length}</div>`:""}`}</td>
+      <td class="mono">${Q.map(q=>x.m[q.id]==null?"–":["✗","≈","✓"][+x.m[q.id]]||"–").join(" ")}</td><td class="mono">${+x.w||0} з ${Q.length}</td><td class="mono">${+x.aw||0}</td><td class="muted">${when(x)}</td></tr>`).join("")
+    :'<tr><td colspan="7" class="muted">На цьому уроці ще ніхто не писав.</td></tr>';
+  document.querySelectorAll("#th th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:(["score","ts","w","aw"].includes(k)?-1:1);sortK=k;render()});
+}
 function csv(){
-  const {out}=work.tz?{out:tzRows()}:rows(); let lines;
-  if(work.tz){const Q=work.T?work.T.q:[],f=TZ.n1;
+  const {out}=work.dk?{out:dkRows()}:work.tz?{out:tzRows()}:rows(); let lines;
+  if(work.dk){const Q=dkTasks();
+    lines=[["Учень","Клас","Бал (з 12)",...Q.map((q,i)=>`З.${i+1} (з 2): ${TZ.fmtU(q.q)}`),"Написав завдань","Виходів зі сторінки","Дата"]].concat(out.map(x=>[x.name,x.cls,x.mark??"",...Q.map(q=>x.m[q.id]??""),x.w||0,x.aw||0,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
+  else   if(work.tz){const Q=work.T?work.T.q:[],f=TZ.n1;
     lines=[["Учень","Клас","Спроба","Бал (з 12)","Сума","Максимум","Не перевірено записів",...Q.map((q,i)=>`П.${i+1} (з ${f(q.p+(q.w?q.wp:0))})`),...Q.map((q,i)=>`Відповідь ${i+1}`),"Виходів зі сторінки","Поза сторінкою, с","Спроб вставлення","Тривалість, с","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.try,x.gr.pend?"":x.gr.mark,f(x.gr.got),f(x.gr.max),x.gr.pend,...x.gr.it.map(t=>t.q.w&&t.W==null?"":f(t.A+(t.W||0))),...x.gr.it.map(t=>TZ.ansText(t.q,t.a)),x.away||0,x.awaySec||0,x.paste||0,x.durSec??"",x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]))}
   else if(work.vod){const Q=work.vod.q,t=x=>x.ts?new Date(x.ts).toLocaleString("uk-UA"):"";
@@ -1445,7 +1480,7 @@ function csv(){
   else lines=[["Учень","Клас","Режим","Збито","З","Влучність %","Бали","Спроб","Помилки","Дата"]]
     .concat(out.map(x=>[x.name,x.cls,x.mode,x.score,x.max,x.acc,x.points,x.tries,x.mistakes,x.ts?new Date(x.ts).toLocaleString("uk-UA"):""]));
   const text="﻿"+lines.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=(work.vod?"vodospad-"+work.vid:work.tz?"test-"+work.tz.id:work.id)+"-rezultaty.csv";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=(work.vod?"vodospad-"+work.vid:work.tz?"test-"+work.tz.id:work.dk?"doshky-"+work.dk.id:work.id)+"-rezultaty.csv";a.click();
 }
 $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lerr").hidden=true;
   try{token=await signIn($("em").value.trim(),$("pw").value);await ensureWorks();

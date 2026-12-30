@@ -144,7 +144,7 @@ function thin(p,eps){const n=p.length/2;if(n<3)return p;const keep=new Uint8Arra
   const o=[];for(let i=0;i<n;i++)if(keep[i])o.push(p[2*i],p[2*i+1]);return o}
 const enc=S=>S.map(s=>{let x=0,y=0;const o=[s.m+""+s.c+s.b];for(let i=0;i<s.p.length;i+=2){const a=Math.round(s.p[i]),b=Math.round(s.p[i+1]);o.push(a-x,b-y);x=a;y=b}return o.join(" ")}).join(";");
 const dec=str=>String(str||"").split(";").filter(Boolean).map(t=>{const f=t.split(" "),h=f[0],p=[];let x=0,y=0;for(let i=1;i+1<f.length;i+=2){x+=parseInt(f[i])||0;y+=parseInt(f[i+1])||0;p.push(x,y)}return{m:+h[0]||0,c:+h[1]||0,b:+h[2]||0,p}});
-function stroke(ctx,s){const p=s.p,n=p.length/2;if(!n)return;ctx.save();ctx.globalCompositeOperation=s.m?"destination-out":"source-over";ctx.strokeStyle=ctx.fillStyle=COL[s.c]||COL[0];ctx.lineWidth=s.m?46:WID[s.b]||4;ctx.lineCap=ctx.lineJoin="round";ctx.beginPath();
+function stroke(ctx,s,thick=1){const p=s.p,n=p.length/2;if(!n)return;ctx.save();ctx.globalCompositeOperation=s.m?"destination-out":"source-over";ctx.strokeStyle=ctx.fillStyle=COL[s.c]||COL[0];ctx.lineWidth=s.m?46:(WID[s.b]||4)*thick;ctx.lineCap=ctx.lineJoin="round";ctx.beginPath();
   if(n===1){ctx.arc(p[0],p[1],ctx.lineWidth/2,0,7);ctx.fill()}
   else{ctx.moveTo(p[0],p[1]);for(let i=1;i<n-1;i++)ctx.quadraticCurveTo(p[2*i],p[2*i+1],(p[2*i]+p[2*i+2])/2,(p[2*i+1]+p[2*i+3])/2);ctx.lineTo(p[2*n-2],p[2*n-1]);ctx.stroke()}
   ctx.restore()}

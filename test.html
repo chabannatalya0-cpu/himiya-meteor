@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="test-core.css?v=1">
+<link rel="stylesheet" href="test-core.css?v=2">
 <style>
 /* Сторінка учня: ліворуч питання, праворуч аркуш у клітинку — як робота на планшеті. На телефоні аркуш під питанням. */
 body{padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -59,7 +59,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 <div id="root"><p style="text-align:center;padding:60px 16px;color:var(--mut)">Завантажую тест…</p></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="test-core.js?v=1"></script>
+<script src="test-core.js?v=2"></script>
 <script>
 {const {FB,esc,fmt,arr}=TZ,$=id=>document.getElementById(id),root=$("root");
 const Q=new URLSearchParams(location.search),ID=(Q.get("t")||"").replace(/[^\w-]/g,""),PREVIEW=Q.has("preview"),DK="tz:d:"+ID,OK="tz:ok:"+ID;
