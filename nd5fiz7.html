@@ -119,8 +119,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <div class="wrap">
   <section class="hero"><span class="eyebrow">Хімія · 7 клас · Навчальне дослідження № 5</span><h1>Визначення фізичних властивостей речовин</h1>
     <p>Інструктивна картка (підручник, с. 123–125): виміряй густину рідин ареометром, температуру плавлення льоду й температуру кипіння води та спирту. Знімай показання приладів у віртуальній лабораторії. Етапи відкриваються по черзі. Разом 12 балів.</p></section>
-  <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span>Бали: <b id="score">0</b> / 12</span></div>
-  <p class="honest">🔒 Копіювання вимкнено, вихід зі сторінки фіксується в журналі вчителя. Показання приладів у кожного свої — знімай їх сам(а).</p>
+  <div class="bar"><span id="who">👤</span><div class="prog"><i id="progI"></i></div><span>Етапів: <b id="score">0</b> / 7</span></div>
+  <p class="honest">🔒 Копіювання вимкнено, вихід зі сторінки фіксується в журналі вчителя. Показання приладів у кожного свої — знімай їх сам(а).<br><b>Відповідь обирається лише один раз — подумай, перш ніж натиснути. Роботу можна виконати тільки один раз.</b></p>
   <div id="sts" style="display:flex;flex-direction:column;gap:16px"></div>
 </div>
 <div class="overlay" id="start"><div class="ovc"><h2>🌡️ Фізичні властивості речовин</h2>
@@ -306,23 +306,23 @@ S.forEach(s=>s.items.forEach(it=>{if(it.o){it.k=it.kIdx?it.kIdx():0;it.ord=it.kI
   if(it.t==="eqb")EQO[it.id]=[shuf(it.co),shuf(it.pr)];if(it.t==="order"){do{U[it.id]=shuf(it.k)}while(U[it.id].join()===it.k.join())}}));
 function numOk(it){const x=num(U[it.id]);return x!=null&&Math.abs(x-it.key())<=it.tol}
 function eqbOk(it){return [U[it.id+"a"]===it.k1,U[it.id+"b"]===it.k2]}
-function itemHTML(it,done){const v=U[it.id];
+function itemHTML(it,done){const sh=false;const v=U[it.id];
   if(it.t==="eqb"){const [a,b]=EQO[it.id],va=U[it.id+"a"],vb=U[it.id+"b"],ok=eqbOk(it),st=o=>done?(o?"ok-f":"no-f"):"";
     return `<div class="it"><span class="ln" style="font:800 19px var(--f-body)">${it.met} + <select class="s ${st(ok[0])}" data-eq="${it.id}a" ${done?"disabled":""} aria-label="коефіцієнт"><option value="">?</option>${a.map(o=>`<option ${va===o?"selected":""}>${o}</option>`).join("")}</select> HCl → <select class="s ${st(ok[1])}" data-eq="${it.id}b" ${done?"disabled":""} aria-label="сіль"><option value="">?</option>${b.map(o=>`<option ${vb===o?"selected":""}>${o}</option>`).join("")}</select> + H₂↑ ${done&&!(ok[0]&&ok[1])?`<span class="fix">✓ ${it.met} + ${it.k1}HCl → ${it.k2} + H₂↑</span>`:""}</span></div>`}
-  if(it.t==="order")return `<div class="it"><p>${it.q}</p><div class="ordl">${v.map((m,i)=>`<div class="ordi ${done?(m===it.k[i]?"okb":"nob"):""}"><b>${i+1}</b><span>${m}</span>${done?"":`<button type="button" data-up="${i}" ${i===0?"disabled":""} aria-label="вгору">↑</button><button type="button" data-dn="${i}" ${i===v.length-1?"disabled":""} aria-label="вниз">↓</button>`}</div>`).join("")}</div>${done&&v.join()!==it.k.join()?`<span class="fix">✓ ${it.k.join(" → ")}</span>`:""}</div>`;
-  if(it.t==="num"){const ok=numOk(it);return `<div class="it"><span class="ln">${it.pre} <input class="num ${done?(ok?"ok-f":"no-f"):""}" type="text" inputmode="decimal" data-id="${it.id}" value="${esc(v||"")}" maxlength="8" ${done?"disabled":""} aria-label="значення"> ${it.unit}${done&&!ok?` <span class="fix">✓ ${it.unit==="г/см³"?f2(it.key()):it.key()} ${it.unit}</span>`:""}</span></div>`}
-  if(it.t==="ch"&&it.ng)return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>`<button type="button" class="op" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done?"disabled":""}>${esc(it.o[i])}</button>`).join("")}</div></div>`;
-  if(it.t==="ch")return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>{const c=done?(v===i?(i===it.k?"ok":"no"):(i===it.k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done?"disabled":""}>${esc(it.o[i])}</button>`}).join("")}</div></div>`;
-  if(it.t==="gap")return `<div class="it"><span class="ln">${it.pre} <select class="s ${done?(v===it.k?"ok-f":"no-f"):""}" data-id="${it.id}" ${done?"disabled":""} aria-label="пропуск"><option value="">— обери —</option>${it.ord.map(i=>`<option value="${i}" ${v===i?"selected":""}>${esc(it.o[i])}</option>`).join("")}</select> ${it.post}${done&&v!==it.k?` <span class="fix">✓ ${esc(it.o[it.k])}</span>`:""}</span></div>`;
+  if(it.t==="order")return `<div class="it"><p>${it.q}</p><div class="ordl">${v.map((m,i)=>`<div class="ordi ${sh?(m===it.k[i]?"okb":"nob"):""}"><b>${i+1}</b><span>${m}</span>${done?"":`<button type="button" data-up="${i}" ${i===0?"disabled":""} aria-label="вгору">↑</button><button type="button" data-dn="${i}" ${i===v.length-1?"disabled":""} aria-label="вниз">↓</button>`}</div>`).join("")}</div>${sh&&v.join()!==it.k.join()?`<span class="fix">✓ ${it.k.join(" → ")}</span>`:""}</div>`;
+  if(it.t==="num"){const ok=numOk(it);return `<div class="it"><span class="ln">${it.pre} <input class="num ${sh?(ok?"ok-f":"no-f"):""}" type="text" inputmode="decimal" data-id="${it.id}" value="${esc(v||"")}" maxlength="8" ${done?"disabled":""} aria-label="значення"> ${it.unit}${sh&&!ok?` <span class="fix">✓ ${it.unit==="г/см³"?f2(it.key()):it.key()} ${it.unit}</span>`:""}</span></div>`}
+  if(it.t==="ch"&&it.ng)return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>`<button type="button" class="op" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done||v!=null?"disabled":""}>${esc(it.o[i])}</button>`).join("")}</div></div>`;
+  if(it.t==="ch")return `<div class="it"><p>${it.q}</p><div class="opts">${it.ord.map(i=>{const c=sh?(v===i?(i===it.k?"ok":"no"):(i===it.k?"miss":"")):"";return `<button type="button" class="op ${c}" data-id="${it.id}" data-v="${i}" aria-pressed="${v===i}" ${done||v!=null?"disabled":""}>${esc(it.o[i])}</button>`}).join("")}</div></div>`;
+  if(it.t==="gap")return `<div class="it"><span class="ln">${it.pre} <select class="s ${sh?(v===it.k?"ok-f":"no-f"):""}" data-id="${it.id}" ${done?"disabled":""} aria-label="пропуск" ${v!=null?"disabled":""}><option value="">— обери —</option>${it.ord.map(i=>`<option value="${i}" ${v===i?"selected":""}>${esc(it.o[i])}</option>`).join("")}</select> ${it.post}${sh&&v!==it.k?` <span class="fix">✓ ${esc(it.o[it.k])}</span>`:""}</span></div>`;
   if(it.t==="txt")return `<div class="it"><p>${it.q}</p><textarea data-id="${it.id}" maxlength="600" ${done?"disabled":""}>${esc(v||"")}</textarea></div>`;return ""}
 const secPts=s=>s.items.reduce((a,b)=>a+(b.pts||0),0);
 function R(i){const s=S[i];let n=$(s.id);if(!n){n=document.createElement("section");n.id=s.id;$("sts").appendChild(n)}
   const done=!!DONE[s.id],open=i<=CUR,simOk=!s.sim||SIMOK[s.sim];
   n.className="st"+(done?" done":open?"":" lock");
-  const head=`<header><span class="no">${s.no}</span><h2>${s.title}</h2>${s.pts?`<span class="pts">${done?fmt(SC[s.id])+" / ":""}${fmt(s.pts)} б.</span>`:""}</header>`;
+  const head=`<header><span class="no">${s.no}</span><h2>${s.title}</h2>${s.pts?`<span class="pts">${fmt(s.pts)} б.</span>`:""}</header>`;
   if(!open){n.innerHTML=head+`<div class="lockmsg">🔒 Відкриється після попереднього етапу.</div>`;return}
   const oldLab=n.querySelector(".lab");
-  n.innerHTML=head+`<div class="sb">${s.body()}${s.items.length?(simOk||done?`<div class="tasks"><span class="tt">✍️ Завдання</span>${s.items.map(it=>itemHTML(it,done)).join("")}</div>${done?`<div class="fb ${SC[s.id]===secPts(s)?"ok":"info"}">+${fmt(SC[s.id])} б. з ${fmt(secPts(s))}</div>`:`<div class="row"><button class="btn green" type="button" data-chk="${i}">Перевірити</button></div><div id="w_${s.id}"></div>`}`:`<p class="req">✍️ Завдання з'являться після виконання досліду.</p>`)
+  n.innerHTML=head+`<div class="sb">${s.body()}${s.items.length?(simOk||done?`<div class="tasks"><span class="tt">✍️ Завдання</span>${s.items.map(it=>itemHTML(it,done)).join("")}</div>${done?`<div class="fb info">✓ Відповіді збережено. Результат перевірить учитель.</div>`:`<div class="row"><button class="btn green" type="button" data-chk="${i}">Перевірити</button></div><div id="w_${s.id}"></div>`}`:`<p class="req">✍️ Завдання з'являться після виконання досліду.</p>`)
     :(done?"":`<div class="row"><button class="btn" type="button" data-next="${i}">${s.next}</button></div>`)}</div>`;
   const newLab=n.querySelector(".lab");if(oldLab&&newLab)newLab.replaceWith(oldLab);
   wire(n,i,done)}
@@ -332,8 +332,8 @@ function wire(n,i,done){
   n.querySelectorAll("[data-boil]").forEach(b=>b.onclick=()=>heatB(b.dataset.boil));
   const nx=n.querySelector("[data-next]");if(nx)nx.onclick=()=>{DONE[S[i].id]=true;SC[S[i].id]=0;CUR=i+1;R(i);R(i+1);upd();$(S[i+1].id).scrollIntoView({behavior:"smooth",block:"start"})};
   if(done)return;
-  n.querySelectorAll("button.op").forEach(b=>b.onclick=()=>{saveTxt(n);U[b.dataset.id]=+b.dataset.v;b.parentNode.querySelectorAll(".op").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  n.querySelectorAll("select[data-id]").forEach(x=>x.onchange=()=>{U[x.dataset.id]=x.value===""?undefined:+x.value});
+  n.querySelectorAll("button.op").forEach(b=>b.onclick=()=>{if(U[b.dataset.id]!=null)return;saveTxt(n);U[b.dataset.id]=+b.dataset.v;b.parentNode.querySelectorAll(".op").forEach(x=>{x.setAttribute("aria-pressed",x===b);x.disabled=true})});
+  n.querySelectorAll("select[data-id]").forEach(x=>x.onchange=()=>{if(x.value==="")return;U[x.dataset.id]=+x.value;x.disabled=true});
   n.querySelectorAll("select[data-eq]").forEach(x=>x.onchange=()=>{U[x.dataset.eq]=x.value||undefined});
   n.querySelectorAll("textarea[data-id],input.num[data-id]").forEach(x=>x.oninput=()=>{U[x.dataset.id]=x.value});
   const mv=(a,b)=>{saveTxt(n);const o=U.ord;[o[a],o[b]]=[o[b],o[a]];R(i)};
@@ -353,11 +353,11 @@ function check(i){const s=S[i],n=$(s.id);saveTxt(n);
     WR[it.id]=p<it.pts;sc+=p});
   SC[s.id]=Math.round(sc*4)/4;DONE[s.id]=true;if(i<S.length-1){CUR=i+1;R(i);R(i+1)}else{R(i);fin()}upd()}
 const total=()=>Object.values(SC).reduce((a,b)=>a+b,0);
-function upd(){$("score").textContent=fmt(total());const n=S.filter(s=>DONE[s.id]).length;$("progI").style.width=n/S.length*100+"%"}
+function upd(){const n=S.filter(s=>DONE[s.id]).length;$("score").textContent=n;$("progI").style.width=n/S.length*100+"%"}
 /* ---------- здача ---------- */
 let ME={},sent=false,SELF="";
 function fin(){const n=document.createElement("section");n.className="st done";n.id="fin";const sc=total();
-  n.innerHTML=`<header><span class="no">★</span><h2>Результат і здача</h2></header><div class="sb"><div class="row"><span>Результат: <span class="final">${fmt(sc)}</span> / 12</span></div>
+  n.innerHTML=`<header><span class="no">★</span><h2>Результат і здача</h2></header><div class="sb"><p class="msg info">Усі етапи виконано. Оціни свою роботу й надішли її вчителю — результат ти дізнаєшся від учителя.</p>
    <span class="lbl">Як ти оцінюєш свою роботу?</span><div class="self" id="self"><button type="button" data-v="🟢 Усе зрозумів(ла), можу пояснити">🟢 Можу пояснити іншим</button><button type="button" data-v="🟡 Зрозумів(ла), але дещо плутаю">🟡 Дещо плутаю</button><button type="button" data-v="🔴 Потрібна допомога">🔴 Потрібна допомога</button></div>
    <div class="row"><button class="btn green" type="button" id="submit">Надіслати вчителю</button></div><div id="sendMsg"></div></div>`;
   $("sts").appendChild(n);n.querySelectorAll("#self button").forEach(b=>b.onclick=()=>{SELF=b.dataset.v;n.querySelectorAll("#self button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
@@ -369,10 +369,12 @@ async function send(){const box=$("sendMsg");if(sent)return;if(!SELF){box.classN
     qs:`Гіпотеза: найбільша — ${NLQ[U.h1]}, найменша — ${NLQ[U.h2]} | `+S.filter(s=>s.pts).map(s=>`${s.title}: `+s.items.filter(it=>it.t!=="txt").map(it=>(it.ng?"":WR[it.id]?"✗ ":"✓ ")+ans(it)).join("; ")).join(" | "),
     refl:String(U.f4||"").slice(0,600),hyp:`найбільша — ${NLQ[U.h1]}, найменша — ${NLQ[U.h2]}`,keys:`ρ олії ${f2(LQ.o.rho)}, ρ спирту ${f2(LQ.s.rho)}`,self:SELF,away:AC.away,awaySec:Math.round(awayMs/1000),paste:AC.paste,copy:AC.copy,durSec:Math.round((Date.now()-AC.t0)/1000)};
   try{const r=await fetch(`${FIREBASE_URL}/results/${WORK_ID}.json`,{method:"POST",body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);
-    sent=true;box.className="msg ok";box.textContent=`✓ Роботу отримано вчителем: ${fmt(sc)} / 12. Молодець!`}
+    sent=true;box.className="msg ok";box.textContent="✓ Роботу отримано вчителем. Дякую!";try{localStorage.setItem(LOCK,"sent")}catch(e){}}
   catch(e){$("submit").disabled=false;box.className="msg bad";box.textContent="Не вдалося надіслати. Перевір інтернет і натисни ще раз."}}
+const LOCK="hm_once_"+WORK_ID;let LOCKED=null;try{LOCKED=localStorage.getItem(LOCK)}catch(e){}
+if(LOCKED){$("start").querySelector(".ovc").innerHTML=`<h2>🔒 Роботу вже ${LOCKED==="sent"?"надіслано":"розпочато"}</h2><p style="margin:0">Цю роботу можна виконати лише один раз. ${LOCKED==="sent"?"Твою роботу вчитель уже отримав.":"Ти вже відкривав(ла) її на цьому пристрої — повторне проходження заборонене."} Якщо сталася помилка, звернись до вчителя.</p>`}
 $("startBtn").onclick=()=>{const nm=$("pname").value.trim(),c=$("pcls").value;if(nm.length<3||!c){$("startErr").hidden=false;return}
-  ME={name:nm.slice(0,60),cls:c};$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();CUR=0;R(0)};
+  ME={name:nm.slice(0,60),cls:c};try{localStorage.setItem(LOCK,"started:"+nm)}catch(e){}$("who").textContent=`👤 ${ME.name} · ${ME.cls}`;$("start").hidden=true;AC.t0=Date.now();CUR=0;R(0)};
 window.addEventListener("beforeunload",e=>{if(AC.t0&&!sent){e.preventDefault();e.returnValue=""}});
 S.forEach((s,i)=>R(i));
 </script>
